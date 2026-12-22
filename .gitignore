@@ -1,0 +1,7 @@
+# 仅限本机的存档、浏览器数据和历史文件
+/游戏/resources/app/Home/
+/归档/
+~$*
+*.log
+Thumbs.db
+.DS_Store

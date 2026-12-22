@@ -1,0 +1,60 @@
+// 用打包程序的 app.html 入口验证已安装资源，跳过 Electron 原生窗口与首次安装。
+const assert = require("node:assert/strict");
+const withEngine = require("./engine.cjs");
+const inject = `
+	window.testGame = game; window.testStatus = _status;
+	game.phaseLoop = () => game.createEvent("verifyArena").setContent(async function () {
+		window.arenaReady = true;
+		if (sessionStorage.testLoss) await game.me.die();
+	});
+`;
+withEngine(inject, async (page, url) => {
+	page.setDefaultTimeout(16000);
+	const errors = [];
+	page.on("dialog",async d=>{errors.push(d.message());await d.dismiss()});
+	page.on("pageerror", e => errors.push(e.message));
+	await page.addInitScript(() => {
+		localStorage.removeItem("gplv3_noname_alerted");
+		localStorage.noname_inited = "nodejs";
+	});
+	await page.goto(url + "/app.html", {waitUntil:"commit"});
+	const play = page.locator(".pts2-mbtn.primary");
+	await page.getByText("设 置", {exact:true}).click();
+	await page.getByText("仅三国杀", {exact:true}).click();
+	await page.getByText("全部武将", {exact:true}).click();
+	await page.keyboard.press("Escape");
+	assert.equal(await page.title(),"爬塔杀");
+	await page.locator(".pts-ranks button").nth(4).click();
+	await play.click();
+	await page.locator(".pts-heroes input").fill("guanyu");
+	await page.locator(".pts-heroes input").press("Enter");
+	await page.locator(".pts-heroes .tdnode").first().click();
+	assert.ok(await page.evaluate(()=>[...document.querySelectorAll(".button.character")].some(b=>b.link==="guanyu"&&b.offsetWidth)));
+	await page.locator(".pts-hero-back").click();
+	assert.equal(await page.locator(".pts-menu-rank strong").innerText(),"N5");
+	await play.click();
+	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	await page.evaluate(() => window.testGame.ptsPickEnemies = () => ["ganning"]);
+	await page.locator(".pts2-mapnode.reach").first().click();
+	await page.waitForFunction(() => window.arenaReady);
+	await page.getByLabel("放大",{exact:true}).click();
+	assert.equal(await page.locator(".pts-zoom-reset").innerText(),"110%");
+	await page.getByText("设置",{exact:true}).click();
+	await page.getByRole("button",{name:"标准",exact:true}).click();
+	assert.equal(await page.evaluate(()=>window.testStatus.paused2),true);
+	await page.keyboard.press("Escape");
+	assert.equal(await page.evaluate(()=>window.testStatus.paused2),false);
+	await page.locator(".pts-zoom-reset").click();
+	assert.equal(await page.locator(".pts-zoom-reset").innerText(),"100%");
+	const before = await page.evaluate(() => localStorage.pts_run);
+	await page.getByText("重开本场", {exact:true}).click();
+	await page.getByRole("button", {name:"取消"}).click();
+	assert.equal(await page.evaluate(() => localStorage.pts_run),before);
+	await page.evaluate(() => sessionStorage.testLoss = "yes");
+	await page.getByText("重开本场", {exact:true}).click();
+	await page.getByRole("button", {name:"确定"}).click();
+	await play.waitFor();
+	assert.equal(await page.evaluate(() => localStorage.getItem("pts_run")),null);
+	assert.deepEqual(errors,[]);
+	console.log("PASS app.html、设置开关、选将返回、取消重开、重开本场、战败清档");
+}).catch(error => { console.error(error); process.exitCode = 1; });

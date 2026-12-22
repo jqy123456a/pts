@@ -1,0 +1,114 @@
+const assert = require("node:assert/strict");
+const withEngine = require("./engine.cjs");
+withEngine(`
+	window.ptsTest = { game, _status };
+	game.phaseLoop = () => game.createEvent("testLateWin").setContent(async function () {
+		for (const enemy of game.players.slice(1)) enemy.classList.add("dead");
+		game.ptsCheckResult();
+	});
+`, async (page, url) => {
+	page.setDefaultTimeout(20000);
+	await page.setViewportSize({ width:800, height:600 });
+	const errors = [];
+	page.on("pageerror", e => errors.push(e.message));
+	await page.goto(url, {waitUntil:"commit"});
+	const primary = page.locator(".pts2-mbtn.primary");
+	await primary.click();
+	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	const load = () => page.evaluate(() => JSON.parse(localStorage.pts_run));
+	const base = await load();
+	const offer = page.locator(".pts-late-shop");
+	const shop = page.locator(".pts-market");
+	const next = page.locator(".pts2-mapnode.reach").first();
+	const button = name => page.getByRole("button",{name});
+	const pair = page.locator(".pts-pair").first();
+	const reload = async () => {
+		await page.reload({ waitUntil:"commit" });
+		await primary.click();
+	};
+	async function setup(type) {
+		await page.evaluate(({base:s,type}) => {
+			const {game,_status} = window.ptsTest;
+			for (const e of document.querySelectorAll(".pts2-screen")) e.ptsClose();
+			s.cur = {l:11,c:0};
+			s.path = [s.cur];
+			s.gold = 1000;
+			s.hp = 3;
+			s.rewardHistory.withoutDeck = 3;
+			s.layers[12].forEach(n => n.type = type);
+			s.layers[13].forEach(n => n.type = "rest");
+			if (type === "event") s.eventHistory = ["recruit","bandit","doctor","gamble","refugee","relic","hermit"];
+			_status.ptsState = s;
+			game.ptsPickEnemies = () => ["ganning"];
+			game.ptsSaveRun();
+			game.ptsRenderResume();
+		}, {base,type});
+		await next.click();
+	}
+	await setup("battle");
+	await page.locator(".pts2-rewards .pts2-card").filter({hasText:"学习转化技"}).click();
+	await pair.waitFor();
+	assert.equal(await offer.count(),0);
+	await pair.click();
+	await offer.waitFor();
+	const won = await load();
+	assert.equal(won.conversions.length,1);
+	assert.equal(won.rewardPending,null);
+	await reload();
+	await offer.waitFor();
+	await button("进入商店").click();
+	await shop.waitFor();
+	assert.equal((await load()).gold,won.gold);
+	await button(/刷新商品.*50/).click();
+	await page.locator('[data-service="transform"]').click();
+	await pair.waitFor();
+	const paid = await load();
+	assert.equal(paid.gold,won.gold-110);
+	await reload();
+	await pair.click();
+	await shop.waitFor();
+	assert.deepEqual((await load()).shopInv,paid.shopInv);
+	assert.equal((await load()).gold,paid.gold);
+	await button("离开商店").click();
+	await reload();
+	await next.waitFor();
+	assert.equal(await offer.count(),0);
+	await next.click();
+	assert.equal((await load()).cur.l,13);
+	await page.keyboard.press("Escape");
+
+	await setup("elite");
+	await page.locator(".pts2-rewards").waitFor();
+	await page.keyboard.press("Escape");
+	await offer.waitFor();
+	await page.keyboard.press("Escape");
+	assert.equal((await load()).lateShopDone,true);
+
+	await setup("event");
+	await page.locator(".pts2-card.pick").filter({hasText:"转化技"}).click();
+	await pair.waitFor();
+	await reload();
+	await pair.click();
+	await offer.waitFor();
+	assert.equal((await load()).eventHistory.length,8);
+	await button("继续爬塔").click();
+	await reload();
+	await next.waitFor();
+	assert.equal(await offer.count(),0);
+
+	await setup("rest");
+	await page.keyboard.press("Escape");
+	await offer.waitFor();
+	assert.equal((await load()).hp,4);
+	await button("继续爬塔").click();
+	await setup("shop");
+	await shop.waitFor();
+	await button("离开商店").click();
+	await reload();
+	await next.waitFor();
+	assert.equal(await offer.count(),0);
+	await next.click();
+	assert.equal((await load()).cur.l,13);
+	assert.deepEqual(errors,[]);
+	console.log("PASS 第13层普通战、精英、事件、篝火、原生商店、读档、转化扣费、跳过及离店");
+}).catch(e=>{console.error(e);process.exitCode=1});
