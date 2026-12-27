@@ -2,6 +2,8 @@
  * 引擎约束:content 函数会被 StepCompiler 按字符串重编译,闭包不可见,
  * 助手一律经 game.ptsXxx 挂载后调用。 */
 import { lib, game, ui, get, _status } from "noname";
+import { custom, rosterHeroes, loadSavedHeroes } from "../src/pts/workshop/heroes.js";
+import { boot } from "../src/pts/workshop/boot.js";
 import { BAL } from "../src/pts/balance.js";
 import { rankOf } from "../src/pts/difficulty.js";
 import { genMap } from "../src/pts/map/gen.js";
@@ -9,15 +11,18 @@ import { renderMap, toast } from "../src/pts/map/ui.js";
 import { pileTuples, heroSkillsOf, migrateState, clearPtsUI } from "../src/pts/battle.js";
 import { deckFromTuples } from "../src/pts/deck.js";
 import { VERSION, runStorage } from "../src/pts/save.js";
+import { mountRoster } from "../src/pts/ui/roster.js";
 import { isHidden } from "../src/pts/heropack.js";
-import { showMainMenu } from "../src/pts/menus.js";
+import { showMainMenu, skillNotice } from "../src/pts/menus.js";
 import { showEdit } from "../src/pts/editing_ui.js";
 import { showRewardPanel } from "../src/pts/reward_ui.js";
 import { initRewards } from "../src/pts/reward.js";
 import { showShopPanel, offerLateShop } from "../src/pts/shop_ui.js";
+import { showRunReport } from "../src/pts/ui/chronicle.js";
 import { showPendingEvent } from "../src/pts/node.js";
 
 /* 奖励/商店浮层入口:分别由 ptsRenderResume(战后)与 node.js(进店)触发 */
+game.ptsShowRunReport = showRunReport;
 game.ptsShowEdit = showEdit;
 game.ptsShowReward = showRewardPanel;
 game.ptsShowShop = showShopPanel;
@@ -44,6 +49,21 @@ function clearRun() {
 	_status.ptsState = null;
 	localStorage.removeItem(FLOW_KEY);
 }
+game.ptsRecovery = () => {
+	// 不让已暂停扩展的武将触发旧快照回退或自动续战。
+	if (boot && !boot.reason && boot.blocked.length) {
+		try {
+			const run = JSON.parse(localStorage.getItem("pts_run"));
+			const ids = [run?.hero, ...(run?.pending?.enemies || [])];
+			if (ids.some(id => id && !lib.character[id] &&
+				!Object.values(lib.characterPack).some(pack => pack?.[id]))) {
+				boot.protect("存档武将缺失，请检查暂停的扩展");
+			}
+		} catch { /* 非扩展错误沿用原存档恢复流程 */ }
+	}
+	return !!boot?.reason;
+};
+game.ptsBootReady = () => boot?.ready();
 game.ptsLoadRun = loadRun;
 game.ptsSaveRun = saveRun;
 game.ptsClearRun = clearRun;
@@ -55,37 +75,8 @@ game.ptsFlowSave = function () {
 };
 
 /* ---- 选将屏 ---- */
-function matchHero(query, id) {
-	const name = lib.translate[id] || id;
-	const q = String(query || "").trim().toLowerCase();
-	if (!q) {
-		return true;
-	}
-	if (name.toLowerCase().indexOf(q) !== -1) {
-		return true;
-	}
-	let py;
-	try {
-		py = get.pinyin(name, false);
-	} catch (e) {
-		py = null;
-	}
-	if (py && py.length) {
-		if (py.join("").indexOf(q) !== -1) {
-			return true;
-		}
-		let initials = "";
-		for (const s of py) {
-			initials += (s && s[0]) || "";
-		}
-		if (initials.indexOf(q) !== -1) {
-			return true;
-		}
-	}
-	return false;
-}
-
-function showHeroSelect(resume, difficulty = 1) {
+async function showHeroSelect(resume, difficulty = 1) {
+	const workshop = await rosterHeroes(toast);
 	clearPtsUI();
 	if (!document.getElementById("pts-hero-hp-style")) {
 		const st = document.createElement("style");
@@ -114,7 +105,7 @@ function showHeroSelect(resume, difficulty = 1) {
 	 *   是 `if (filter && filter(i)) continue;` —— 返回 true 表示「排除」,不是「保留」。
 	 * 只影响列表显示,不删除任何文件。 */
 	const filter = function (id) {
-		if (isHidden(id)) {
+		if (workshop.hidden(id) || isHidden(id)) {
 			return true;
 		}
 		const info = lib.character[id];
@@ -126,67 +117,14 @@ function showHeroSelect(resume, difficulty = 1) {
 	const dialog = ui.create.characterDialog(filter);
 	dialog.open();
 	dialog.classList.add("pts-heroes");
-	const search = dialog.querySelector(".searcher");
-	const heading = document.createElement("strong");
-	heading.textContent = "选择武将 · N" + rankOf(difficulty);
-	const back = document.createElement("button");
-	back.type = "button";
-	back.className = "pts-hero-back";
-	back.textContent = "← 主菜单";
-	back.onclick = function () {
-		back.remove();
-		try {
-			dialog.close();
-		} catch (e) {}
-		game.ptsShowMainMenu();
-	};
-	search.prepend(back, heading);
-
-	for (const btn of dialog.buttons) {
-		btn.removeEventListener("click", ui.click.button);
-		btn.addEventListener("click", function () {
-			const id = btn.link;
-			back.remove();
-			dialog.close();
-			startRun(id, BAL.playerHp, lib.translate[id] || id, difficulty);
-		});
-	}
-
-	const input = dialog.querySelector("input");
-	if (input) {
-		input.placeholder = "武将名 / 拼音 / 首字母";
-		function filterHeroes() {
-		dialog.querySelector(".content-container").scrollTop = 0;
-			const q = String(input.value || "").trim();
-			for (const btn of dialog.buttons) {
-				if (!q || matchHero(q, btn.link)) {
-					btn.classList.remove("nodisplay");
-				} else {
-					btn.classList.add("nodisplay");
-				}
-			}
-		}
-		input.addEventListener("input", filterHeroes);
-		// 保留拼音结果，其余有效表达式交给原生技能搜索。
-		function searchHeroes(e) {
-			const q = input.value.trim();
-			if (q && !dialog.buttons.some(b => matchHero(q, b.link))) {
-				try { new RegExp(q); return; } catch {}
-			}
-			e.stopImmediatePropagation();
-			filterHeroes();
-		}
-		search.querySelector(".tdnode")?.addEventListener("click", searchHeroes, true);
-		input.addEventListener("keydown", e => {
-			e.stopPropagation();
-			if (e.key === "Enter") searchHeroes(e);
-		}, true);
-		input.addEventListener("mousedown", function (e) {
-			e.stopPropagation();
-		});
-	}
-
-	console.log("[pts] hero-select (native) rendered, resume=" + !!(resume && resume.hero));
+	mountRoster(dialog, {
+		rank: rankOf(difficulty), hp: BAL.playerHp, heroSkillsOf, skillNotice,
+		onBack: () => { workshop.close(); showMainMenu(); },
+		onStart: id => {
+			workshop.close(id);
+			startRun(id, custom(id) ? lib.character[id].maxHp : BAL.playerHp, lib.translate[id] || id, difficulty);
+		},
+	});
 }
 game.ptsShowHeroSelect = showHeroSelect;
 game.ptsShowMainMenu = showMainMenu;
@@ -206,7 +144,7 @@ function startRun(heroId, hpMax, heroName, difficulty = 1) {
 		edges: map.edges,
 		hero: heroId,
 		heroName: heroName,
-		hp: hpMax,
+		hp: custom(heroId) ? lib.character[heroId].hp : hpMax,
 		hpMax: hpMax,
 		gold: BAL.gold.start,
 		deck: deckFromTuples(pileTuples()),
@@ -315,6 +253,32 @@ export default () => {
 					}, { outer: trigger.getParent("phase", true) });
 				},
 			},
+			// 将补给挂在当前完整回合上，额外回合独立计数，跳过摸牌不顺延。
+			_pts_support_turn: {
+				trigger: { player: "phaseBeginStart" },
+				firstDo: true, forced: true, silent: true, charlotte: true,
+				filter(event, player) {
+					return player === game.ptsHero && player.ptsSupportTurns > 0;
+				},
+				async content(event, trigger, player) {
+					player.ptsSupportTurns--;
+					trigger.ptsSupportDraw = true;
+				},
+			},
+			_pts_support_draw: {
+				trigger: { player: "phaseDrawBegin2" },
+				forced: true, silent: true, charlotte: true,
+				filter(event, player) {
+					if (player !== game.ptsHero || event.numFixed) return false;
+					const turn = event.getParent("phase", true);
+					return turn?.player === player && turn.ptsSupportDraw;
+				},
+				async content(event, trigger, player) {
+					trigger.getParent("phase", true).ptsSupportDraw = false;
+					trigger.num++;
+					game.log(player, "因多敌补给额外摸一张牌");
+				},
+			},
 			pts_extra_draw: {
 				trigger: { player: "phaseDrawBegin2" },
 				forced: true,
@@ -348,6 +312,12 @@ export default () => {
 		},
 		start() {
 			"step 0";
+			if (game.ptsRecovery()) {
+				game.ptsShowMainMenu();
+				event.finish();
+				return;
+			}
+			game.ptsInstallCampSkills();
 			var state = game.ptsLoadRun();
 			_status.ptsState = state;
 			var flow = null;
@@ -357,8 +327,8 @@ export default () => {
 			} catch (e) {}
 			if (state && (state.defeated || state.finished)) {
 				game.ptsClearRun();
-				game.ptsToast(state.lastMsg || (state.finished ? "🏆 通关!" : "☠ 爬塔失败!"));
 				game.ptsShowMainMenu();
+				game.ptsShowRunReport(state);
 				event.finish();
 				return;
 			}
@@ -373,6 +343,7 @@ export default () => {
 			var pk = state.pending;
 			if (!pk) {
 				game.ptsRenderResume();
+				game.ptsBootReady();
 				event.finish();
 				return;
 			}
@@ -380,17 +351,21 @@ export default () => {
 			"step 1";
 			game.ptsAssignPlayers();
 			"step 2";
-			game.gameDraw(game.zhu, game.ptsOpeningHand);
-			game.phaseLoop(game.zhu);
-			game.zhu.showGiveup();
+			event.trigger("gameStart");
+			"step 3";
+			if (!_status.ptsState.pending) return;
+			game.gameDraw(game.ptsHero, game.ptsOpeningHand);
+			game.phaseLoop(game.ptsHero);
+			game.ptsHero.showGiveup();
+			game.ptsBootReady();
 		},
 		prepare() {},
-		startBefore() {},
+		startBefore() { return loadSavedHeroes(boot); },
 		element: {
 			player: {
 				dieAfter() {
 					if (_status.ptsState && _status.ptsState.pending) {
-						game.ptsCheckResult();
+						game.ptsQueueResult(_status.event);
 					}
 				},
 			},
@@ -400,6 +375,8 @@ export default () => {
 		translate: {
 			pts: "爬塔杀",
 			pts_config: "爬塔杀选项",
+			pts_ally: "我方",
+			pts_enemy: "敌方",
 			pts_extra_draw: "额外摸牌",
 			pts_extra_draw_info: "锁定技，摸牌阶段多摸一张牌，摸牌数固定时除外。",
 			pts_extra_sha: "连攻",

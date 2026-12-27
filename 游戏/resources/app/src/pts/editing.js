@@ -46,15 +46,19 @@ export function preparePairs(state, tuples, rng = Math.random) {
 	const edit = state.deckEdit;
 	if (!edit || edit.pairs) return;
 	const types = [...new Set(tuples.map(([, , name, nature]) => typeId(name, nature)))];
-	const known = state.conversions || [];
+	edit.pairs = drawPairs(types, state.conversions, rng);
+}
+
+export function drawPairs(types, known = [], rng = Math.random) {
 	const sources = types.slice();
 	const take = list => list.splice(Math.floor(rng() * list.length), 1)[0];
-	edit.pairs = [];
-	while (sources.length && edit.pairs.length < 3) {
+	const pairs = [];
+	while (sources.length && pairs.length < 3) {
 		const from = take(sources);
 		const targets = types.filter(to => to !== from && !known.some(p => p.from === from && p.to === to));
-		if (targets.length) edit.pairs.push({ from, to: take(targets) });
+		if (targets.length) pairs.push({ from, to: take(targets) });
 	}
+	return pairs;
 }
 
 export function choosePair(state, pair) {

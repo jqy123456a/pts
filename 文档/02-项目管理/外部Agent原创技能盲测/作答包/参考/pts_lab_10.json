@@ -1,0 +1,296 @@
+{
+  "id": "pts_lab_10",
+  "name": "藏晷",
+  "text": "每个实际回合结束时，若本回合不是你的回合且你在该回合中至少两次因不同伤害事件实际受到伤害，你可以获得一个额外出牌阶段，插在当前回合结束之后、下一正常回合之前。只额外执行出牌阶段，不摸起始牌、不运行准备或弃牌阶段。此阶段开始时你摸一张；结束时若你在此阶段没有使用过牌，失去一点体力。单次多点伤害仍算一次。额外阶段内部的伤害不记录进触发条件，不能递归插入。放弃或结算后清空当回合计数。",
+  "references": [
+    {
+      "id": "oljiaoyu",
+      "name": "椒遇",
+      "text": "锁定技。每轮开始时，你进行X次判定（X为你空置装备栏数），然后你声明一种颜色并获得此颜色的判定牌，且你的下回合结束时，你执行一个额外的出牌阶段。此阶段内：你不能使用与声明颜色不同的牌；其他角色不能使用与你装备区牌颜色相同的牌直到有角色受到伤害时。",
+      "events": [
+        "global.roundStart",
+        "player.phaseEnd",
+        "player.phaseUseBegin",
+        "global.damageBegin4"
+      ],
+      "flags": [
+        "forced",
+        "subSkill",
+        "mod"
+      ],
+      "targets": [
+        "结束阶段"
+      ],
+      "helpers": [],
+      "subs": [
+        "oljiaoyu_phaseChange",
+        "oljiaoyu_ban",
+        "oljiaoyu_debuff",
+        "oljiaoyu_effect"
+      ],
+      "dependencies": [],
+      "file": "character/sp.js",
+      "line": 9476,
+      "code": "skill = {\n    audio: 2,\n    trigger: { global: \"roundStart\" },\n    filter(event2, player2) {\n      return [1, 2, 3, 4, 5].some((i) => player2.countEmptySlot(i));\n    },\n    forced: true,\n    async content(event2, trigger2, player2) {\n      let num = [1, 2, 3, 4, 5].map((i) => player2.countEmptySlot(i)).reduce((p, c) => p + c, 0);\n      if (!num) {\n        return;\n      }\n      event2.cards ??= [];\n      while (num--) {\n        const judgeEvent = player2.judge();\n        judgeEvent.judge2 = (result2) => result2.bool;\n        judgeEvent.set(\"callback\", async (event3) => {\n          event3.getParent(2).cards.push(event3.judgeResult.card);\n        });\n        await judgeEvent;\n      }\n      if (!event2.cards.someInD(\"d\")) {\n        return;\n      }\n      event2.cards = event2.cards.filterInD(\"d\");\n      const list = Object.keys(lib.color);\n      const color = event2.cards.map((card2) => get.color(card2)).unique().sort((a, b) => list.indexOf(a) - list.indexOf(b));\n      if (!color.length) {\n        return;\n      }\n      color.addArray([\"red\", \"black\"]);\n      const dialog = [\"椒遇：选择获得一种颜色的牌\"];\n      for (let i = 0; i < color.length; i++) {\n        const colorx = color[i];\n        const cards2 = event2.cards.filter((card2) => get.color(card2) == colorx);\n        if (cards2.length) {\n          dialog.addArray([`<span class=\"text center\">${get.translation(colorx)}</span>`, cards2]);\n        }\n      }\n      const result = color.length > 1 ? await player2.chooseControl(color).set(\"ai\", () => {\n        let { player: player3, controls } = get.event();\n        const { cards: cards2 } = get.event().getParent();\n        return controls.sort((a, b) => {\n          return get.value(cards2.filter((card2) => get.color(card2) === b)) - get.value(cards2.filter((card2) => get.color(card2) === a));\n        })[0];\n      }).set(\"dialog\", dialog).forResult() : { control: color[0] };\n      const control = result?.control;\n      if (control) {\n        player2.popup(control);\n        game.log(player2, \"声明了\", \"#g\" + get.translation(control));\n        const effect = \"oljiaoyu_effect\";\n        player2.addTempSkill(effect, \"roundStart\");\n        player2.markAuto(effect, [control]);\n        player2.storage[effect].sort((a, b) => list.indexOf(a) - list.indexOf(b));\n        player2.addTip(effect, get.translation(effect) + player2.getStorage(effect).reduce((str, color2) => str + get.translation(color2), \" \"));\n        player2.addTempSkill(\"oljiaoyu_phaseChange\", \"roundStart\");\n        const cards2 = event2.cards.filter((card2) => get.color(card2) === control);\n        if (cards2.length) {\n          await player2.gain(cards2, \"gain2\");\n        }\n      }\n    },\n    subSkill: {\n      phaseChange: {\n        audio: \"oljiaoyu\",\n        trigger: { player: \"phaseEnd\" },\n        forced: true,\n        async content(event2, trigger2, player2) {\n          player2.removeSkill(event2.name);\n          player2.addSkill(\"oljiaoyu_ban\");\n          trigger2.phaseList.splice(trigger2.num, 0, \"phaseUse|oljiaoyu\");\n        }\n      },\n      ban: {\n        charlotte: true,\n        mod: {\n          cardEnabled(card2, player2) {\n            const event2 = get.event().getParent(\"phaseUse\");\n            if (event2._extraPhaseReason !== \"oljiaoyu\" || event2.player !== player2) {\n              return;\n            }\n            if (get.color(card2) == \"unsure\") {\n              return true;\n            }\n            if ([card2].concat(card2.cards || []).some((cardx) => !player2.getStorage(\"oljiaoyu_effect\").includes(get.color(cardx)))) {\n              return false;\n            }\n          },\n          cardSavable(card2, player2) {\n            return lib.skill.oljiaoyu_ban.mod.cardEnabled.apply(this, arguments);\n          }\n        },\n        trigger: { player: \"phaseUseBegin\" },\n        filter(event2, player2) {\n          if (event2._extraPhaseReason !== \"oljiaoyu\") {\n            return false;\n          }\n          return game.hasPlayer((current) => player2 != current);\n        },\n        forced: true,\n        popup: false,\n        async content(event2, trigger2, player2) {\n          const targets2 = game.filterPlayer((current) => player2 !== current);\n          if (targets2.length) {\n            for (const target2 of targets2) {\n              target2.addTempSkill(\"oljiaoyu_debuff\", \"phaseChange\");\n              target2.storage.oljiaoyu_debuff = player2;\n            }\n          }\n        }\n      },\n      debuff: {\n        charlotte: true,\n        onremove: true,\n        mod: {\n          cardEnabled(card2, player2) {\n            const target2 = player2.storage.oljiaoyu_debuff;\n            if (!target2?.isIn() || !target2.countCards(\"e\")) {\n              return;\n            }\n            if (get.color(card2) == \"unsure\") {\n              return true;\n            }\n            if ([card2].concat(card2.cards || []).some((cardx) => target2.hasCard((c) => get.color(c) === get.color(cardx), \"e\"))) {\n              return false;\n            }\n          },\n          cardSavable(card2, player2) {\n            return lib.skill.oljiaoyu_debuff.mod.cardEnabled.apply(this, arguments);\n          }\n        },\n        trigger: { global: \"damageBegin4\" },\n        forced: true,\n        popup: false,\n        content() {\n          player.removeSkill(event.name);\n        }\n      },\n      effect: {\n        charlotte: true,\n        onremove(player2, skill) {\n          delete player2.storage[skill];\n          player2.removeTip(skill);\n        },\n        intro: { content: \"本轮〖椒遇〗声明的颜色为：$\" }\n      }\n    }\n  };"
+    },
+    {
+      "id": "dcyingyou",
+      "name": "应有",
+      "text": "①你的回合开始时、结束阶段、受到伤害后可选择一项执行并摸一张牌：1.随机获得一个五虎将持有的技能；2.将真·诸葛连弩置入装备区；3.获得10吨馒头。②你使用手牌时，可消耗此牌点数吨馒头，令此牌额外结算一次。",
+      "events": [
+        "player.phaseBegin",
+        "player.phaseJieshuBegin",
+        "player.damageEnd",
+        "player.useCard"
+      ],
+      "flags": [
+        "cost",
+        "subSkill"
+      ],
+      "targets": [
+        "结束阶段",
+        "摸牌"
+      ],
+      "helpers": [],
+      "subs": [
+        "dcyingyou_eat"
+      ],
+      "dependencies": [],
+      "file": "character/collab.js",
+      "line": 4818,
+      "code": "skill = {\n    trigger: {\n      player: [\"phaseBegin\", \"phaseJieshuBegin\", \"damageEnd\"]\n    },\n    async cost(event, trigger, player) {\n      const list = [\n        [\"skill\", \"随机获得一个五虎将持有的技能\"],\n        [\"card\", \"将【真·诸葛连弩】置入装备区\"],\n        [\"mantou\", \"获得10吨馒头\"]\n      ];\n      const result = await player.chooseButton([`###${get.prompt(\"dcyingyou\")}###选择一项并摸一张牌`, [list, \"textbutton\"]]).set(\"filterButton\", ({ link }) => {\n        const player2 = get.player();\n        return link != \"card\" || player2.hasEquipableSlot(1) && !player2.getEquip(\"real_zhuge\");\n      }).set(\"ai\", ({ link }) => {\n        return link == \"skill\" ? 2 : 1;\n      }).forResult();\n      if (result.bool) {\n        event.result = {\n          bool: true,\n          cost_data: result.links[0]\n        };\n      }\n    },\n    marktext: \"馒\",\n    intro: {\n      name: \"馒头\",\n      content: \"你有$吨馒头\"\n    },\n    getList() {\n      let list, skills2 = [];\n      if (get.mode() == \"guozhan\") {\n        list = [];\n        for (const i in lib.characterPack.mode_guozhan) {\n          if (lib.character[i]) {\n            list.push(i);\n          }\n        }\n      } else if (_status.connectMode) {\n        list = get.charactersOL();\n      } else {\n        list = [];\n        for (const i in lib.character) {\n          if (lib.filter.characterDisabled2(i) || lib.filter.characterDisabled(i)) {\n            continue;\n          }\n          list.push(i);\n        }\n      }\n      const wuhu = [\"关羽\", \"张飞\", \"赵云\", \"马超\", \"黄忠\"], wuhuList = list.filter((character) => {\n        const names = get.characterSurname(character).map((name) => name.join(\"\"));\n        return names.containsSome(...wuhu);\n      });\n      for (const i of wuhuList) {\n        const skillsx = (lib.character[i][3] || []).filter((skill) => {\n          const info = get.info(skill);\n          return info && !info.hiddenSkill && !info.charlotte;\n        }).map((skill) => [skill, i]);\n        skills2.addArray(skillsx);\n      }\n      return skills2;\n    },\n    async content(event, trigger, player) {\n      switch (event.cost_data) {\n        case \"skill\": {\n          const skills2 = get.info(event.name).getList().filter((skill) => !player.hasSkill(skill[0], null, null, false));\n          if (skills2?.length) {\n            const skill = skills2.randomGet();\n            player.flashAvatar(event.name, skill[1]);\n            await player.addAdditionalSkills(event.name, skill[0], true);\n          }\n          break;\n        }\n        case \"card\": {\n          const card = game.createCard(\"real_zhuge\", \"club\", 1);\n          if (player.canEquip(card, true)) {\n            await player.equip(card, \"gain2\");\n          }\n          break;\n        }\n        default: {\n          player.addMark(event.name, 10, false);\n          game.log(player, \"获得了10吨\", \"#y馒头\");\n          break;\n        }\n      }\n      await player.draw();\n    },\n    group: \"dcyingyou_eat\",\n    subSkill: {\n      eat: {\n        trigger: {\n          player: \"useCard\"\n        },\n        filter(event, player) {\n          if (!player.hasHistory(\"lose\", (evt) => {\n            if (!evt?.hs?.length) {\n              return false;\n            }\n            const evtx = evt.relatedEvent || evt.getParent();\n            return evtx == event;\n          })) {\n            return false;\n          }\n          if (!get.info(\"dcshixian\").filterx(event)) {\n            return false;\n          }\n          const num = get.number(event.card);\n          return typeof num == \"number\" && num > 0 && num <= player.countMark(\"dcyingyou\");\n        },\n        prompt2(event, player) {\n          const num = get.number(event.card);\n          return `吃掉${num}吨馒头，令${get.translation(event.card)}额外结算一次`;\n        },\n        async content(event, trigger, player) {\n          const num = get.number(trigger.card);\n          player.removeMark(\"dcyingyou\", num, false);\n          game.log(player, `吃掉了${num}吨`, \"#y馒头\");\n          trigger.effectCount++;\n        }\n      }\n    }\n  };"
+    },
+    {
+      "id": "misuzu_hengzhou",
+      "name": "恒咒",
+      "text": "锁定技，准备阶段开始时，或当你受到1点伤害或回复1点体力后，你获得一个“诅咒”标记。你的手牌上限和摸牌阶段的额定摸牌数+X。结束阶段开始时，若X大于3，则你移去所有“诅咒”标记并失去1点体力。（X为“诅咒”标记数）",
+      "events": [
+        "player.phaseJieshuBegin",
+        "player.recoverEnd",
+        "player.damageEnd",
+        "player.phaseDrawBegin2",
+        "player.phaseZhunbeiBegin"
+      ],
+      "flags": [
+        "forced",
+        "mod"
+      ],
+      "targets": [
+        "结束阶段"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/key.js",
+      "line": 1970,
+      "code": "skill = {\n    trigger: {\n      player: [\"phaseJieshuBegin\", \"recoverEnd\", \"damageEnd\", \"phaseDrawBegin2\", \"phaseZhunbeiBegin\"]\n    },\n    forced: true,\n    character: true,\n    filter(event, player) {\n      if (event.name == \"phaseZhunbei\") {\n        return true;\n      }\n      if ([\"damage\", \"recover\"].includes(event.name)) {\n        return event.num > 0;\n      }\n      let num = player.countMark(\"misuzu_hengzhou\");\n      if (event.name == \"phaseDraw\") {\n        return num > 0 && !event.numFixed;\n      }\n      return num > 3;\n    },\n    async content(event, trigger, player) {\n      let num = player.countMark(\"misuzu_hengzhou\");\n      if (trigger.name == \"phaseDraw\") {\n        trigger.num += num;\n      } else if (trigger.name == \"phaseJieshu\") {\n        player.removeMark(\"misuzu_hengzhou\", num);\n        player.loseHp();\n      } else {\n        player.addMark(\"misuzu_hengzhou\", trigger.num || 1);\n      }\n    },\n    intro: {\n      name: \"诅咒\",\n      name2: \"诅咒\",\n      content: \"mark\"\n    },\n    marktext: \"诅\",\n    mod: {\n      maxHandcard(player, num) {\n        return num + player.countMark(\"misuzu_hengzhou\");\n      }\n    },\n    ai: {\n      notemp: true\n    }\n  };"
+    },
+    {
+      "id": "oldianjun",
+      "name": "殿军",
+      "text": "锁定技。回合结束时，你受到1点无来源伤害，然后执行一个额外的出牌阶段。",
+      "events": [
+        "player.phaseEnd"
+      ],
+      "flags": [
+        "forced"
+      ],
+      "targets": [
+        "结束阶段"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/sp.js",
+      "line": 20868,
+      "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseEnd\" },\n    forced: true,\n    async content(event2, trigger2, player2) {\n      await player2.damage(\"nosource\");\n      trigger2.phaseList.splice(trigger2.num, 0, `phaseUse|${event2.name}`);\n    },\n    ai: {\n      combo: \"olkangrui\",\n      halfneg: true\n    }\n  };"
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "get.color",
+      "signature": "color(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3320
+    },
+    {
+      "method": "get.translation",
+      "signature": "translation(str, arg)",
+      "file": "noname/get/index.js",
+      "line": 3874
+    },
+    {
+      "method": "get.event",
+      "signature": "event()",
+      "file": "noname/get/index.js",
+      "line": 3693
+    },
+    {
+      "method": "get.value",
+      "signature": "value(card, player, method)",
+      "file": "noname/get/index.js",
+      "line": 6350
+    },
+    {
+      "method": "game.log",
+      "signature": "log()",
+      "file": "noname/game/index.js",
+      "line": 8605
+    },
+    {
+      "method": "game.hasPlayer",
+      "signature": "hasPlayer(func, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9665
+    },
+    {
+      "method": "game.filterPlayer",
+      "signature": "filterPlayer(func, list, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9724
+    },
+    {
+      "method": "player.removeSkill",
+      "signature": "removeSkill(skill)",
+      "file": "noname/library/element/player.js",
+      "line": 11458
+    },
+    {
+      "method": "player.chooseButton",
+      "signature": "chooseButton(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6220
+    },
+    {
+      "method": "get.prompt",
+      "signature": "prompt(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1466
+    },
+    {
+      "method": "get.player",
+      "signature": "player()",
+      "file": "noname/get/index.js",
+      "line": 3696
+    },
+    {
+      "method": "get.mode",
+      "signature": "mode()",
+      "file": "noname/get/index.js",
+      "line": 1945
+    },
+    {
+      "method": "get.charactersOL",
+      "signature": "charactersOL(func)",
+      "file": "noname/get/index.js",
+      "line": 1913
+    },
+    {
+      "method": "get.characterSurname",
+      "signature": "characterSurname(str, defaultSurname, defaultName)",
+      "file": "noname/get/index.js",
+      "line": 862
+    },
+    {
+      "method": "get.info",
+      "signature": "info(item, player)",
+      "file": "noname/get/index.js",
+      "line": 3628
+    },
+    {
+      "method": "player.hasSkill",
+      "signature": "hasSkill(skill, arg2, arg3, arg4)",
+      "file": "noname/library/element/player.js",
+      "line": 13272
+    },
+    {
+      "method": "player.flashAvatar",
+      "signature": "flashAvatar(skill, name2)",
+      "file": "noname/library/element/player.js",
+      "line": 4427
+    },
+    {
+      "method": "player.addAdditionalSkills",
+      "signature": "addAdditionalSkills(skill, skillsToAdd, keep)",
+      "file": "noname/library/element/player.js",
+      "line": 10990
+    },
+    {
+      "method": "game.createCard",
+      "signature": "createCard(name2, suit, number, nature)",
+      "file": "noname/game/index.js",
+      "line": 6034
+    },
+    {
+      "method": "player.canEquip",
+      "signature": "canEquip(name2, replace)",
+      "file": "noname/library/element/player.js",
+      "line": 2095
+    },
+    {
+      "method": "player.equip",
+      "signature": "equip(card, draw)",
+      "file": "noname/library/element/player.js",
+      "line": 9242
+    },
+    {
+      "method": "player.addMark",
+      "signature": "addMark(i, num, log)",
+      "file": "noname/library/element/player.js",
+      "line": 4619
+    },
+    {
+      "method": "player.draw",
+      "signature": "draw(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7613
+    },
+    {
+      "method": "player.hasHistory",
+      "signature": "hasHistory(key, filter, last)",
+      "file": "noname/library/element/player.js",
+      "line": 11939
+    },
+    {
+      "method": "get.number",
+      "signature": "number(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3355
+    },
+    {
+      "method": "player.countMark",
+      "signature": "countMark(i)",
+      "file": "noname/library/element/player.js",
+      "line": 4669
+    },
+    {
+      "method": "player.removeMark",
+      "signature": "removeMark(i, num, log)",
+      "file": "noname/library/element/player.js",
+      "line": 4579
+    },
+    {
+      "method": "player.loseHp",
+      "signature": "loseHp(num)",
+      "file": "noname/library/element/player.js",
+      "line": 8820
+    }
+  ],
+  "notes": [
+    {
+      "topic": "选牌结果传递",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+    },
+    {
+      "topic": "注册字段",
+      "source": "noname/game/index.js · finishSkill",
+      "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+    },
+    {
+      "topic": "牌源",
+      "source": "noname/get/index.js · cardPile / cardPile2",
+      "text": "get.cardPile(predicate) 默认先摸牌堆再弃牌堆；get.cardPile2(predicate) 只查摸牌堆。未限定来源的检索可用前者，明确从牌堆获得用后者。可选集合要与检索范围一致，可读取 ui.cardPile 和 ui.discardPile 的 childNodes。lib.inpile 是牌名目录，不代表当前有实体牌。多次查找须排除已选实体及按要求去重。"
+    }
+  ]
+}

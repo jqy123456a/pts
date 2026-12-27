@@ -3,10 +3,12 @@
  * 依赖引擎只为一件事:读 lib.translate 拿中文名与技能说明。 */
 
 import { lib, game, ui, _status } from "noname";
+import { boot, restart } from "./workshop/boot.js";
+import { isLordSkill } from "./reward.js";
 import { openScreen, screenButton } from "./screen.js";
 import { BAL } from "./balance.js";
 import { enemyStats, enemySummary, rankOf } from "./difficulty.js";
-import { pairLabel } from "./conversion.js";
+import { growthPanel } from "./ui/progress.js";
 import { cardName } from "./editing_ui.js";
 import { ensureStyle } from "./ui/kit.js";
 import { hideThirdParty, setHideThirdParty } from "./heropack.js";
@@ -32,11 +34,6 @@ const LINE = "rgba(120,104,72,.22)";
 
 function t(id) {
 	return (lib.translate && lib.translate[id]) || id;
-}
-
-function info(id) {
-	const key = id + "_info";
-	return (lib.translate && lib.translate[key]) || "";
 }
 
 function btn(label, onClick, opts) {
@@ -104,6 +101,26 @@ export function showMainMenu() {
 	sheet.appendChild(sub);
 	sheet.appendChild(rule);
 
+	const workshop = btn("创作工坊", async () => {
+		try {
+			const { showWorkshop } = await import("./workshop/ui.js");
+			showWorkshop();
+		} catch (error) {
+			game.ptsToast("工坊暂时无法打开 " + error.message);
+		}
+	});
+	if (boot?.reason) {
+		sub.textContent = "安全启动 · " + boot.reason;
+		const note = document.createElement("p");
+		note.textContent = "本局进度已保留。请检查工坊数据和扩展，修复后重启。";
+		sheet.append(note, workshop, btn("恢复正常启动", () => {
+			try { game.ptsSetDirect(); restart(false); }
+			catch (error) { note.textContent = error.message; }
+		}));
+		root.append(sheet);
+		document.body.append(root);
+		return root;
+	}
 	const bar = document.createElement("div");
 	const tools = document.createElement("section");
 	tools.className = "pts-menu-tools";
@@ -161,14 +178,23 @@ export function showMainMenu() {
 		'<header><b>新局难度</b><strong></strong><button type="button">查看规则</button></header>' +
 		'<div class="pts-ranks" role="group" aria-label="新局难度"></div><p aria-live="polite"></p>';
 	const grid = picker.querySelector(".pts-ranks");
-	const chooseHero = () => {
-		close();
-		game.ptsShowHeroSelect(null, newRank);
+	const chooseHero = async () => {
+		if (root.inert) return;
+		root.inert = true;
+		start.textContent = "正在读取武将…";
+		try {
+			await game.ptsShowHeroSelect(null, newRank);
+			close();
+		} catch (error) {
+			root.inert = false;
+			selectRank(newRank);
+			game.ptsToast("选将界面加载失败 "+error.message);
+		}
 	};
 	const start = btn("", () => {
 		if (!run) return chooseHero();
 		const panel = openScreen("开始新游戏");
-		panel.body.textContent = "将以 N" + newRank + " 难度开始。选定武将后会覆盖当前存档，返回主菜单则保留原进度。";
+		panel.body.textContent = "将以 N" + newRank + " 难度开始。点击「确认出战」后会覆盖当前存档，返回主菜单则保留原进度。";
 		panel.footer.appendChild(screenButton("选择武将", () => { panel.close(); chooseHero(); }));
 		panel.footer.appendChild(screenButton("取消", () => panel.close()));
 	}, { primary: !run });
@@ -209,6 +235,7 @@ export function showMainMenu() {
 		}, { ghost: true })
 	);
 
+	tools.insertBefore(workshop, tools.lastChild);
 	sheet.append(bar, tools);
 
 	const foot = document.createElement("div");
@@ -219,6 +246,7 @@ export function showMainMenu() {
 	blockify(sheet);
 	root.appendChild(sheet);
 	document.body.appendChild(root);
+	boot?.ready();
 
 	function close() {
 		root.remove();
@@ -243,13 +271,14 @@ export function showDifficulty(initial, fromMenu = false) {
 		wrap.querySelector("header span").textContent = (selected === 1 ? "" : "在上一档基础上 · ") + BAL.enemy.ranks[selected - 1].label;
 		wrap.querySelector("dl").innerHTML = [
 			["普通主将", "battle", true], ["精英主将", "elite", true],
-			["首领", "boss", true], ["副将", "battle", false],
+			["首领", "boss", true], [selected === 10 ? "普通及精英副将" : "副将", "battle", false],
 		].map(([name, type, leader]) => "<dt>" + name + "</dt><dd>" + enemySummary(selected, type, leader) + "</dd>").join("");
 		const double = enemyStats(selected, "elite", true).wushuang;
 		wrap.querySelector(".pts-rank-rule").textContent = double
 			? "无双生效时，抵挡其杀需要两张闪，与其决斗每次需要打出两张杀。"
 			: "体力变化以敌将原有属性为基准。难度在选将后锁定。";
-		wrap.querySelector(".pts-rank-support").textContent = "玩家起手 " + BAL.openingHand + " 张。每多一名副将，开局多 " + BAL.support.hand + " 张牌和 " + BAL.support.armor + " 点临时护甲。";
+		const { hand, armor, drawTurns } = BAL.support;
+		wrap.querySelector(".pts-rank-support").textContent = `玩家起手 ${BAL.openingHand} 张。每名副将补 ${hand} 张起手牌、${armor} 点护甲。双敌前 ${drawTurns[1]} 回合、三敌前 ${drawTurns[2]} 回合，每回合多摸 1 张（固定摸牌除外）。`;
 	}
 	const confirm = document.createElement("button");
 	confirm.className = "pts-rank-confirm";
@@ -339,7 +368,7 @@ export function showSettings(battle = false) {
 		b.onclick = () => { reset.textContent = game.ptsZoomBy(delta) + "%"; s.fit(); };
 		scale.appendChild(b);
 	}
-	row("画面缩放", "点击百分比恢复默认大小", scale);
+	row("画面缩放", "点击百分比重置。窗口较小时会限制实际放大倍数。", scale);
 	choices("游戏速度", [["vslow","慢"],["slow","较慢"],["mid","标准"],["fast","较快"],["vfast","快"],["vvfast","很快"]],
 		lib.config.game_speed || "mid", value => game.saveConfig("game_speed", value));
 	choices("战斗动画", [["on","开启"],["off","关闭"]],lib.config.animation === false ? "off" : "on",
@@ -426,68 +455,13 @@ export function showDeckPanel(state) {
 
 /* ---------------- 技能查看 ---------------- */
 
-export function showSkillsPanel(state) {
+export function skillNotice(id) {
+	return isLordSkill(id, lib) ? "主公技 · 爬塔模式下不可用" : "";
+}
+
+export function showSkillsPanel(state, onDismiss) {
 	ensureStyle();
-	const s = openScreen("技能与本局加成");
-	const skills = (state && state.skills) || [];
-	const heroSkills = (state && state.heroSkills) || [];
-	const wrap = document.createElement("div");
-	wrap.style.cssText = "text-align:left;padding:2px 6px 8px;";
-	const bonus = state.bonuses;
-	const summary = document.createElement("div");
-	summary.style.cssText = "padding:14px 6px;line-height:1.8;font-size:15px;color:" + GOLD + ";";
-	summary.textContent = [
-		"初始手牌 +" + bonus.opening, "摸牌数 +" + bonus.draw,
-		"出杀次数 +" + bonus.sha, "体力上限 +" + (state.hpMax - BAL.playerHp),
-	].join("　·　");
-	wrap.appendChild(summary);
-	if (state.conversions?.length) {
-		const learned = document.createElement("div");
-		learned.style.cssText = "margin:0 6px 14px;color:#684A20;line-height:1.8;";
-		learned.textContent = "转化技（仅限自己的回合）　" + state.conversions.map(pairLabel).join("　·　");
-		wrap.append(learned);
-	}
-
-	function block(id, owned) {
-		const box = document.createElement("div");
-		box.style.cssText =
-			"padding:14px 16px;margin-bottom:10px;border-radius:10px;background:rgba(255,255,255,.62);" +
-			"border:1px solid " + LINE + ";";
-		const n = document.createElement("div");
-		n.textContent = t(id);
-		n.style.cssText = "font-family:" + SERIF + ";font-size:17px;color:" + INK + ";letter-spacing:1px;";
-		if (!owned) {
-			const tag = document.createElement("span");
-			tag.textContent = " 本体";
-			tag.style.cssText = "font-size:11px;color:" + DIM + ";letter-spacing:1px;";
-			n.appendChild(tag);
-		}
-		const d = document.createElement("div");
-		const text = info(id);
-		d.textContent = text || "（引擎未收录该技能的文字说明）";
-		d.style.cssText =
-			"font-size:13px;line-height:1.8;margin-top:7px;color:" + (text ? "#3F3A33" : "#A69C8C") + ";";
-		box.appendChild(n);
-		box.appendChild(d);
-		return box;
-	}
-
-	if (!skills.length && !heroSkills.length && !state.conversions?.length) {
-		const empty = document.createElement("div");
-		empty.textContent = "还没有获得任何技能";
-		empty.style.cssText = "color:" + DIM + ";padding:24px 0;text-align:center;";
-		wrap.appendChild(empty);
-	}
-	for (let i = 0; i < skills.length; i++) {
-		wrap.appendChild(block(skills[i], true));
-	}
-	for (let i = 0; i < heroSkills.length; i++) {
-		if (skills.indexOf(heroSkills[i]) < 0) {
-			wrap.appendChild(block(heroSkills[i], false));
-		}
-	}
-	blockify(wrap);
-	s.body.appendChild(wrap);
-	s.footer.innerHTML = "";
+	const s = openScreen("技能与本局加成", onDismiss);
+	growthPanel(s,state,skillNotice);
 	return s;
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { BAL } from "../游戏/resources/app/src/pts/balance.js";
-import { initRewards, prepareReward, claimReward } from "../游戏/resources/app/src/pts/reward.js";
+import { initRewards, prepareReward, claimReward, available, grantSkill, skillCandidates } from "../游戏/resources/app/src/pts/reward.js";
 
 const all = Object.values(BAL.rewards.skills).flat();
 assert.deepEqual(Object.values(BAL.rewards.skills).map(ids => ids.length), [20, 20, 20]);
@@ -24,6 +24,29 @@ function offer(s, type, rng = random, catalog) {
 }
 const low = () => 0;
 const high = () => 0.99999;
+
+// 固定技能位，另外两个位置抽到上限和回复。验证替换后保底记录与实际展示一致。
+for (const type of ["battle","elite"]) {
+	for (const [hp,hpMax,expected] of [[3,4,0],[4,5,0],[3,5,2],[2,4,2],[1,5,2],[2,3,1]]) {
+		const a = run({hp,hpMax,deck:["sha","shan","tao"]});
+		a.rewardHistory.withoutSkill = 2;
+		const rolls = hp <= 2 ? [.43] : [.4,.44,.28];
+		const options = offer(a,type,()=>rolls.shift() ?? 0);
+		assert.equal(new Set(options.map(o=>o.key)).size,3);
+		assert.ok(options.some(o=>o.key==="maxHp"));
+		assert.equal(options.find(o=>o.key==="heal")?.amount ?? 0,expected);
+		if (!expected) {
+			assert.ok(options.some(o=>o.key==="draw"));
+			assert.equal(a.rewardHistory.earlyDraw,"done");
+		}
+	}
+	const injured = run({hp:2,hpMax:5,deck:["sha","shan","tao"]});
+	injured.rewardHistory.withoutSkill = 2;
+	const rolls = [.43, .999];
+	const options = offer(injured,type,()=>rolls.shift() ?? 0);
+	assert.ok(options.some(o=>o.key==="maxHp"));
+	assert.equal(options.find(o=>o.key==="heal").amount,3);
+}
 
 // 跳过也记为展示。夹在两次技能展示间的普通场次不应清空强力保底。
 const s = run();
@@ -77,6 +100,15 @@ const catalog = {
 	skill: { paoxiao: {}, mashu: {}, keji: {} },
 	translate: { paoxiao: "咆哮", new_repaoxiao: "咆哮", paoxiao_info: "1", mashu: "马术", mashu_info: "2", keji: "克己", keji_info: "3" },
 };
+// 模拟技能池误收主公技，检查候选和直接授予两条路径。
+const blocked = new Set([...all, ...BAL.skills.common]);
+const lordCatalog = {
+	skill: Object.fromEntries([...blocked].map(id => [id, { zhuSkill: true }])),
+	translate: Object.fromEntries([...blocked].flatMap(id => [[id, id], [id + "_info", "说明"]])),
+};
+assert.deepEqual(available(run(), lordCatalog).skills, {});
+assert.deepEqual(skillCandidates([], [], "common", lordCatalog), []);
+assert.equal(grantSkill(run(), all[0], lordCatalog).ok, false);
 const f = run({ hpMax: 6, heroSkills: ["new_repaoxiao"], bonuses: { opening: 3, draw: 1, sha: 0 } });
 BAL.conflict.push(["new_repaoxiao", "keji"]);
 const opts = offer(f, "elite", high, catalog);
@@ -90,7 +122,7 @@ BAL.conflict.pop();
 
 // 独立抽样，体力 3/5 确保全池可选且没有低血量或历史保底。
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.012, actual + " vs " + expected);
-const deck = Array(161).fill("sha|heart|3");
+const deck = ["tao|heart|4","shan|heart|5", ...Array(159).fill("sha|heart|3")];
 const guaranteed = run({ hp: 1, deck });
 Object.assign(guaranteed.rewardHistory, { withoutDeck: 3, withoutSkill: 2 });
 assert.deepEqual(offer(guaranteed, "battle", high).map(o => o.key), ["heal","skill","transform"]);
@@ -123,18 +155,18 @@ for (const type of ["battle", "elite"]) {
 		if (heal) hist.heal[heal.amount] = (hist.heal[heal.amount] || 0) + 1;
 		if (i < 100) {
 			const picked = opts[i % 3];
-			assert.ok(claimReward(a, picked));
+			assert.ok(claimReward(a, picked, null, picked.pairs?.[0]));
 			if (picked.key in a.bonuses) assert.equal(a.bonuses[picked.key], 1);
 			assert.equal(claimReward(a, picked), false);
 		}
 	}
 	assert.equal(reached.size, 60);
 	const elite = type === "elite";
-	const expected = elite ? [.2354,.2354,.2354,.3407,1,.2354,.1507,.5669] : [.3821,.1740,.2379,.3272,.5979,.3821,.2686,.6302];
+	const expected = elite ? [.2597,.2328,.2328,.3368,1,.2328,.1775,.5276] : [.4062,.1732,.2368,.3257,.6122,.3535,.2969,.5956];
 	categories.forEach((key, i) => near(counts[key] / trials, expected[i]));
 	for (const [key, weights] of Object.entries({
-		skill: elite ? { common: 20, excellent: 50, strong: 30 } : { common: 60, excellent: 30, strong: 10 },
-		gold: elite ? { 100: 40, 150: 40, 200: 20 } : { 50: 50, 100: 35, 150: 15 },
+		skill: elite ? { common: 15, excellent: 55, strong: 30 } : { common: 60, excellent: 30, strong: 10 },
+		gold: elite ? { 100: 35, 150: 45, 200: 20 } : { 50: 40, 100: 45, 150: 15 },
 		heal: elite ? { 1: 10, 2: 50, 3: 40 } : { 1: 50, 2: 40, 3: 10 },
 	})) {
 		const total = Object.values(hist[key]).reduce((a, b) => a + b, 0);

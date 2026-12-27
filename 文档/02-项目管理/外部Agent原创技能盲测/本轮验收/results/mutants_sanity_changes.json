@@ -1,0 +1,122 @@
+[
+  {
+    "q": 1,
+    "file": "pts_lab_01.js",
+    "oldHash": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "newHash": "1469467fc53580cf1bb7e01315bc88a238da77fc1dd8b3e8c626959a4c250299",
+    "line": 12,
+    "old": "return target.countCards(\"h\") > 0;",
+    "new": "return target.countCards(\"h\") >= 0;",
+    "oldLine": "if (ui.selected.targets.length === 0) return target.countCards(\"h\") > 0;",
+    "newLine": "if (ui.selected.targets.length === 0) return target.countCards(\"h\") >= 0;",
+    "desc": "filterTarget：甲“须有手牌（>0）”放宽为“>=0”，甲空手也可被选为第一位交牌者"
+  },
+  {
+    "q": 2,
+    "file": "pts_lab_02.js",
+    "oldHash": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "newHash": "a02a859eb38e65c1ee986e7e8ce7975ae5554cb3cb4cc551dd2c4b67f9a3d9a6",
+    "line": 77,
+    "old": "=== 13) {",
+    "new": "=== 14) {",
+    "oldLine": "if (got.length === 2 && get.number(got[0], player) + get.number(got[1], player) === 13) {",
+    "newLine": "if (got.length === 2 && get.number(got[0], player) + get.number(got[1], player) === 14) {",
+    "desc": "赠摸门槛：“两张点数和恰好为13”改为14，13点合法牌对不再赠摸"
+  },
+  {
+    "q": 3,
+    "file": "pts_lab_03.js",
+    "oldHash": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "newHash": "335c73c611d1549bd534dfc1de9126d6e3183df57967dfd2a27ca1ccc15d1c2e",
+    "line": 49,
+    "old": "suit === \"club\"",
+    "new": "suit === \"diamond\"",
+    "oldLine": "if (suit === \"club\" && player.isIn()) await player.draw();",
+    "newLine": "if (suit === \"diamond\" && player.isIn()) await player.draw();",
+    "desc": "梅花代价的额外摸牌误判为方块（黑色代价不可能是方块），弃梅花不再摸牌"
+  },
+  {
+    "q": 4,
+    "file": "pts_lab_04.js",
+    "oldHash": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "newHash": "c81f32b5a50e0a9de11b27231fed7a2130267a98f22a55631fdd8a15e3181be9",
+    "line": 109,
+    "old": "num <= 5",
+    "new": "num <= 4",
+    "oldLine": "if (num !== undefined && num <= 5) await player.draw();",
+    "newLine": "if (num !== undefined && num <= 4) await player.draw();",
+    "desc": "点数不大于5成功响应后摸一改为不大于4，点数5不再补牌"
+  },
+  {
+    "q": 5,
+    "file": "pts_lab_05.js",
+    "oldHash": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "newHash": "e42e7cc95e81ddaae05abfc5d73c7b560a9e2271996743f309de4ef193f2768a",
+    "line": 74,
+    "old": "target === event.player &&",
+    "new": "true &&",
+    "oldLine": "target === event.player &&",
+    "newLine": "true &&",
+    "desc": "契的结算触发不再要求进入出牌阶段的是被指定角色，任意角色出牌阶段都结算"
+  },
+  {
+    "q": 6,
+    "file": "pts_lab_06.js",
+    "oldHash": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "newHash": "ff6830e2a811afe0298988ddaade9da70bcfd0e173d5034c9f6220eb08d89954",
+    "line": 64,
+    "old": "X >= 3",
+    "new": "X >= 2",
+    "oldLine": "if (recovered && X >= 3) {",
+    "newLine": "if (recovered && X >= 2) {",
+    "desc": "最后自回体的弃牌数门槛3改为2，弃两张且有人回复时也自回一体力（应只摸一）"
+  },
+  {
+    "q": 7,
+    "file": "pts_lab_07.js",
+    "oldHash": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "newHash": "2b47fd318d66994b43945ca2e475adb5c55332e5077a29111b7f077ee19a16b0",
+    "line": 41,
+    "old": "new Set(suits).size >= 3",
+    "new": "new Set(suits).size >= 2",
+    "oldLine": "return new Set(suits).size >= 3;",
+    "newLine": "return new Set(suits).size >= 2;",
+    "desc": "觉醒所需花色数门槛3改为2，只记两种花色也会在准备阶段觉醒"
+  },
+  {
+    "q": 8,
+    "file": "pts_lab_08.js",
+    "oldHash": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "newHash": "906199104746df83f701ed2ba80fadbb228236aad293d0653de094753e7da3ac",
+    "line": 50,
+    "old": "get.suit(judgeCard) === \"spade\"",
+    "new": "get.suit(judgeCard) === \"club\"",
+    "oldLine": "if (judgePlayer && judgePlayer !== player && judgePlayer.isIn() && get.suit(judgeCard) === \"spade\") {",
+    "newLine": "if (judgePlayer && judgePlayer !== player && judgePlayer.isIn() && get.suit(judgeCard) === \"club\") {",
+    "desc": "“其他角色黑桃判定再令其摸一”误写为梅花：黑桃不赠摸、梅花反而赠摸"
+  },
+  {
+    "q": 9,
+    "file": "pts_lab_09.js",
+    "oldHash": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "newHash": "7d9077f43ddda268cad7ce87a7e18b1bcfbe68a83938208e7e521b115bf245be",
+    "line": 80,
+    "old": "if (player.isIn()) await player.draw();",
+    "new": "if (target.isIn()) await target.draw();",
+    "oldLine": "if (player.isIn()) await player.draw();",
+    "newLine": "if (target.isIn()) await target.draw();",
+    "desc": "输时“你摸一张”误写为“对方摸一张”"
+  },
+  {
+    "q": 10,
+    "file": "pts_lab_10.js",
+    "oldHash": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "newHash": "64e4ba6ef520e6da764458bd7cf2e3690b0d844f562162d8ca4c610c8171cdcf",
+    "line": 37,
+    "old": "if (num < 2) return;",
+    "new": "if (num < 1) return;",
+    "oldLine": "if (num < 2) return;",
+    "newLine": "if (num < 1) return;",
+    "desc": "触发门槛“同回合至少两次不同伤害事件”的2改为1，单次伤害事件即可发动"
+  }
+]

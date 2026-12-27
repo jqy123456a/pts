@@ -13,7 +13,9 @@ withEngine("window.saveTest = {game, _status, lib}", async (page, url) => {
 	};
 	await page.goto(url, {waitUntil:"commit"});
 	await menu.click();
+	await page.locator(".pts-roster .button.character").first().waitFor({state:"attached"});
 	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	await page.locator(".pts-deploy").click();
 	const original = await load();
 	assert.equal(original.version, 1);
 

@@ -14,7 +14,9 @@ withEngine(`
 	await page.goto(url, {waitUntil:"commit"});
 	const primary = page.locator(".pts2-mbtn.primary");
 	await primary.click();
+	await page.locator(".pts-roster .button.character").first().waitFor({state:"attached"});
 	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	await page.locator(".pts-deploy").click();
 	const load = () => page.evaluate(() => JSON.parse(localStorage.pts_run));
 	const base = await load();
 	const offer = page.locator(".pts-late-shop");
@@ -46,6 +48,18 @@ withEngine(`
 		await next.click();
 	}
 	await setup("battle");
+	await button("免费刷新 2/2").waitFor();
+	const before = await load();
+	assert.equal(before.gold, 1000 + before.rewardPending.baseGold);
+	await button("免费刷新 2/2").click();
+	assert.ok(await button("本场已刷新").isDisabled());
+	const refreshed = await load();
+	assert.equal(refreshed.rewardHistory.refreshes,1);
+	assert.equal(refreshed.gold,before.gold);
+	await reload();
+	await button("本场已刷新").waitFor();
+	assert.deepEqual((await load()).rewardPending,refreshed.rewardPending);
+	assert.deepEqual((await load()).rewardHistory,refreshed.rewardHistory);
 	await page.locator(".pts2-rewards .pts2-card").filter({hasText:"学习转化技"}).click();
 	await pair.waitFor();
 	assert.equal(await offer.count(),0);
@@ -79,8 +93,11 @@ withEngine(`
 
 	await setup("elite");
 	await page.locator(".pts2-rewards").waitFor();
+	const eliteGold = (await load()).gold;
 	await page.keyboard.press("Escape");
+	await button("确认跳过").click();
 	await offer.waitFor();
+	assert.equal((await load()).gold,eliteGold + 40);
 	await page.keyboard.press("Escape");
 	assert.equal((await load()).lateShopDone,true);
 

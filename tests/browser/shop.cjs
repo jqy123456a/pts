@@ -7,7 +7,9 @@ withEngine("window.marketTest={game,_status,BAL}", async (page, url) => {
 	page.on("pageerror", e => console.error(e.message));
 	await page.goto(url, {waitUntil:"commit"});
 	await page.locator(".pts2-mbtn.primary").click();
+	await page.locator(".pts-roster .button.character").first().waitFor({state:"attached"});
 	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	await page.locator(".pts-deploy").click();
 	const load = () => page.evaluate(() => JSON.parse(localStorage.pts_run));
 	const next = () => page.locator(".pts2-mapnode.reach").first().click();
 	const reload = async () => {

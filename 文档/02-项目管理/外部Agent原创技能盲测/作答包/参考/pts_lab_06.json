@@ -1,0 +1,375 @@
+{
+  "id": "pts_lab_06",
+  "name": "烽赦",
+  "text": "限定技，出牌阶段，当你已受伤且至少有一张可弃置的手牌时，可以选择一至两名其他角色，按你点选的顺序结算。你先弃置所有可弃置的手牌，记实际弃置数为 X，至少弃一张才消耗限定技。然后每个仍在场的目标依次选择摸一张或回复一点体力，满体力只能摸牌。若实际回复过体力的目标至少一名且 X 不小于 3，你最后回复一点体力，否则你摸一张。确认前可取消，成功后整场战斗限一次。",
+  "references": [
+    {
+      "id": "dcsbzhanyan",
+      "name": "绽炎",
+      "text": "限定技，出牌阶段，你可选择任意名横置的其他角色并回复等量体力，然后这些角色同时展示一张手牌，你可弃置相同花色牌并对展示对应花色的角色各造成1点火焰伤害，若这些角色均受到伤害则重复此流程， 且此技能结算期间你每失去一张牌则摸一张牌。",
+      "events": [
+        "player.loseAfter",
+        "global.gainAfter",
+        "global.loseAsyncAfter",
+        "global.addJudgeAfter",
+        "global.addToExpansionAfter",
+        "global.equipAfter"
+      ],
+      "flags": [
+        "limited",
+        "enable",
+        "subSkill",
+        "forced"
+      ],
+      "targets": [
+        "回复",
+        "限定",
+        "摸牌",
+        "弃牌"
+      ],
+      "helpers": [],
+      "subs": [
+        "dcsbzhanyan_draw"
+      ],
+      "dependencies": [],
+      "file": "character/xianding.js",
+      "line": 23795,
+      "code": "skill = {\n    audio: 2,\n    audioname: [\"dc_sb_luxun_shadow\"],\n    limited: true,\n    enable: \"phaseUse\",\n    skillAnimation: true,\n    animationColor: \"wood\",\n    filter(event, player) {\n      return game.hasPlayer((target) => target.isLinked() && target !== player);\n    },\n    filterTarget(card, player, target) {\n      return target.isLinked() && target !== player;\n    },\n    selectTarget: [1, Infinity],\n    multitarget: true,\n    multiline: true,\n    async content(event, trigger, player) {\n      player.awakenSkill(event.name);\n      player.addTempSkill(`${event.name}_draw`);\n      let { targets } = event;\n      await player.recover(targets.length);\n      while (true) {\n        targets = event.targets.filter((target) => target.isIn() && target.countCards(\"h\"));\n        if (!targets.length) {\n          break;\n        }\n        const showEvent = player.chooseCardOL(targets, \"绽炎：请选择要展示的牌\", true).set(\"ai\", (card) => {\n          return Math.random();\n        }).set(\"source\", player);\n        showEvent.aiCard = function(target) {\n          const hs = target.getCards(\"h\");\n          return { bool: true, cards: [hs.randomGet()] };\n        };\n        showEvent._args.remove(\"glow_result\");\n        const result = await showEvent.forResult();\n        const cards2 = [];\n        for (let i = 0; i < targets.length; i++) {\n          cards2.push(result[i].cards[0]);\n        }\n        const suits = cards2.map((card) => get.suit(card)).unique();\n        const next = player.showCards(cards2, `${get.translation(player)} 发动了【${get.translation(event.name)}】`, false).set(\"multipleShow\", true).set(\"customButton\", (button) => {\n          const target = get.owner(button.link);\n          if (target) {\n            const div = button.querySelector(\".info\");\n            div.innerHTML = `<span style = 'font-weight:bold'>${get.translation(get.suit(button.link, target))}${target.getName()}</span>`;\n          }\n        }).set(\"delay_time\", targets.length * 2).set(\"closeDialog\", false);\n        await next;\n        const id = next.videoId;\n        const update = function(id2, suits2) {\n          const dialog = get.idDialog(id2);\n          if (dialog) {\n            const div = dialog.querySelector(\".caption\");\n            div.innerHTML = `绽炎：你可以弃置任意张花色为<span style = \"font-weight:bold;font-size: 150%\">${get.translation(suits2)}</span>的牌对所选角色造成1点火焰伤害`;\n            ui.update();\n          }\n        };\n        if (player === game.me) {\n          update(id, suits);\n        } else if (player.isOnline()) {\n          player.send(update, id, suits);\n        }\n        const nextx = player.chooseCardTarget({\n          prompt: false,\n          dialog: get.idDialog(id),\n          filterCard(card) {\n            if (!get.event().suits.includes(get.suit(card, get.player()))) {\n              return false;\n            }\n            return lib.filter.cardDiscardable.apply(this, arguments);\n          },\n          selectCard: [1, Infinity],\n          filterTarget(card, player2, target) {\n            const selected = ui.selected.cards;\n            if (!selected.length) {\n              return false;\n            }\n            const suits2 = selected.map((card2) => get.suit(card2, player2)).unique();\n            return suits2.includes(get.suit(get.event().cards[get.event().targets.indexOf(target)], target));\n          },\n          //complexTarget: true,\n          selectTarget: -1,\n          suits,\n          cards: cards2,\n          targets,\n          position: \"he\",\n          ai1(card) {\n            return 10 - get.value(card);\n          },\n          ai2(target) {\n            return 1;\n          }\n        });\n        nextx.set(\n          \"targetprompt2\",\n          nextx.targetprompt2.concat([\n            (target) => {\n              const evt = get.event();\n              if (!target.isIn() || !evt.filterTarget(null, get.player(), target)) {\n                return;\n              }\n              const card = evt.cards[evt.targets.indexOf(target)];\n              if (!card) {\n                return;\n              }\n              const suit = get.suit(card, target);\n              const color = get.color(card, target);\n              const str = get.translation(suit);\n              return `<span style = \"color:${color};font-weight:bold;font-size: 200%\">${str}</span>`;\n            }\n          ])\n        );\n        const resultx = await nextx.forResult();\n        game.broadcastAll(\"closeDialog\", id);\n        if (resultx?.cards?.length && resultx.targets?.length) {\n          const damage = resultx.targets;\n          await player.discard(resultx.cards);\n          player.line(damage, \"fire\");\n          const damaged = [];\n          await game.doAsyncInOrder(damage, async (target) => {\n            const next2 = target.damage(\"fire\");\n            await next2;\n            damaged.addArray(targets.filter((i) => i.hasHistory(\"damage\", (evt) => evt === next2 || !evt.notLink() && evt.getTrigger() === next2)));\n          });\n          if (damaged.length !== event.targets.length) {\n            targets.forEach((target) => {\n              if (!damaged.includes(target)) {\n                target.chat(\"☝🤓唉，没打着\");\n                target.throwEmotion(player, [\"egg\", \"shoe\"].randomGet());\n              }\n            });\n            break;\n          }\n        } else {\n          targets.forEach((target) => {\n            target.chat(\"☝🤓唉，没打着\");\n            target.throwEmotion(player, [\"egg\", \"shoe\"].randomGet());\n          });\n          break;\n        }\n      }\n      player.removeSkill(`${event.name}_draw`);\n    },\n    subSkill: {\n      draw: {\n        audio: \"dcsbzhanyan\",\n        charlotte: true,\n        forced: true,\n        trigger: {\n          player: \"loseAfter\",\n          global: [\"gainAfter\", \"loseAsyncAfter\", \"addJudgeAfter\", \"addToExpansionAfter\", \"equipAfter\"]\n        },\n        filter(event, player) {\n          return event.getl?.(player)?.cards2?.length;\n        },\n        async content(event, trigger, player) {\n          await player.draw(trigger.getl?.(player)?.cards2?.length);\n        }\n      }\n    },\n    ai: {\n      order: 1,\n      result: {\n        target: -1\n      }\n    }\n  };"
+    },
+    {
+      "id": "umi_chaofan",
+      "name": "炒饭",
+      "text": "出牌阶段限一次，你可以弃置两张花色不同的手牌并选择一名其他角色。你摸一张牌，若你的体力值：大于2，目标角色回复1点体力；等于2，目标角色摸两张牌；小于2，目标角色受到1点无来源且对应渠道为这两张牌的火焰伤害。",
+      "events": [],
+      "flags": [
+        "enable"
+      ],
+      "targets": [
+        "回复",
+        "摸牌"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/key.js",
+      "line": 11712,
+      "code": "skill = {\n    enable: \"phaseUse\",\n    usable: 1,\n    selectCard: 2,\n    complexCard: true,\n    filter(summer, umi) {\n      return umi.countCards(\"h\") > 1;\n    },\n    check(ingredient) {\n      return 7 - get.value(ingredient);\n    },\n    filterCard(ingredient) {\n      if (ui.selected.cards.length) {\n        return get.suit(ingredient) != get.suit(ui.selected.cards[0]);\n      }\n      return true;\n    },\n    line: { color: [251, 193, 217] },\n    filterTarget: lib.filter.notMe,\n    async content(event, trigger, player) {\n      const { target } = event;\n      await player.draw();\n      if (player.hp > 2) {\n        await target.recover();\n      } else if (player.hp == 2) {\n        await target.draw(2);\n      } else {\n        await target.damage(\"fire\", \"nosource\");\n      }\n    },\n    ai: {\n      order: 2,\n      result: {\n        target(umi, takahara) {\n          if (umi.hp > 2 && takahara.isDamaged()) {\n            return 2.2;\n          }\n          if (umi.hp == 2 && !takahara.hasSkillTag(\"nogain\")) {\n            return 2;\n          }\n          if (umi.hp < 2) {\n            return get.damageEffect(takahara, umi, umi, \"fire\");\n          }\n        }\n      }\n    }\n  };"
+    },
+    {
+      "id": "jsrgzhuhuan",
+      "name": "诛宦",
+      "text": "准备阶段，你可以展示所有手牌并弃置所有【杀】，然后令一名其他角色选择一项：1.弃置等量的牌，然后受到1点伤害；2.令你摸等量的牌，然后你回复1点体力。",
+      "events": [
+        "player.phaseZhunbeiBegin"
+      ],
+      "flags": [
+        "cost"
+      ],
+      "targets": [
+        "回复",
+        "摸牌",
+        "弃牌"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/jsrg.js",
+      "line": 9258,
+      "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseZhunbeiBegin\" },\n    filter(event, player) {\n      if (!player.countCards(\"h\")) {\n        return false;\n      }\n      const hs = player.getCards(\"h\", \"sha\");\n      if (!hs.length) {\n        return false;\n      }\n      return hs.every((card) => lib.filter.cardDiscardable(card, player, \"jsrgzhuhuan\"));\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseTarget(get.prompt2(event.skill), lib.filter.notMe).set(\"ai\", (target) => {\n        const player2 = get.player();\n        return get.damageEffect(target, player2, player2);\n      }).forResult();\n    },\n    async content(event, trigger, player) {\n      const {\n        targets: [target]\n      } = event;\n      await player.showHandcards();\n      const hs = player.getCards(\"h\", \"sha\");\n      await player.discard(hs);\n      const num = hs.length;\n      if (!num) {\n        return;\n      }\n      const result = target.countCards(\"he\") < num ? { bool: false } : await target.chooseToDiscard(`${get.translation(player)}对你发动了【诛宦】`, `弃置${get.cnNumber(num)}张牌并受到1点伤害；或点击“取消”令其回复1点体力且其摸${get.cnNumber(num)}张牌`, num, \"he\").set(\"ai\", (card) => {\n        if (get.event().goon) {\n          return 0;\n        }\n        return 5.5 - get.value(card);\n      }).set(\"goon\", target.hp <= 2 || get.attitude(target, player) >= 0 || player.isHealthy()).forResult();\n      if (result?.bool) {\n        await target.damage();\n      } else {\n        await player.draw(num);\n        await player.recover();\n      }\n    },\n    ai: { expose: 0.2 }\n  };"
+    },
+    {
+      "id": "kyou_duanfa",
+      "name": "断发",
+      "text": "限定技，当你受到伤害时，若伤害值不小于你的体力值，则你可弃置所有手牌，防止此伤害并回复1点体力；且当你于你的下回合开始前成为【杀】或伤害性锦囊牌的目标后，你摸一张牌。",
+      "events": [
+        "player.damageBegin2",
+        "target.useCardToTargeted"
+      ],
+      "flags": [
+        "limited",
+        "subSkill",
+        "forced"
+      ],
+      "targets": [
+        "回复",
+        "限定",
+        "摸牌",
+        "弃牌"
+      ],
+      "helpers": [],
+      "subs": [
+        "kyou_duanfa_draw"
+      ],
+      "dependencies": [],
+      "file": "character/key.js",
+      "line": 1091,
+      "code": "skill = {\n    trigger: { player: \"damageBegin2\" },\n    limited: true,\n    skillAnimation: true,\n    animationColor: \"thunder\",\n    filter(event, player) {\n      return player.hp <= event.num;\n    },\n    async content(event, trigger, player) {\n      player.awakenSkill(event.name);\n      if (player.countCards(\"h\") > 0) {\n        await player.chooseToDiscard(\"h\", true, player.countCards(\"h\"));\n      }\n      await player.recover();\n      trigger.cancel();\n      player.addTempSkill(\"kyou_duanfa_draw\", {\n        player: \"phaseBeginStart\"\n      });\n    },\n    subSkill: {\n      draw: {\n        trigger: { target: \"useCardToTargeted\" },\n        forced: true,\n        charlotte: true,\n        filter(event, player) {\n          if (event.card.name == \"sha\") {\n            return true;\n          }\n          return get.type(event.card, null, false) == \"trick\" && get.tag(event.card, \"damage\") > 0;\n        },\n        async content(event, trigger, player) {\n          await player.draw();\n        }\n      }\n    }\n  };"
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "game.hasPlayer",
+      "signature": "hasPlayer(func, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9665
+    },
+    {
+      "method": "player.isLinked",
+      "signature": "isLinked()",
+      "file": "noname/library/element/player.js",
+      "line": 12861
+    },
+    {
+      "method": "player.awakenSkill",
+      "signature": "awakenSkill(skill, nounmark)",
+      "file": "noname/library/element/player.js",
+      "line": 11190
+    },
+    {
+      "method": "player.addTempSkill",
+      "signature": "addTempSkill(skill, expire, checkConflict)",
+      "file": "noname/library/element/player.js",
+      "line": 11583
+    },
+    {
+      "method": "player.recover",
+      "signature": "recover(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8729
+    },
+    {
+      "method": "player.isIn",
+      "signature": "isIn()",
+      "file": "noname/library/element/player.js",
+      "line": 12890
+    },
+    {
+      "method": "player.countCards",
+      "signature": "countCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5325
+    },
+    {
+      "method": "player.chooseCardOL",
+      "signature": "chooseCardOL(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6307
+    },
+    {
+      "method": "player.getCards",
+      "signature": "getCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5251
+    },
+    {
+      "method": "get.suit",
+      "signature": "suit(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3290
+    },
+    {
+      "method": "player.showCards",
+      "signature": "showCards(cards, str, flashAnimation = false, isFlash)",
+      "file": "noname/library/element/player.js",
+      "line": 7121
+    },
+    {
+      "method": "get.translation",
+      "signature": "translation(str, arg)",
+      "file": "noname/get/index.js",
+      "line": 3874
+    },
+    {
+      "method": "get.owner",
+      "signature": "owner(card, method)",
+      "file": "noname/get/index.js",
+      "line": 4430
+    },
+    {
+      "method": "player.getName",
+      "signature": "getName(forDialog = false)",
+      "file": "noname/library/element/player.js",
+      "line": 606
+    },
+    {
+      "method": "get.idDialog",
+      "signature": "idDialog(id)",
+      "file": "noname/get/index.js",
+      "line": 1948
+    },
+    {
+      "method": "player.isOnline",
+      "signature": "isOnline()",
+      "file": "noname/library/element/player.js",
+      "line": 12955
+    },
+    {
+      "method": "player.send",
+      "signature": "send(...args)",
+      "file": "noname/library/element/player.js",
+      "line": 4111
+    },
+    {
+      "method": "player.chooseCardTarget",
+      "signature": "chooseCardTarget(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6557
+    },
+    {
+      "method": "get.event",
+      "signature": "event()",
+      "file": "noname/get/index.js",
+      "line": 3693
+    },
+    {
+      "method": "get.player",
+      "signature": "player()",
+      "file": "noname/get/index.js",
+      "line": 3696
+    },
+    {
+      "method": "get.value",
+      "signature": "value(card, player, method)",
+      "file": "noname/get/index.js",
+      "line": 6350
+    },
+    {
+      "method": "get.color",
+      "signature": "color(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3320
+    },
+    {
+      "method": "game.broadcastAll",
+      "signature": "broadcastAll(func, ...args)",
+      "file": "noname/game/index.js",
+      "line": 1723
+    },
+    {
+      "method": "player.discard",
+      "signature": "discard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7792
+    },
+    {
+      "method": "player.line",
+      "signature": "line(target, config)",
+      "file": "noname/library/element/player.js",
+      "line": 4824
+    },
+    {
+      "method": "game.doAsyncInOrder",
+      "signature": "async doAsyncInOrder(targets, asyncFunc, sort)",
+      "file": "noname/game/index.js",
+      "line": 9810
+    },
+    {
+      "method": "player.damage",
+      "signature": "damage(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8615
+    },
+    {
+      "method": "player.chat",
+      "signature": "chat(str)",
+      "file": "noname/library/element/player.js",
+      "line": 4164
+    },
+    {
+      "method": "player.throwEmotion",
+      "signature": "throwEmotion(target, emotion, rotate)",
+      "file": "noname/library/element/player.js",
+      "line": 4129
+    },
+    {
+      "method": "player.removeSkill",
+      "signature": "removeSkill(skill)",
+      "file": "noname/library/element/player.js",
+      "line": 11458
+    },
+    {
+      "method": "player.draw",
+      "signature": "draw(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7613
+    },
+    {
+      "method": "get.damageEffect",
+      "signature": "damageEffect(target, player, viewer, nature)",
+      "file": "noname/get/index.js",
+      "line": 7047
+    },
+    {
+      "method": "player.chooseTarget",
+      "signature": "chooseTarget(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6501
+    },
+    {
+      "method": "get.prompt2",
+      "signature": "prompt2(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1485
+    },
+    {
+      "method": "player.showHandcards",
+      "signature": "showHandcards(str)",
+      "file": "noname/library/element/player.js",
+      "line": 7105
+    },
+    {
+      "method": "player.chooseToDiscard",
+      "signature": "chooseToDiscard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 5858
+    },
+    {
+      "method": "get.cnNumber",
+      "signature": "cnNumber(num, ordinal)",
+      "file": "noname/get/index.js",
+      "line": 4027
+    },
+    {
+      "method": "get.attitude",
+      "signature": "attitude(from, to)",
+      "file": "noname/get/index.js",
+      "line": 6248
+    },
+    {
+      "method": "player.isHealthy",
+      "signature": "isHealthy()",
+      "file": "noname/library/element/player.js",
+      "line": 12676
+    },
+    {
+      "method": "event.cancel",
+      "signature": "cancel(all, player, notrigger)",
+      "file": "noname/library/element/gameEvent.js",
+      "line": 627
+    },
+    {
+      "method": "get.type",
+      "signature": "type(obj, method, player)",
+      "file": "noname/get/index.js",
+      "line": 3218
+    },
+    {
+      "method": "get.tag",
+      "signature": "tag(item, tag, item2, bool)",
+      "file": "noname/get/index.js",
+      "line": 4476
+    }
+  ],
+  "notes": [
+    {
+      "topic": "选牌结果传递",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+    },
+    {
+      "topic": "注册字段",
+      "source": "noname/game/index.js · finishSkill",
+      "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+    }
+  ]
+}

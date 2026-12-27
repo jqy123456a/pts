@@ -1,0 +1,1454 @@
+﻿{"first":48,"top4":48} {
+  'self-hurt': { first: '16/16', top4: '16/16' },
+  'self-damage': { first: '16/16', top4: '16/16' },
+  'global-hurt': { first: '16/16', top4: '16/16' }
+}
+{
+  "total": 48,
+  "groups": {
+    "self-hurt": {
+      "first": "16/16",
+      "top4": "16/16",
+      "firstN": 16,
+      "top4N": 16,
+      "total": 16,
+      "rows": [
+        {
+          "query": "你受到伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "pxqiaoxian",
+            "redanxin",
+            "new_reyiji",
+            "stdduliang"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "你受到伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "stdshibei",
+            "stdduliang",
+            "yyyanggu",
+            "yyhuituo"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "你受到伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "spdifei",
+            "xinyaoming",
+            "yachai",
+            "clananliu"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "你受到伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "fenyong",
+            "renjie",
+            "nsdiewu",
+            "xinfu_weilu"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "player.damageBegin3"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.gainAfter",
+              "global.loseAsyncAfter",
+              "source.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.phaseUseBegin",
+              "player.phaseUseEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "其他角色对你造成伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "jianhui",
+            "spwanggui",
+            "olsbnilan",
+            "xinyaoming"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "其他角色对你造成伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcjinjian",
+            "dcxiace",
+            "olchenshi",
+            "new_spxianchou"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd",
+              "player.useCard2",
+              "global.useCard0"
+            ],
+            [
+              "player.damageEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "其他角色对你造成伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xinyaoming",
+            "olsbnilan",
+            "jianhui",
+            "yaoming"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "其他角色对你造成伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "twwuhun",
+            "dcjinjian",
+            "jianhui",
+            "naxiang"
+          ],
+          "topEvents": [
+            [
+              "player.die",
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "你受到其他角色造成的伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "jianhui",
+            "spwanggui",
+            "olsbnilan",
+            "wangxi"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "你受到其他角色造成的伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcjinjian",
+            "new_spxianchou",
+            "spxianchou",
+            "nsqingde"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "你受到其他角色造成的伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "olsbnilan",
+            "xinyaoming",
+            "olxibing",
+            "spxianchou"
+          ],
+          "topEvents": [
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "你受到其他角色造成的伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "twwuhun",
+            "dcjinjian",
+            "naxiang",
+            "wangxi"
+          ],
+          "topEvents": [
+            [
+              "player.die",
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "当你被敌人打伤后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "redanxin",
+            "new_rejianxiong",
+            "new_reyiji",
+            "stdduliang"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "当你被敌人打伤后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xinlvli",
+            "zhongyun",
+            "stdshibei",
+            "shiorimiyuki_banyin"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "当你被敌人打伤后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "spdifei",
+            "xinyaoming",
+            "yachai",
+            "clananliu"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd"
+            ]
+          ],
+          "want": "player.damageEnd"
+        },
+        {
+          "query": "当你被敌人打伤后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "fenyong",
+            "renjie",
+            "nsdiewu",
+            "twwuhun"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "player.damageBegin3"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.gainAfter",
+              "global.loseAsyncAfter",
+              "source.damageEnd"
+            ],
+            [
+              "player.die",
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "player.damageEnd"
+        }
+      ]
+    },
+    "self-damage": {
+      "first": "16/16",
+      "top4": "16/16",
+      "firstN": 16,
+      "top4N": 16,
+      "total": 16,
+      "rows": [
+        {
+          "query": "你造成伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "eu_tuxi",
+            "olddanshou",
+            "dcwushen",
+            "jianhui"
+          ],
+          "topEvents": [
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "player.useCard",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "你造成伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xinlvli",
+            "dcanjing",
+            "kuanggu",
+            "starchongwei"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "你造成伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xinyaoming",
+            "friendlunxiong",
+            "yaoming",
+            "olsbnilan"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "你造成伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "twwuhun",
+            "dcjinjian",
+            "nzry_junlve",
+            "fanghun"
+          ],
+          "topEvents": [
+            [
+              "player.die",
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd",
+              "player.useCardAfter",
+              "player.respondAfter"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "你对其他角色造成伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "zhihu",
+            "dcshaxue",
+            "stdkuangfu",
+            "dczhiheng"
+          ],
+          "topEvents": [
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "你对其他角色造成伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcjinjian",
+            "koulve",
+            "starchongwei",
+            "olchenshi"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd",
+              "player.useCard2",
+              "global.useCard0"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "你对其他角色造成伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dczhiheng",
+            "olsbnilan",
+            "xinyaoming",
+            "dcshaxue"
+          ],
+          "topEvents": [
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "你对其他角色造成伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "twwuhun",
+            "dcjinjian",
+            "naxiang",
+            "olzonglve"
+          ],
+          "topEvents": [
+            [
+              "player.die",
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "其他角色受到你造成的伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "jianhui",
+            "spwanggui",
+            "olsbnilan",
+            "xinyaoming"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "其他角色受到你造成的伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcjinjian",
+            "dcxiace",
+            "olchenshi",
+            "nsqingde"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd",
+              "player.useCard2",
+              "global.useCard0"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "其他角色受到你造成的伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xinyaoming",
+            "olsbnilan",
+            "yaoming",
+            "clanxieshu"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "其他角色受到你造成的伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "twwuhun",
+            "dcjinjian",
+            "naxiang",
+            "dcwuhun"
+          ],
+          "topEvents": [
+            [
+              "player.die",
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource",
+              "player.damageEnd",
+              "player.die"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "当你打伤敌人后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "stdkuangfu",
+            "eu_tuxi",
+            "hm_qianhu",
+            "kangli"
+          ],
+          "topEvents": [
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "当你打伤敌人后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xinlvli",
+            "zhongyun",
+            "stdshibei",
+            "shiorimiyuki_banyin"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverEnd"
+            ],
+            [
+              "player.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverEnd"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "当你打伤敌人后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xinyaoming",
+            "friendlunxiong",
+            "yaoming",
+            "clanxieshu"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        },
+        {
+          "query": "当你打伤敌人后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "twwuhun",
+            "dcjinjian",
+            "nzry_junlve",
+            "shefujing"
+          ],
+          "topEvents": [
+            [
+              "player.die",
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "player.damageEnd",
+              "source.damageSource"
+            ],
+            [
+              "global.roundStart",
+              "player.damageEnd",
+              "source.damageSource"
+            ]
+          ],
+          "want": "source.damageSource"
+        }
+      ]
+    },
+    "global-hurt": {
+      "first": "16/16",
+      "top4": "16/16",
+      "firstN": 16,
+      "top4N": 16,
+      "total": 16,
+      "rows": [
+        {
+          "query": "任意一名角色受到伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcxieshou",
+            "dcyijia",
+            "twyimou",
+            "olsanou"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd",
+              "global.olhuaquan_wrong",
+              "player.phaseUseBefore"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "任意一名角色受到伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xkxijun",
+            "dcxieshou",
+            "weiyi",
+            "sbxingshang"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "player.recoverBefore",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.die",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "任意一名角色受到伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xunde",
+            "dcxieshou",
+            "nagisa_fuxin",
+            "pelinjie"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.gainAfter",
+              "global.loseAfter",
+              "global.loseAsyncAfter",
+              "global.damageEnd"
+            ],
+            [
+              "global.roundStart",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "任意一名角色受到伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "olsanou",
+            "xkxijun",
+            "sbguidao",
+            "sbxingshang"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd",
+              "global.olhuaquan_wrong",
+              "player.phaseUseBefore"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverBefore",
+              "global.damageEnd"
+            ],
+            [
+              "global.phaseBefore",
+              "global.damageEnd",
+              "player.enterGame",
+              "player.damageBegin4"
+            ],
+            [
+              "global.die",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "每当一名角色受到伤害后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcxieshou",
+            "olninge",
+            "dcyijia",
+            "olsbshunji"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "每当一名角色受到伤害后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcxieshou",
+            "xkxijun",
+            "sbxingshang",
+            "twxingshang"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverBefore",
+              "global.damageEnd"
+            ],
+            [
+              "global.die",
+              "global.damageEnd"
+            ],
+            [
+              "global.die",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "每当一名角色受到伤害后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcxieshou",
+            "nagisa_fuxin",
+            "olninge",
+            "xunde"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.gainAfter",
+              "global.loseAfter",
+              "global.loseAsyncAfter",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "每当一名角色受到伤害后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "sbxingshang",
+            "olsanou",
+            "twxingshang",
+            "xkxijun"
+          ],
+          "topEvents": [
+            [
+              "global.die",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd",
+              "global.olhuaquan_wrong",
+              "player.phaseUseBefore"
+            ],
+            [
+              "global.die",
+              "global.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverBefore",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "场上任意角色受伤后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dcyijia",
+            "guju",
+            "sxrmqiewang",
+            "dcxieshou"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "场上任意角色受伤后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "xkxijun",
+            "dcxieshou",
+            "weiyi",
+            "twxingshang"
+          ],
+          "topEvents": [
+            [
+              "player.damageEnd",
+              "player.recoverBefore",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.die",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "场上任意角色受伤后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dclinjie",
+            "tspowei",
+            "olbeige",
+            "xingzhou"
+          ],
+          "topEvents": [
+            [
+              "global.roundStart",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd",
+              "global.phaseBegin",
+              "global.phaseBefore",
+              "player.enterGame",
+              "player.phaseBegin",
+              "player.dying"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "场上任意角色受伤后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "olsanou",
+            "twxingshang",
+            "xkxijun",
+            "gxlianhua"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd",
+              "global.olhuaquan_wrong",
+              "player.phaseUseBefore"
+            ],
+            [
+              "global.die",
+              "global.damageEnd"
+            ],
+            [
+              "player.damageEnd",
+              "player.recoverBefore",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd",
+              "player.phaseZhunbeiBegin"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "当任意角色被打伤后，你摸一张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "dczhendu",
+            "guju",
+            "sxrmqiewang",
+            "psfenzhi"
+          ],
+          "topEvents": [
+            [
+              "player.phaseUseEnd",
+              "player.phaseBegin",
+              "global.recoverEnd",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "source.damageBegin1",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "当任意角色被打伤后，若你已受伤，你回复一点体力。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "weiyi",
+            "dcxieshou",
+            "dccansi",
+            "olbeige"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "player.phaseZhunbeiBegin",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "当任意角色被打伤后，你可以弃置一张手牌，然后摸两张牌。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "nagisa_fuxin",
+            "olbeige",
+            "dclinjie",
+            "rezhongjian"
+          ],
+          "topEvents": [
+            [
+              "global.gainAfter",
+              "global.loseAfter",
+              "global.loseAsyncAfter",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.roundStart",
+              "global.damageEnd"
+            ],
+            [
+              "global.damageSource",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        },
+        {
+          "query": "当任意角色被打伤后，你获得一枚“策”标记。",
+          "first": true,
+          "top4": true,
+          "top": [
+            "olsanou",
+            "xinfu_chenghao",
+            "gxlianhua",
+            "dclinjie"
+          ],
+          "topEvents": [
+            [
+              "global.damageEnd",
+              "global.olhuaquan_wrong",
+              "player.phaseUseBefore"
+            ],
+            [
+              "global.damageEnd"
+            ],
+            [
+              "global.damageEnd",
+              "player.phaseZhunbeiBegin"
+            ],
+            [
+              "global.roundStart",
+              "global.damageEnd"
+            ]
+          ],
+          "want": "global.damageEnd"
+        }
+      ]
+    }
+  },
+  "all": {
+    "first": 48,
+    "top4": 48
+  }
+}

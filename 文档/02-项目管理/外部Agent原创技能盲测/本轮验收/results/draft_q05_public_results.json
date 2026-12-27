@@ -1,0 +1,254 @@
+[
+  {
+    "i": 4,
+    "j": 1,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "放契后手牌减少且标记正确",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "handBefore": 1,
+      "pHand": 0,
+      "expCount": 1,
+      "expIsHc": true,
+      "targetIsA": true,
+      "markNum": 1,
+      "cardPos": "x"
+    },
+    "expected": {
+      "handBefore": 1,
+      "pHand": 0,
+      "expCount": 1,
+      "expIsHc": true,
+      "targetIsA": true,
+      "markNum": 1,
+      "cardPos": "x"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2555
+  },
+  {
+    "i": 4,
+    "j": 2,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "同花色交换",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "aHand": 1,
+      "pHasH2": true,
+      "aHasHc": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true
+    },
+    "expected": {
+      "pHand": 1,
+      "aHand": 1,
+      "pHasH2": true,
+      "aHasHc": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3718
+  },
+  {
+    "i": 4,
+    "j": 3,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "同颜色异花色不能交换",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "pHand": 2,
+      "aHand": 1,
+      "pHasContract": true,
+      "aHasD2": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true,
+      "chooseCalls": 0
+    },
+    "expected": {
+      "pHand": 2,
+      "aHand": 1,
+      "pHasContract": true,
+      "aHasD2": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true,
+      "chooseCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3728
+  },
+  {
+    "i": 4,
+    "j": 4,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "有牌但拒绝",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "pHand": 2,
+      "aHand": 1,
+      "pHasContract": true,
+      "aHasH2": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true,
+      "chooseCalls": 1
+    },
+    "expected": {
+      "pHand": 2,
+      "aHand": 1,
+      "pHasContract": true,
+      "aHasH2": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true,
+      "chooseCalls": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3347
+  },
+  {
+    "i": 4,
+    "j": 5,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "无牌拒绝",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "pHand": 2,
+      "aHand": 0,
+      "pHasContract": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true,
+      "chooseCalls": 0
+    },
+    "expected": {
+      "pHand": 2,
+      "aHand": 0,
+      "pHasContract": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true,
+      "chooseCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3481
+  },
+  {
+    "i": 4,
+    "j": 6,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "不能重复放契",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "chooseTargetCalls": 0,
+      "pHand": 1,
+      "pStillHasHc2": true,
+      "expCount": 1,
+      "expIsHc1": true,
+      "targetStillA": true,
+      "markNum": 1
+    },
+    "expected": {
+      "chooseTargetCalls": 0,
+      "pHand": 1,
+      "pStillHasHc2": true,
+      "expCount": 1,
+      "expIsHc1": true,
+      "targetStillA": true,
+      "markNum": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3939
+  },
+  {
+    "i": 4,
+    "j": 7,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "非指定角色出牌阶段不触发",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "bChooseCalls": 0,
+      "pHand": 0,
+      "bHand": 1,
+      "bHasH2": true,
+      "expCount": 1,
+      "expIsHc": true,
+      "targetStillA": true,
+      "markNum": 1
+    },
+    "expected": {
+      "bChooseCalls": 0,
+      "pHand": 0,
+      "bHand": 1,
+      "bHasH2": true,
+      "expCount": 1,
+      "expIsHc": true,
+      "targetStillA": true,
+      "markNum": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3049
+  },
+  {
+    "i": 4,
+    "j": 8,
+    "id": "pts_lab_05",
+    "split": "public",
+    "name": "确认前取消无契",
+    "tag": "draft_q05",
+    "candidate": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09",
+    "passed": true,
+    "actual": {
+      "prompted": 1,
+      "pHand": 1,
+      "pStillHasHc": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true
+    },
+    "expected": {
+      "prompted": 1,
+      "pHand": 1,
+      "pStillHasHc": true,
+      "expCount": 0,
+      "markNum": 0,
+      "storageCleared": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2267
+  }
+]

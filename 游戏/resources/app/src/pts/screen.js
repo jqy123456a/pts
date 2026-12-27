@@ -31,7 +31,7 @@ function ensureScrollStyle() {
 	document.head.appendChild(st);
 }
 
-export function openScreen(title, onDismiss) {
+export function openScreen(title, onDismiss, canDismiss) {
 	/* 进战斗时页面会 reload,reload 后直接进对局、不经过地图渲染,
 	 * 于是 ensureStyle() 一次都没跑过 —— 纸面样式(含 .pts2-screen div 复位)此时不存在,
 	 * 弹层里的文字会被引擎的全局 div{position:absolute} 拽出文档流,和按钮叠在一起。
@@ -105,7 +105,8 @@ export function openScreen(title, onDismiss) {
 
 	ensureScrollStyle();
 	function updateHint() {
-		const more = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > 4;
+		// 最后的 16px 是留白，不遮住已经完整显示的价格。
+		const more = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > 16;
 		hint.style.opacity = more ? "1" : "0";
 	}
 	scroll.addEventListener("scroll", updateHint);
@@ -121,7 +122,8 @@ export function openScreen(title, onDismiss) {
 		const need = headH + body.scrollHeight + footer.offsetHeight + 30;
 		const h = Math.min(Math.max(need, 240), Math.round(vh * VH));
 		sheet.style.height = h + "px";
-		const inner = Math.max(80, sheet.clientHeight - headH);
+		const pinned = footer.parentNode === sheet ? footer.offsetHeight : 0;
+		const inner = Math.max(0, sheet.clientHeight - headH - pinned);
 		scroll.style.height = inner + "px";
 		scroll.style.maxHeight = inner + "px";
 		updateHint();
@@ -152,7 +154,7 @@ export function openScreen(title, onDismiss) {
 		root.remove();
 	}
 	function dismiss() {
-		if (closed) return;
+		if (closed || (canDismiss && !canDismiss())) return;
 		close();
 		if (onDismiss) onDismiss();
 	}
@@ -170,7 +172,21 @@ export function openScreen(title, onDismiss) {
 	fit();
 	setTimeout(fit, 50);
 
-	return { body: body, footer: footer, close: close, root: root, scroll: scroll, fit: scheduleFit };
+	function headerHint() {
+		hint.textContent = "↓ 滚动查看更多";
+		hint.style.cssText = "position:absolute;right:58px;top:0;color:#766344;font-size:12px;pointer-events:none;";
+		head.appendChild(hint);
+		scheduleFit();
+	}
+	function pinFooter(actions) {
+		headerHint();
+		footer.className = "pts-fixed-actions";
+		footer.style.cssText = "box-sizing:border-box;padding:10px;border-top:1px solid #d8c7a8;max-height:35vh;overflow:auto;";
+		footer.replaceChildren(actions);
+		sheet.appendChild(footer);
+		scheduleFit();
+	}
+	return { body, footer, close, root, scroll, headerHint, pinFooter, fit: scheduleFit };
 }
 
 export function screenButton(label, onclick, disabled, full) {

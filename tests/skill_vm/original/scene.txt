@@ -1,0 +1,87 @@
+// Trusted test driver. Only setup, never the expected outcome, is injected.
+const [p,q]=game.players;
+const {source,nature,turn,hp,n,suit,number,who,other,hand,otherHand,cancel,name,need,events}=setup;
+const make=(name="shan",s="S",num=4)=>game.createCard(name,({C:"club",D:"diamond",H:"heart",S:"spade"})[s],num);
+const h=u=>u.countCards("h");
+const give=async(u,cards)=>{if(cards.length)await u.gain(cards,"gain2")};
+const fill=(u,n)=>give(u,Array.from({length:n},()=>make()));
+const info=lib.skill[id];
+const problems=[];
+const expect=(ok,key)=>{if(!ok)problems.push(key)};
+p.maxHp=q.maxHp=6;p.hp=hp||6;q.hp=other||6;p.update();q.update();
+_status.currentPhase=turn==="Q"?q:p;
+ui.cardPile.prepend(...Array.from({length:20},()=>make()));
+let actual;
+if(i<3){
+ p.addSkill(id);
+ if(source==="L")await p.loseHp(n);
+ else {
+  const args=[n];if(source!=="N")args.push(source==="O"?q:p);
+  if(nature!=="X")args.push(nature==="F"?"fire":"thunder");
+  await p.damage(...args);
+ }
+ actual=[p.hp,h(p),h(q)];
+ expect(q.hp===6,"sourceHP");expect(p.maxHp===6&&q.maxHp===6,"maxHP");
+}else if(i<6){
+ const card=make("sha",suit,number);
+ await give(p,[card]);await fill(p,hand-1);await fill(q,otherHand);
+ p.addSkill(id);
+ const target=who==="P"?p:q;
+ const work=game.createEvent("phaseUse");work.player=p;
+ work.setContent(async function(evt){
+  const ok=typeof info.filterCard==="function"&&(!info.filter||info.filter(evt,p))&&info.filterCard(card,p,evt);
+  let legal=false;
+  if(ok){
+   ui.selected.cards.push(card);
+   try{legal=!!info.filterTarget(card,p,target)}
+   finally{ui.selected.cards.remove(card)}
+  }
+  expect(info.usable===1&&info.enable==="phaseUse","phaseLimit");
+  const execute=legal&&!cancel;
+  if(execute)await p.useSkill(id,[card],[target]);
+  actual=[Number(legal),h(p)-hand+Number(execute),h(q)-otherHand,q.hp-other];
+  expect(get.position(card)===(execute?"d":"h"),"payment");
+  expect(p.hp===hp,"actorHP");
+  if(execute)expect(p.getStat("skill")[id]===1,"skillCount");
+ });
+ await work;
+}else if(i<9){
+ const card=make(({W:"wuzhong",G:"guohe",Z:"zhuge",P:"tao"})[name],suit,number);
+ await give(p,[card]);p.addSkill(id);
+ const result=await p.chooseToRespond({filterCard:c=>c.name===need,source:q,ai:()=>10,prompt:"response"}).forResult();
+ const used=!!result.bool;
+ if(used)expect(result.card.name===need&&result.cards?.includes(card),"response");
+ expect(get.position(card)===(used?"d":"h"),"responseCost");
+ expect(info.enable==="chooseToRespond"||Array.isArray(info.enable)&&info.enable.length===1&&info.enable[0]==="chooseToRespond","noActiveUse");
+ expect(p.hp===hp&&h(q)===0,"sideEffects");
+ actual=[Number(used)];
+}else{
+ p.maxHp=p.hp=12;p.update();p.addSkill(id);
+ let segment,choice,calls=0,steps=0;
+ const original=p.chooseBool;
+ p.chooseBool=function(...args){
+  calls++;const e=original.apply(this,args);const set=e.set;
+  const decide=()=>choice==="A";e.ai=decide;
+  e.set=function(k,v){return set.call(this,k,k==="ai"?decide:v)};return e;
+ };
+ lib.skill.origdriver={trigger:{player:"phaseZhunbeiBegin"},forced:true,silent:true,
+ async content(){
+  for(const token of segment){
+   steps++;choice=token;
+   if(i===11){
+    const c=make("sha",token==="g"?"D":token);
+    await give(p,[c]);if(token==="g")await p.give(c,q);else await p.discard(c);
+   }else if(token==="L")await p.loseHp(1);
+   else if(token==="N")await p.damage(1);
+   else await p.damage(token==="B"?2:1,token==="S"?p:q);
+  }
+ }};
+ game.finishSkill("origdriver");p.addSkill("origdriver");
+ for(segment of events.split("-")){
+  const phase=p.phase();phase.phaseList=["phaseZhunbei","phaseJieshu"];await phase;
+ }
+ expect(steps===events.replaceAll("-","").length,"unreached");
+ actual=i===10?[h(p),calls]:[h(p)];
+}
+if(!actual)throw Error("unreached");
+log({actual,problems});

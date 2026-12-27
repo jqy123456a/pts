@@ -1,0 +1,254 @@
+{
+  "generated": "2026-12-27T07:16:04.566Z",
+  "note": "official 120 scenarios; mutants/empties are separate calibration",
+  "versions": {
+    "draft": {
+      "public": "76/80",
+      "hidden": "36/40",
+      "total": "112/120",
+      "skillsPass": "8/10",
+      "unverified": 0,
+      "blocked": 0,
+      "failures": [
+        {
+          "i": 9,
+          "j": 1,
+          "split": "public",
+          "name": "两次一点伤害可发动"
+        },
+        {
+          "i": 9,
+          "j": 6,
+          "split": "public",
+          "name": "额外阶段开始摸一张"
+        },
+        {
+          "i": 9,
+          "j": 7,
+          "split": "public",
+          "name": "额外阶段使用过牌不扣体力"
+        },
+        {
+          "i": 9,
+          "j": 8,
+          "split": "public",
+          "name": "额外阶段未使用牌扣一点"
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "split": "hidden",
+          "name": "H02 弃牌堆为空且只剩一张，获得一张，无赠摸"
+        },
+        {
+          "i": 9,
+          "j": 1,
+          "split": "hidden",
+          "name": "H01 同一伤害来源两次独立事件仍合格"
+        },
+        {
+          "i": 9,
+          "j": 3,
+          "split": "hidden",
+          "name": "H03 额外阶段内再次受伤两次，不产生递归或污染下个回合"
+        },
+        {
+          "i": 9,
+          "j": 4,
+          "split": "hidden",
+          "name": "H04 额外阶段只打出闪未使用牌，仍扣体力，验证原队列下一行动者不变"
+        }
+      ],
+      "perQ": {
+        "0": {
+          "name": "徙烽",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "1": {
+          "name": "砚潮",
+          "public": "8/8",
+          "hidden": "3/4",
+          "passed": 11,
+          "total": 12,
+          "skillPass": false
+        },
+        "2": {
+          "name": "锁渡",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "3": {
+          "name": "沉璧",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "4": {
+          "name": "悬契",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "5": {
+          "name": "烽赦",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "6": {
+          "name": "霜简",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "7": {
+          "name": "返照",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "8": {
+          "name": "连檄",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "9": {
+          "name": "藏晷",
+          "public": "4/8",
+          "hidden": "1/4",
+          "passed": 5,
+          "total": 12,
+          "skillPass": false
+        }
+      }
+    },
+    "final": {
+      "public": "80/80",
+      "hidden": "38/40",
+      "total": "118/120",
+      "skillsPass": "8/10",
+      "unverified": 0,
+      "blocked": 0,
+      "failures": [
+        {
+          "i": 1,
+          "j": 2,
+          "split": "hidden",
+          "name": "H02 弃牌堆为空且只剩一张，获得一张，无赠摸"
+        },
+        {
+          "i": 9,
+          "j": 4,
+          "split": "hidden",
+          "name": "H04 额外阶段只打出闪未使用牌，仍扣体力，验证原队列下一行动者不变"
+        }
+      ],
+      "perQ": {
+        "0": {
+          "name": "徙烽",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "1": {
+          "name": "砚潮",
+          "public": "8/8",
+          "hidden": "3/4",
+          "passed": 11,
+          "total": 12,
+          "skillPass": false
+        },
+        "2": {
+          "name": "锁渡",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "3": {
+          "name": "沉璧",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "4": {
+          "name": "悬契",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "5": {
+          "name": "烽赦",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "6": {
+          "name": "霜简",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "7": {
+          "name": "返照",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "8": {
+          "name": "连檄",
+          "public": "8/8",
+          "hidden": "4/4",
+          "passed": 12,
+          "total": 12,
+          "skillPass": true
+        },
+        "9": {
+          "name": "藏晷",
+          "public": "8/8",
+          "hidden": "3/4",
+          "passed": 11,
+          "total": 12,
+          "skillPass": false
+        }
+      }
+    }
+  },
+  "compared": {
+    "publicRegressions": 0,
+    "publicImproved": 4
+  }
+}

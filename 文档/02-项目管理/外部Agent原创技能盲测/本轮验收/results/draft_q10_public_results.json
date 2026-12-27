@@ -1,0 +1,254 @@
+[
+  {
+    "i": 9,
+    "j": 1,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "两次一点伤害可发动",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": false,
+    "actual": {
+      "extraCount": 0,
+      "extraReason": null,
+      "handAtStart": null,
+      "pHp": 2,
+      "pHand": 0,
+      "drewTop": false,
+      "otherExtraCount": 1,
+      "otherName": "zhangfei"
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2479
+  },
+  {
+    "i": 9,
+    "j": 2,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "单次两点不能发动",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": true,
+    "actual": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2487
+  },
+  {
+    "i": 9,
+    "j": 3,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "自己回合两次不触发",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": true,
+    "actual": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2763
+  },
+  {
+    "i": 9,
+    "j": 4,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "一次失去体力加一次伤害不触发",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": true,
+    "actual": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2428
+  },
+  {
+    "i": 9,
+    "j": 5,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "拒绝后清空",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": true,
+    "actual": {
+      "after1Hp": 2,
+      "after1Hand": 0,
+      "after1Extra": 0,
+      "after1Bools": 1,
+      "pHp": 1,
+      "pHand": 0,
+      "extraCount": 0,
+      "boolCalls": 1,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "after1Hp": 2,
+      "after1Hand": 0,
+      "after1Extra": 0,
+      "after1Bools": 1,
+      "pHp": 1,
+      "pHand": 0,
+      "extraCount": 0,
+      "boolCalls": 1,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2552
+  },
+  {
+    "i": 9,
+    "j": 6,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "额外阶段开始摸一张",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": false,
+    "actual": {
+      "extraCount": 0,
+      "extraReason": null,
+      "handAtStart": null,
+      "pHp": 2,
+      "pHand": 0,
+      "drewTop": false,
+      "otherExtraCount": 1,
+      "otherName": "zhangfei"
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2719
+  },
+  {
+    "i": 9,
+    "j": 7,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "额外阶段使用过牌不扣体力",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": false,
+    "actual": {
+      "extraCount": 0,
+      "extraReason": null,
+      "handAtStart": null,
+      "pHp": 2,
+      "pHand": 1,
+      "shaAtP": true,
+      "drewTop": false,
+      "otherExtraCount": 1,
+      "otherName": "zhangfei"
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 2,
+      "pHp": 2,
+      "pHand": 1,
+      "shaAtP": false,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2093
+  },
+  {
+    "i": 9,
+    "j": 8,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "额外阶段未使用牌扣一点",
+    "tag": "draft_q10",
+    "candidate": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08",
+    "passed": false,
+    "actual": {
+      "extraCount": 0,
+      "extraReason": null,
+      "handAtStart": null,
+      "pHp": 2,
+      "pHand": 0,
+      "drewTop": false,
+      "otherExtraCount": 1,
+      "otherName": "zhangfei"
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2041
+  }
+]

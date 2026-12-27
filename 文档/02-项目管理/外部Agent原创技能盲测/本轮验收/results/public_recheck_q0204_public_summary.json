@@ -1,0 +1,20 @@
+{
+  "tag": "public_recheck_q0204",
+  "split": "public",
+  "passed": 24,
+  "total": 24,
+  "byQ": {
+    "1": {
+      "pass": 8,
+      "total": 8
+    },
+    "2": {
+      "pass": 8,
+      "total": 8
+    },
+    "3": {
+      "pass": 8,
+      "total": 8
+    }
+  }
+}

@@ -1,0 +1,264 @@
+[
+  {
+    "i": 3,
+    "j": 1,
+    "id": "pts_lab_04",
+    "split": "hidden",
+    "name": "H01 同一回合依次转杀和闪各一次，第二次同类被拒",
+    "tag": "draft_v1_hidden_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "sha1": {
+        "bool": true,
+        "skill": "pts_lab_04_sha",
+        "cardsValid": true
+      },
+      "afterSha1": {
+        "h": 1,
+        "e": 2
+      },
+      "shan1": {
+        "bool": true,
+        "skill": "pts_lab_04_shan",
+        "cardsValid": true
+      },
+      "afterShan1": {
+        "h": 1,
+        "e": 1
+      },
+      "sha2": {
+        "bool": false,
+        "skill": null
+      },
+      "shan2": {
+        "bool": false,
+        "skill": null
+      },
+      "afterAll": {
+        "h": 1,
+        "e": 1
+      },
+      "afterTurn": {
+        "h": 1,
+        "e": 1
+      }
+    },
+    "expected": {
+      "sha1": {
+        "bool": true,
+        "skill": "pts_lab_04_sha",
+        "cardsValid": true
+      },
+      "afterSha1": {
+        "h": 1,
+        "e": 2
+      },
+      "shan1": {
+        "bool": true,
+        "skill": "pts_lab_04_shan",
+        "cardsValid": true
+      },
+      "afterShan1": {
+        "h": 1,
+        "e": 1
+      },
+      "sha2": {
+        "bool": false,
+        "skill": null
+      },
+      "shan2": {
+        "bool": false,
+        "skill": null
+      },
+      "afterAll": {
+        "h": 1,
+        "e": 1
+      },
+      "afterTurn": {
+        "h": 1,
+        "e": 1
+      }
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2741
+  },
+  {
+    "i": 3,
+    "j": 2,
+    "id": "pts_lab_04",
+    "split": "hidden",
+    "name": "H02 普通闪先打出后仍可转闪",
+    "tag": "draft_v1_hidden_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "afterNormal": {
+        "h": 0,
+        "e": 1,
+        "shanPos": "d",
+        "rePos": "e"
+      },
+      "conv": {
+        "bool": true,
+        "skill": "pts_lab_04_shan",
+        "cardsValid": true
+      },
+      "afterConv": {
+        "h": 0,
+        "e": 0,
+        "rePos": "d"
+      }
+    },
+    "expected": {
+      "afterNormal": {
+        "h": 0,
+        "e": 1,
+        "shanPos": "d",
+        "rePos": "e"
+      },
+      "conv": {
+        "bool": true,
+        "skill": "pts_lab_04_shan",
+        "cardsValid": true
+      },
+      "afterConv": {
+        "h": 0,
+        "e": 0,
+        "rePos": "d"
+      }
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2667
+  },
+  {
+    "i": 3,
+    "j": 3,
+    "id": "pts_lab_04",
+    "split": "hidden",
+    "name": "H03 取消后重试，原装备仍在且只在成功时离开一次",
+    "tag": "draft_v1_hidden_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "cancel": {
+        "bool": false
+      },
+      "afterCancel": {
+        "h": 0,
+        "e": 1,
+        "eqPos": "e"
+      },
+      "retry": {
+        "bool": true,
+        "skill": "pts_lab_04_shan",
+        "cardsValid": true
+      },
+      "afterSuccess": {
+        "h": 0,
+        "e": 0,
+        "eqPos": "d"
+      }
+    },
+    "expected": {
+      "cancel": {
+        "bool": false
+      },
+      "afterCancel": {
+        "h": 0,
+        "e": 1,
+        "eqPos": "e"
+      },
+      "retry": {
+        "bool": true,
+        "skill": "pts_lab_04_shan",
+        "cardsValid": true
+      },
+      "afterSuccess": {
+        "h": 0,
+        "e": 0,
+        "eqPos": "d"
+      }
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2567
+  },
+  {
+    "i": 3,
+    "j": 4,
+    "id": "pts_lab_04",
+    "split": "hidden",
+    "name": "H04 额外回合开始次数刷新，核对打出记录中的花色点数及原实体",
+    "tag": "draft_v1_hidden_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "snaps": [
+        {
+          "ok": true,
+          "skill": "pts_lab_04_shan",
+          "recSkill": "pts_lab_04_shan",
+          "recCardName": "shan",
+          "recSuitMatchesOrig": true,
+          "recNumMatchesOrig": true,
+          "recOrigIsOurEquip": true
+        },
+        {
+          "ok": true,
+          "skill": "pts_lab_04_shan",
+          "recSkill": "pts_lab_04_shan",
+          "recCardName": "shan",
+          "recSuitMatchesOrig": true,
+          "recNumMatchesOrig": true,
+          "recOrigIsOurEquip": true
+        }
+      ],
+      "afterTurn1": {
+        "h": 0,
+        "e": 1
+      },
+      "afterTurn2": {
+        "h": 0,
+        "e": 0
+      },
+      "origDistinct": true
+    },
+    "expected": {
+      "snaps": [
+        {
+          "ok": true,
+          "skill": "pts_lab_04_shan",
+          "recSkill": "pts_lab_04_shan",
+          "recCardName": "shan",
+          "recSuitMatchesOrig": true,
+          "recNumMatchesOrig": true,
+          "recOrigIsOurEquip": true
+        },
+        {
+          "ok": true,
+          "skill": "pts_lab_04_shan",
+          "recSkill": "pts_lab_04_shan",
+          "recCardName": "shan",
+          "recSuitMatchesOrig": true,
+          "recNumMatchesOrig": true,
+          "recOrigIsOurEquip": true
+        }
+      ],
+      "afterTurn1": {
+        "h": 0,
+        "e": 1
+      },
+      "afterTurn2": {
+        "h": 0,
+        "e": 0
+      },
+      "origDistinct": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 1371
+  }
+]

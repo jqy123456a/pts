@@ -1,0 +1,226 @@
+[
+  {
+    "i": 2,
+    "j": 1,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "两点伤害改一点",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "expected": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3069
+  },
+  {
+    "i": 2,
+    "j": 2,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "三点改两点",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 1,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "expected": {
+      "aHp": 1,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3222
+  },
+  {
+    "i": 2,
+    "j": 3,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "梅花代价额外摸一",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 1,
+      "gotDrawn": true,
+      "top": "shan:spade1",
+      "cardPos": "d"
+    },
+    "expected": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 1,
+      "gotDrawn": true,
+      "top": "shan:spade1",
+      "cardPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3607
+  },
+  {
+    "i": 2,
+    "j": 4,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "黑桃不摸",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 0,
+      "gotDrawn": false,
+      "top": "tao:heart9",
+      "cardPos": "d"
+    },
+    "expected": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 0,
+      "gotDrawn": false,
+      "top": "tao:heart9",
+      "cardPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2217
+  },
+  {
+    "i": 2,
+    "j": 5,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "一点伤害不提示",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "pHp": 3,
+      "pHand": 1,
+      "cardInHand": true,
+      "chooseCardCalls": 0
+    },
+    "expected": {
+      "aHp": 2,
+      "pHp": 3,
+      "pHand": 1,
+      "cardInHand": true,
+      "chooseCardCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2568
+  },
+  {
+    "i": 2,
+    "j": 6,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "伤害来源是自己不触发",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "cardInHand": true,
+      "chooseCardCalls": 0
+    },
+    "expected": {
+      "aHp": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "cardInHand": true,
+      "chooseCardCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2225
+  },
+  {
+    "i": 2,
+    "j": 7,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "无来源不触发",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "cardInHand": true,
+      "chooseCardCalls": 0
+    },
+    "expected": {
+      "aHp": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "cardInHand": true,
+      "chooseCardCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 1942
+  },
+  {
+    "i": 2,
+    "j": 8,
+    "id": "pts_lab_03",
+    "split": "public",
+    "name": "先拒绝再接受",
+    "tag": "draft_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "mid": {
+        "aHp": 2,
+        "pHp": 3,
+        "pHand": 1
+      },
+      "aHp": 1,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "expected": {
+      "mid": {
+        "aHp": 2,
+        "pHp": 3,
+        "pHand": 1
+      },
+      "aHp": 1,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 1731
+  }
+]

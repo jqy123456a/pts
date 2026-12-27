@@ -34,10 +34,11 @@ export const BAL = {
 	playerHp: 4,
 	openingHand: 4,
 	// 敌方每多一名副将，给玩家一次性补给。重新布阵时计算，不写入局内存档。
-	support: { hand: 1, armor: 1, maxGuards: 2 },
+	support: { hand: 1, armor: 1, maxGuards: 2, drawTurns: [0, 2, 3] },
 	enemy: {
 		// 从 1 开始计层。每个窗口内只增援一次，全局由地图种子决定。
 		reinforcements: [[5, 7], [11, 14]],
+		firstNormalN1: [6, 8],
 		eliteThird: 13,
 		leaderHp: { battle: 0, elite: 1, boss: 2 },
 		guardHp: -1,
@@ -53,7 +54,7 @@ export const BAL = {
 			{ label: "普通战主将也可多出 1 张杀", effect: "normalSha" },
 			{ label: "敌方副将体力 +1", effect: "guardHp" },
 			{ label: "精英、首领主将获得「无双」", effect: "specialWushuang" },
-			{ label: "所有敌将获得「无双」", effect: "allWushuang" },
+			{ label: "所有主将和最终首领的副将获得「无双」", effect: "leaderAndBossWushuang" },
 		],
 	},
 	gold: {
@@ -62,7 +63,8 @@ export const BAL = {
 		elite: [150, 225],
 		chest: [0, 50],
 	},
-	rest: { heal: 3 },
+	rest: { heal: 3, fullGold: 25, bossOpening: 1 },
+	lastEliteHeal: 1,
 	shop: {
 		prices: { heal: 50, common: 150, excellent: 250, strong: 450, opening: 200, maxHp: 300, sha: 350, draw: 500 },
 		skillSlots: [
@@ -82,20 +84,22 @@ export const BAL = {
 	},
 	// 战后与商店共用属性上限和技能。宝箱和事件另用下方 skills。
 	rewards: {
+		refreshLimit: 2,
+		skipGold: { battle: 20, elite: 40 },
 		caps: { opening: 3, draw: 1, sha: 1, maxHp: 2 },
 		skillAfterMisses: 2,
 		strongAfterMisses: 4,
 		battle: {
-			weights: { skill: 22, opening: 12, draw: 5, sha: 7, maxHp: 10, heal: 12, gold: 8, transform: 24 },
+			weights: { skill: 23, opening: 13, draw: 5, sha: 7, maxHp: 10, heal: 11, gold: 9, transform: 22 },
 			tier: { common: 60, excellent: 30, strong: 10 },
 			heal: { 1: 50, 2: 40, full: 10 },
-			gold: { 50: 50, 100: 35, 150: 15 },
+			gold: { 50: 40, 100: 45, 150: 15 },
 		},
 		elite: {
-			weights: { skill: 28, opening: 8, draw: 8, sha: 8, maxHp: 12, heal: 8, gold: 5, transform: 23 },
-			tier: { common: 20, excellent: 50, strong: 30 },
+			weights: { skill: 28, opening: 9, draw: 8, sha: 8, maxHp: 12, heal: 8, gold: 6, transform: 21 },
+			tier: { common: 15, excellent: 55, strong: 30 },
 			heal: { 1: 10, 2: 50, full: 40 },
-			gold: { 100: 40, 150: 40, 200: 20 },
+			gold: { 100: 35, 150: 45, 200: 20 },
 		},
 		skills: {
 			common: [

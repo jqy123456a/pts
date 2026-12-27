@@ -1,0 +1,216 @@
+[
+  {
+    "i": 0,
+    "j": 1,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "甲交红桃并接受回复",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "aHp": 3,
+      "aHand": 0,
+      "bHand": 2,
+      "bHasHeart": true,
+      "pHand": 1
+    },
+    "expected": {
+      "aHp": 3,
+      "aHand": 0,
+      "bHand": 2,
+      "bHasHeart": true,
+      "pHand": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3493
+  },
+  {
+    "i": 0,
+    "j": 2,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "甲拒绝回复，我方仍摸一",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "aHand": 0,
+      "bHand": 1,
+      "bHasHeart": true,
+      "pHand": 1
+    },
+    "expected": {
+      "aHp": 2,
+      "aHand": 0,
+      "bHand": 1,
+      "bHasHeart": true,
+      "pHand": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3309
+  },
+  {
+    "i": 0,
+    "j": 3,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "甲交黑桃，乙弃刚收到的牌",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "aHand": 0,
+      "bHand": 0,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "expected": {
+      "aHand": 0,
+      "bHand": 0,
+      "pHand": 0,
+      "cardPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3321
+  },
+  {
+    "i": 0,
+    "j": 4,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "乙弃另一张手牌",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "aHand": 0,
+      "bHand": 2,
+      "pHand": 0,
+      "otherPos": "d",
+      "scAtB": true,
+      "keepAtB": true
+    },
+    "expected": {
+      "aHand": 0,
+      "bHand": 2,
+      "pHand": 0,
+      "otherPos": "d",
+      "scAtB": true,
+      "keepAtB": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2952
+  },
+  {
+    "i": 0,
+    "j": 5,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "甲空手不可选",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "canAFirst": false,
+      "canBFirst": true,
+      "canAAfterB": true,
+      "available": true
+    },
+    "expected": {
+      "canAFirst": false,
+      "canBFirst": true,
+      "canAAfterB": true,
+      "available": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2431
+  },
+  {
+    "i": 0,
+    "j": 6,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "同一人不能兼任甲乙",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "aAfterA": false,
+      "bAfterA": true,
+      "pAfterA": false
+    },
+    "expected": {
+      "aAfterA": false,
+      "bAfterA": true,
+      "pAfterA": false
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2921
+  },
+  {
+    "i": 0,
+    "j": 7,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "确认前取消不占次数",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "avail0": true,
+      "firstA": true,
+      "afterA": true,
+      "pHand": 0,
+      "aHand": 1,
+      "bHand": 1,
+      "aPos": "h",
+      "availAfterCancel": true
+    },
+    "expected": {
+      "avail0": true,
+      "firstA": true,
+      "afterA": true,
+      "pHand": 0,
+      "aHand": 1,
+      "bHand": 1,
+      "aPos": "h",
+      "availAfterCancel": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2079
+  },
+  {
+    "i": 0,
+    "j": 8,
+    "id": "pts_lab_01",
+    "split": "public",
+    "name": "同一出牌阶段成功后不能再次发起",
+    "tag": "q01check",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "availBefore": true,
+      "availAfter": false,
+      "pHand": 1,
+      "aHp": 3
+    },
+    "expected": {
+      "availBefore": true,
+      "availAfter": false,
+      "pHand": 1,
+      "aHp": 3
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2297
+  }
+]

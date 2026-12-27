@@ -1,0 +1,1071 @@
+{
+  "seed": "0ac9723f5f48b6b8",
+  "counts": {
+    "phaseZhunbei": 60,
+    "phaseDraw": 21,
+    "phaseJieshu": 59,
+    "damage": 63,
+    "phaseUse": 77
+  },
+  "scenario": "_status.currentPhase=p;\nconst [,,r]=game.players;\nconst make=(name=\"sha\",s=\"heart\",n=7)=>game.createCard(name,s,n);\nconst give=async (u,...cs)=>{await u.gain(cs,\"gain2\")};\nconst h=u=>u.countCards(\"h\"), has=(u,c)=>u.getCards(\"h\").includes(c);\nconst top=(...cs)=>ui.cardPile.prepend(...cs);\nconst runPhase=async name=>{const next=p.phase();next.phaseList=[name];await next};\nconst stats=()=>[h(p),h(q),p.hp,q.hp];\nconst pick=(u,fn,score)=>{\n const old=u[fn];u[fn]=function(...args){const v=old.apply(this,args),set=v.set;v.ai=score;v.set=function(k,val){return set.call(this,k,k===\"ai\"?score:val)};return v}\n};\nconst alt=Number(VARIANT);\nconst both=alt===1;\nconst phase=async()=>{const e=game.createEvent(\"phaseUse\");e.player=p;e.setContent(async function(){});await e};\nconst score=u=>i===1&&!both?(u===p?8:-1):u===q?10:-1;\nif(alt!==2||i!==0&&i!==1)pick(p,\"chooseTarget\",score);\npick(p,\"chooseBool\",()=>true);\nif(alt!==2||i!==1&&i!==9)pick(p,\"chooseControl\",()=>i===1||i===9?alt:0);\npick(p,\"chooseCard\",()=>8);\nif(alt!==2||i!==2)pick(p,\"chooseToDiscard\",()=>8);\np.addSkill(id);\nif(alt===2){\n if(i===0){\n  top(make(\"tao\"),make(\"tao\"));pick(p,\"chooseTarget\",()=>8);\n  await p.phaseZhunbei();log({mine:h(p),other:h(q),targets:p.getHistory(\"useCard\")[0]?.targets?.length||0});\n }\n if(i===1){\n  q.hp=2;q.update();await give(p,make(),make(),make(),make(),make());\n  await p.addToExpansion([make(\"zhuge\")],\"gain2\").gaintag.add(\"yinbing\");pick(p,\"chooseTarget\",u=>u===p?9:-1);pick(p,\"chooseControl\",()=>0);\n  await p.phaseZhunbei();log({mine:h(p),stored:p.getExpansions(\"yinbing\").length,other:h(q)});\n }\n if(i===2){\n  const a=make(\"shan\",\"heart\"),b=make(\"shan\",\"club\");top(a,b);pick(p,\"chooseToDiscard\",c=>c===a?10:-1);\n  await p.phaseDraw();\n  const skills=p.getSkills().filter(k=>k.startsWith(id+\"_\")).map(k=>lib.skill[k]);\n  log({discard:get.position(a)===\"d\",opposite:skills.some(s=>s?.viewAs?.name===\"juedou\"&&Boolean(s.filterCard?.(b,p)))});\n }\n if(i===3){\n  await give(q,make(),make(),make());await p.phaseDraw();log({mine:h(p),other:h(q),gains:q.getHistory(\"gain\").length});\n }\n if(i===4){\n  await q.damage(1,p);top(make(),make(),make());await p.phaseJieshu();log({mine:h(p),otherHP:q.hp});\n }\n if(i===5){\n  let requests=0;p.insertPhase=()=>{requests++;return game.createEvent(\"extraProbe\").setContent(async function(){})};\n  pick(q,\"chooseControl\",()=>0);pick(q,\"chooseButton\",b=>b.link===\"draw\"?10:1);\n  for(let n=0;n<3;n++)await p.phaseJieshu();log({mine:h(p),other:h(q),otherHP:q.hp,extraRequests:requests});\n }\n if(i===6){\n  p.hp=3;p.update();const j=make(\"shan\",\"heart\");top(j);await p.damage(1,q);\n  const engine=make(\"dagongche_attack\");await q.equip(engine);const j2=make(\"shan\",\"heart\");top(j2);await p.damage(1,q);\n  log({first:get.position(j)===\"d\",equipped:get.position(engine)===\"e\",second:get.position(j2)===\"d\",hp:p.hp});\n }\n if(i===7){\n  await p.damage(1,q);await p.damage(1,p);log({hp:p.hp,damage:p.getHistory(\"damage\").length});\n }\n if(i===8){\n  const a=make(\"zhuge\");for(let n=0;n<2;n++){await give(p,a);await p.discard(a)}\n  top(make(\"shan\"),make(\"shan\"),make(\"shan\"));await phase();log({mine:h(p)});\n }\n if(i===9){\n  p.maxHp=2;p.hp=2;p.update();await give(q,make(\"tao\"),make(\"tao\"));let prompts=0;\n  const oldControl=p.chooseControl;p.chooseControl=function(...args){prompts++;return oldControl.apply(this,args)};pick(p,\"chooseControl\",()=>0);await phase();\n  log({max:p.maxHp,mine:h(p),other:h(q),prompts});\n }\n}else{\nif(i===0){\n const a=make(\"zhuge\");if(both)await give(p,a);\n const old=p.chooseCardTarget;p.chooseCardTarget=function(...args){const e=old.apply(this,args);e.ai1=()=>8;e.ai2=score;return e};\n top(make(\"tao\"),make(\"tao\"));await p.phaseZhunbei();\n log({used:p.getHistory(\"useCard\").map(e=>e.card.name),theirHand:h(q),theirHP:q.hp,equipmentSpent:both&&get.position(a)===\"d\"});\n}\nif(i===1){\n q.hp=2; q.update();\n const a=[make(\"zhuge\"),make(\"wuzhong\")];await p.addToExpansion(a,\"gain2\").gaintag.add(\"yinbing\");\n await p.phaseZhunbei();log({mine:h(p),other:h(q),otherHP:q.hp,stored:p.getExpansions(\"yinbing\").length});\n}\nif(i===2){\n const a=make(),b=make(\"juedou\");await give(q,a,b);await q.useCard(a,p);\n if(both)await q.useCard(b,p);\n await p.phaseJieshu();log({sha:has(p,a),duel:has(p,b),hp:p.hp});\n}\nif(i===3){\n if(both){await give(p,make(),make(),make());await give(q,make(),make(),make())}\n await p.phaseDraw();log({mine:h(p),other:h(q),gained:q.getHistory(\"gain\").flatMap(e=>e.cards).length});\n}\nif(i===4){\n lib.skill[id].check=()=>true;\n if(both){const a=make();await give(p,a,make());await p.discard(a)}\n const a=[make(\"shan\"),make(\"tao\"),make(\"sha\")];top(...a);await p.phaseJieshu();\n log({kept:a.filter(x=>has(p,x)).length,returned:a.filter(x=>x.parentNode===ui.cardPile).length,hp:p.hp,otherHP:q.hp});\n}\nif(i===5){\n let requests=0;p.insertPhase=()=>{requests++;return game.createEvent(\"extraProbe\").setContent(async function(){})};\n pick(q,\"chooseControl\",()=>alt);pick(q,\"chooseButton\",b=>b.link===(both?\"phase\":\"draw\")?10:1);\n await p.phaseJieshu();log({mine:h(p),other:h(q),otherHP:q.hp,extraRequests:requests});\n}\nif(i===6){\n p.hp=3;p.update();const j=make(\"shan\",both?\"club\":\"heart\");top(j);await p.damage(1,q);\n log({judged:get.position(j)===\"d\",hp:p.hp});\n}\nif(i===7){\n if(both){p.hp=2;p.update();await give(p,make(\"tao\"))}\n await p.damage(1,q);const first=p.hp;\n if(both)await p.damage(1,q,\"fire\");else await p.damage(1,q);\n log({first,last:p.hp,damage:p.getHistory(\"damage\").length});\n}\nif(i===8){\n if(both){const a=make(\"zhuge\");await give(p,a);await p.discard(a)}\n const a=[make(\"shan\"),make(\"shan\"),make(\"shan\")];top(...a);await phase();\n log({mine:h(p),discarded:a.filter(x=>get.position(x)===\"d\").length,drawn:p.getHistory(\"gain\").flatMap(e=>e.cards).filter(c=>a.includes(c)).length});\n}\nif(i===9){\n await give(q,make(\"tao\"),make(\"tao\"));await phase();\n log({max:p.maxHp,mine:h(p),other:h(q),otherHP:q.hp,attacks:p.getHistory(\"useCard\").filter(e=>e.card.name===\"sha\").length});\n}\n}",
+  "rows": [
+    {
+      "id": "jsrgyansha",
+      "people": "衰刘表",
+      "name": "宴杀",
+      "text": "准备阶段，你可以视为对任意名角色使用【五谷丰登】。此牌结算结束后，所有非目标角色可以依次将一张装备牌当作【杀】对其中一名目标角色使用。",
+      "dir": "A",
+      "refs": [
+        "jsrgguanshi",
+        "twchengbian",
+        "sxrmchengbian",
+        "jsrgduxing"
+      ],
+      "events": [
+        "player.phaseZhunbeiBegin"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseZhunbeiBegin\" },\n    filter(event, player) {\n        return game.hasPlayer(target => player.canUse({ name: \"wugu\", isCard: true }, target));\n    },\n    async cost(event, trigger, player) {\n        event.result = await player.chooseTarget([1, Infinity], \"视为对任意名角色使用【五谷丰登】\", (card, player, target) =>\n            player.canUse({ name: \"wugu\", isCard: true }, target))\n            .set(\"ai\", target => get.effect(target, { name: \"wugu\" }, get.player(), get.player())).forResult();\n    },\n    async content(event, trigger, player) {\n        const wugu = { name: \"wugu\", isCard: true };\n        const targets = event.targets.filter(target => target.isIn() && player.canUse(wugu, target));\n        if (!targets.length) return;\n        const use = player.useCard(wugu, targets.slice());\n        await use;\n        const recipients = use.targets || targets;\n        const others = game.filterPlayer(current => !recipients.includes(current)).sortBySeat();\n        for (const source of others) {\n            const remaining = recipients.filter(target => target.isIn());\n            if (!remaining.length) break;\n            if (!source.isIn() || !source.hasCard(card => get.type(card) === \"equip\", \"hes\")) continue;\n            await source.chooseToUse({ forced: false })\n                .set(\"openskilldialog\", \"可以将一张装备牌当【杀】对一名【五谷丰登】的目标使用\")\n                .set(\"norestore\", true)\n                .set(\"_backupevent\", \"trial0_backup\")\n                .set(\"custom\", { add: {}, replace: { window() {} } })\n                .backup(\"trial0_backup\")\n                .set(\"targetRequired\", true)\n                .set(\"complexSelect\", true)\n                .set(\"trialTargets\", remaining);\n        }\n    },\n    subSkill: {\n        backup: {\n            viewAs: { name: \"sha\" },\n            position: \"hes\",\n            selectCard: 1,\n            selectTarget: 1,\n            filterCard(card, player) {\n                return get.type(card) === \"equip\" &&\n                    game.checkMod(card, player, \"unchanged\", \"cardEnabled2\", player) !== false;\n            },\n            filterTarget(card, player, target) {\n                return get.event().trialTargets.includes(target) && player.canUse(card, target);\n            },\n            check(card) {\n                return 6 - get.value(card);\n            },\n            log: false\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "只选对手，无装备",
+            "expected": {
+              "used": [
+                "wugu"
+              ],
+              "theirHand": 1,
+              "theirHP": 4,
+              "equipmentSpent": false
+            },
+            "blank": {
+              "used": [],
+              "theirHand": 0,
+              "theirHP": 4,
+              "equipmentSpent": false
+            }
+          },
+          {
+            "scene": "只选对手，有诸葛连弩可转杀",
+            "expected": {
+              "used": [
+                "wugu",
+                "sha"
+              ],
+              "theirHand": 1,
+              "theirHP": 3,
+              "equipmentSpent": true
+            },
+            "blank": {
+              "used": [],
+              "theirHand": 0,
+              "theirHP": 4,
+              "equipmentSpent": false
+            }
+          },
+          {
+            "scene": "选择自己和对手",
+            "expected": {
+              "mine": 1,
+              "other": 1,
+              "targets": 2
+            },
+            "blank": {
+              "mine": 0,
+              "other": 0,
+              "targets": 0
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "7bc5aa7f8ce7c01052d2231f5785f8c715ed94ca57dd8dd7784974d2c2bc7882",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "只选对手，无装备",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "只选对手，有诸葛连弩可转杀",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "选择自己和对手",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "只选对手，无装备",
+              "只选对手，有诸葛连弩可转杀",
+              "选择自己和对手"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "7bc5aa7f8ce7c01052d2231f5785f8c715ed94ca57dd8dd7784974d2c2bc7882",
+        "passed": true
+      },
+      "packetHash": "dac867cdafd25b35760f3006e699ae9a3cfbc7a7b69938b5585949954907a700"
+    },
+    {
+      "id": "juedi",
+      "people": "祖茂",
+      "name": "绝地",
+      "text": "锁定技，准备阶段，若你的武将牌上有「引兵」牌，你选择一项：1.移去「引兵」牌，将手牌补至体力上限数；2.将「引兵」牌交给一名体力值不大于你的其他角色，其回复1点体力并摸等量的牌。",
+      "dir": "B",
+      "refs": [
+        "jsrgzhuhuan",
+        "dcfozong",
+        "twciyin",
+        "zunwei"
+      ],
+      "events": [
+        "player.phaseZhunbeiBegin"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseZhunbeiBegin\" },\n    forced: true,\n    filter(event, player) {\n        return player.getExpansions(\"yinbing\").length > 0;\n    },\n    async content(event, trigger, player) {\n        const eligible = target => target !== player && target.hp <= player.hp;\n        let target;\n        if (game.hasPlayer(eligible)) {\n            const choice = await player.chooseControl(\"移去引兵\", \"交给他人\")\n                .set(\"choiceList\", [\n                    \"移去所有「引兵」牌，将手牌补至体力上限\",\n                    \"将所有「引兵」牌交给体力值不大于你的其他角色，其回复1点体力并摸与「引兵」牌数等量的牌\"\n                ])\n                .set(\"ai\", () => {\n                    const me = get.player();\n                    return game.hasPlayer(current => current !== me && current.hp <= me.hp &&\n                        get.attitude(me, current) > 0 && (current.isDamaged() || me.countCards(\"h\") >= me.maxHp)) ? 1 : 0;\n                }).forResult();\n            if (choice.index === 1) {\n                const result = await player.chooseTarget(true, \"选择获得「引兵」牌的角色\",\n                    (card, player, target) => target !== player && target.hp <= player.hp)\n                    .set(\"ai\", target => get.attitude(get.player(), target) * (target.isDamaged() ? 2 : 1))\n                    .forResult();\n                if (result.bool) target = result.targets[0];\n            }\n        }\n        const cards = player.getExpansions(\"yinbing\").slice();\n        const num = cards.length;\n        if (!num) return;\n        if (target && target.isIn() && eligible(target)) {\n            player.line(target, \"green\");\n            await target.gain(cards, player, \"give\");\n            if (target.isIn()) await target.recover(1, player);\n            if (target.isIn()) await target.draw(num);\n        } else {\n            await player.loseToDiscardpile(cards);\n            if (player.countCards(\"h\") < player.maxHp) await player.drawTo(player.maxHp);\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "移去两张引兵补牌",
+            "expected": {
+              "mine": 4,
+              "other": 0,
+              "otherHP": 2,
+              "stored": 0
+            },
+            "blank": {
+              "mine": 0,
+              "other": 0,
+              "otherHP": 2,
+              "stored": 2
+            }
+          },
+          {
+            "scene": "交给受伤的对手",
+            "expected": {
+              "mine": 0,
+              "other": 4,
+              "otherHP": 3,
+              "stored": 0
+            },
+            "blank": {
+              "mine": 0,
+              "other": 0,
+              "otherHP": 2,
+              "stored": 2
+            }
+          },
+          {
+            "scene": "五张手牌时移去一张引兵",
+            "expected": {
+              "mine": 5,
+              "stored": 0,
+              "other": 0
+            },
+            "blank": {
+              "mine": 5,
+              "stored": 1,
+              "other": 0
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "200d015e54b955d9949c4bc9222587a1db8680e1167ddab6b5b0c5f4064ce61e",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "移去两张引兵补牌",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "交给受伤的对手",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "五张手牌时移去一张引兵",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "移去两张引兵补牌",
+              "交给受伤的对手",
+              "五张手牌时移去一张引兵"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "200d015e54b955d9949c4bc9222587a1db8680e1167ddab6b5b0c5f4064ce61e",
+        "passed": true
+      },
+      "packetHash": "f08713a1336007adf91979e24e40f552f519bad802ed6114f5c02942ac04fc27"
+    },
+    {
+      "id": "olshuangxiong",
+      "people": "界颜良文丑",
+      "name": "双雄",
+      "text": "①摸牌阶段结束时，你可以弃置一张牌。若如此做，你本回合内可以将一张与此牌颜色不同的牌当做【决斗】使用。②结束阶段，你从弃牌堆中获得本回合内对你造成伤害的所有牌。",
+      "dir": "C",
+      "refs": [
+        "starfanglang",
+        "xijue",
+        "dchuishu",
+        "xiying"
+      ],
+      "events": [
+        "player.phaseDrawEnd",
+        "player.phaseJieshuBegin"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseDrawEnd\" },\n    filter(event, player) {\n        return player.hasDiscardableCards(player, \"he\");\n    },\n    async cost(event, trigger, player) {\n        event.result = await player.chooseToDiscard({\n            prompt: \"是否弃置一张牌，本回合可以将颜色不同的牌当【决斗】使用？\",\n            position: \"he\",\n            selectCard: 1,\n            chooseonly: true,\n            ai: card => 5 - get.value(card)\n        }).forResult();\n    },\n    async content(event, trigger, player) {\n        const card = event.cards[0];\n        if (!player.getCards(\"he\").includes(card) || !lib.filter.cardDiscardable(card, player, \"trial2\")) return;\n        const color = get.color(card, player);\n        await player.discard(event.cards);\n        if (!player.isIn()) return;\n        player.addTempSkill(\"trial2_duel\", { global: \"phaseAfter\" });\n        player.markAuto(\"trial2_duel\", [color]);\n    },\n    group: \"trial2_gain\",\n    subSkill: {\n        duel: {\n            charlotte: true,\n            onremove: true,\n            enable: \"chooseToUse\",\n            position: \"hes\",\n            selectCard: 1,\n            viewAs: { name: \"juedou\" },\n            prompt: \"将一张与弃置牌颜色不同的牌当【决斗】使用\",\n            filterCard(card, player) {\n                return player.getStorage(\"trial2_duel\").some(color => color !== get.color(card, player))\n                    && game.checkMod(card, player, \"unchanged\", \"cardEnabled2\", player) !== false;\n            },\n            viewAsFilter(player) {\n                return player.hasCards(\"hes\", card => lib.skill.trial2_duel.filterCard(card, player));\n            },\n            check(card) {\n                return 6 - get.value(card);\n            },\n            intro: {\n                content(storage) {\n                    return \"本回合可将与\" + storage.map(color => get.translation(color)).join(\"或\") + \"颜色不同的牌当【决斗】使用\";\n                }\n            }\n        },\n        gain: {\n            trigger: { player: \"phaseJieshuBegin\" },\n            forced: true,\n            damageCards(player) {\n                const cards = [];\n                for (const damage of player.getHistory(\"damage\")) {\n                    if (!damage.card) continue;\n                    const list = damage.cards?.length ? damage.cards :\n                        get.itemtype(damage.card) === \"card\" ? [damage.card] : damage.card.cards || [];\n                    for (const card of list) {\n                        if (!cards.includes(card) && get.position(card, true) === \"d\") cards.push(card);\n                    }\n                }\n                return cards;\n            },\n            filter(event, player) {\n                return lib.skill.trial2_gain.damageCards(player).length > 0;\n            },\n            async content(event, trigger, player) {\n                const cards = lib.skill.trial2_gain.damageCards(player);\n                if (cards.length) await player.gain(cards, \"gain2\");\n            }\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "回收造成伤害的杀",
+            "expected": {
+              "sha": true,
+              "duel": false,
+              "hp": 3
+            },
+            "blank": {
+              "sha": false,
+              "duel": false,
+              "hp": 3
+            }
+          },
+          {
+            "scene": "回收杀和决斗",
+            "expected": {
+              "sha": true,
+              "duel": true,
+              "hp": 2
+            },
+            "blank": {
+              "sha": false,
+              "duel": false,
+              "hp": 2
+            }
+          },
+          {
+            "scene": "红黑两张闪，弃红检测黑牌视为决斗的资格",
+            "expected": {
+              "discard": true,
+              "opposite": true
+            },
+            "blank": {
+              "discard": false,
+              "opposite": false
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "ab1344170f8c76222e42f712f0911972e84dec146eb3e41b79e7c98560c9167c",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "回收造成伤害的杀",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "回收杀和决斗",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "红黑两张闪，弃红检测黑牌视为决斗的资格",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "回收造成伤害的杀",
+              "回收杀和决斗",
+              "红黑两张闪，弃红检测黑牌视为决斗的资格"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "ab1344170f8c76222e42f712f0911972e84dec146eb3e41b79e7c98560c9167c",
+        "passed": true
+      },
+      "packetHash": "8f2869fa10762b589efeee3e8d99512ea7d3f555e0fa62af5c5cebf8505a307c"
+    },
+    {
+      "id": "bizheng",
+      "people": "孙邵",
+      "name": "弼政",
+      "text": "摸牌阶段结束时，你可以令一名其他角色摸两张牌。然后，若你的手牌数大于体力上限，你弃置两张牌。若其的手牌数大于体力上限，其弃置两张牌。",
+      "dir": "A",
+      "refs": [
+        "dcwoheng",
+        "old_dcsbkongwu",
+        "dcsbkongwu",
+        "nsjuxian"
+      ],
+      "events": [
+        "player.phaseDrawEnd"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseDrawEnd\" },\n    filter(event, player) {\n        return game.hasPlayer(target => target !== player);\n    },\n    async cost(event, trigger, player) {\n        event.result = await player.chooseTarget(\"令一名其他角色摸两张牌，然后你与其依次检查手牌数，超过各自体力上限者弃两张牌\", lib.filter.notMe)\n            .set(\"ai\", target => get.attitude(get.player(), target) * (target.countCards(\"h\") + 2 > target.maxHp ? 0.3 : 1))\n            .forResult();\n    },\n    async content(event, trigger, player) {\n        const target = event.targets[0];\n        if (!target.isIn()) return;\n        await target.draw(2);\n        for (const current of [player, target]) {\n            if (current.isIn() && current.countCards(\"h\") > current.maxHp) {\n                await current.chooseToDiscard(\"he\", 2, true);\n            }\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "双方起始空手",
+            "expected": {
+              "mine": 2,
+              "other": 2,
+              "gained": 2
+            },
+            "blank": {
+              "mine": 2,
+              "other": 0,
+              "gained": 0
+            }
+          },
+          {
+            "scene": "双方起始三张手牌",
+            "expected": {
+              "mine": 3,
+              "other": 3,
+              "gained": 5
+            },
+            "blank": {
+              "mine": 5,
+              "other": 3,
+              "gained": 3
+            }
+          },
+          {
+            "scene": "仅对手起始三张手牌",
+            "expected": {
+              "mine": 2,
+              "other": 3,
+              "gains": 2
+            },
+            "blank": {
+              "mine": 2,
+              "other": 3,
+              "gains": 1
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "c9cdfa38d643bfd9ef5402b0ac845c0e73b7801b4b6cda914184d02c9d7d2abc",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "双方起始空手",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "双方起始三张手牌",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "仅对手起始三张手牌",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "双方起始空手",
+              "双方起始三张手牌",
+              "仅对手起始三张手牌"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "c9cdfa38d643bfd9ef5402b0ac845c0e73b7801b4b6cda914184d02c9d7d2abc",
+        "passed": true
+      },
+      "packetHash": "0dbcd9b55d2a8a675dc34960a1a69069463ac8eea4ee091ec9c1a16640423029"
+    },
+    {
+      "id": "xinfu_zuilun",
+      "people": "诸葛瞻",
+      "name": "罪论",
+      "text": "结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便保留一张，然后以任意顺序放回其余的牌：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色失去1点体力。",
+      "dir": "B",
+      "refs": [
+        "zj_zhongwang",
+        "xiying",
+        "shencai",
+        "rezhenxing"
+      ],
+      "events": [
+        "player.phaseJieshuBegin"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseJieshuBegin\" },\n    countConditions(player) {\n        return Number(player.hasHistory(\"sourceDamage\")) +\n            Number(!player.hasHistory(\"lose\", evt => evt.type === \"discard\")) +\n            Number(player.isMinHandcard());\n    },\n    check(event, player) {\n        return lib.skill.trial4.countConditions(player) > 0 ||\n            (player.hp > 1 && game.hasPlayer(target => target !== player && target.hp === 1 && get.attitude(player, target) < 0));\n    },\n    async content(event, trigger, player) {\n        const num = lib.skill.trial4.countConditions(player);\n        const cards = get.cards(3, true);\n        const keep = Math.min(num, cards.length);\n        let top = cards.slice(), hand = [];\n        if (cards.length && keep === cards.length) {\n            await player.viewCards(\"获得牌堆顶的牌\", cards);\n            hand = cards.slice();\n            top = [];\n        } else if (cards.length) {\n            const move = player.chooseToMove(true);\n            move.set(\"prompt\", keep ? \"保留\" + keep + \"张牌，其余牌按从左到右的顺序放回牌堆顶\" : \"将所有牌按从左到右的顺序放回牌堆顶\");\n            move.set(\"list\", keep ? [[\"牌堆顶\", cards.slice()], [\"保留\", []]] : [[\"牌堆顶\", cards.slice()]]);\n            move.set(\"keepCount\", keep);\n            move.set(\"filterOk\", moved => (moved[1]?.length || 0) === get.event().keepCount);\n            move.set(\"processAI\", list => {\n                const ordered = list[0][1].slice().sort((a, b) => get.value(b) - get.value(a));\n                const n = get.event().keepCount;\n                return n ? [ordered.slice(n), ordered.slice(0, n)] : [ordered];\n            });\n            const result = await move.forResult();\n            if (result.bool) {\n                top = result.moved[0];\n                hand = result.moved[1] || [];\n            } else {\n                hand = top.splice(0, keep);\n            }\n        }\n        for (let i = top.length - 1; i >= 0; i--) {\n            if (get.position(top[i], true) === \"c\") ui.cardPile.insertBefore(top[i], ui.cardPile.firstChild);\n        }\n        const gain = hand.filter(card => get.position(card, true) === \"c\");\n        if (gain.length) await player.gain(gain, \"draw\");\n        game.updateRoundNumber();\n        if (num) return;\n        const targets = [player];\n        if (game.hasPlayer(current => current !== player)) {\n            const result = await player.chooseTarget(true, \"选择一名其他角色，你与其各失去1点体力\", lib.filter.notMe)\n                .set(\"ai\", target => get.effect(target, { name: \"losehp\" }, get.player(), get.player())).forResult();\n            if (result.bool && result.targets[0].isIn()) {\n                player.line(result.targets[0]);\n                targets.push(result.targets[0]);\n            }\n        }\n        for (const current of targets.sortBySeat()) {\n            if (current.isIn()) await current.loseHp(1);\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "无伤害无弃牌，手牌并列最少",
+            "expected": {
+              "kept": 2,
+              "returned": 1,
+              "hp": 4,
+              "otherHP": 4
+            },
+            "blank": {
+              "kept": 0,
+              "returned": 3,
+              "hp": 4,
+              "otherHP": 4
+            }
+          },
+          {
+            "scene": "弃牌后手牌较多且未造成伤害",
+            "expected": {
+              "kept": 0,
+              "returned": 3,
+              "hp": 3,
+              "otherHP": 3
+            },
+            "blank": {
+              "kept": 0,
+              "returned": 3,
+              "hp": 4,
+              "otherHP": 4
+            }
+          },
+          {
+            "scene": "造成伤害且未弃牌，手牌并列最少",
+            "expected": {
+              "mine": 3,
+              "otherHP": 3
+            },
+            "blank": {
+              "mine": 0,
+              "otherHP": 3
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "ede0c99322d497fb161bfa8b75bf29350fcbca14ce450e915246e37185d68ee9",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "无伤害无弃牌，手牌并列最少",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "弃牌后手牌较多且未造成伤害",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "造成伤害且未弃牌，手牌并列最少",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "无伤害无弃牌，手牌并列最少",
+              "弃牌后手牌较多且未造成伤害",
+              "造成伤害且未弃牌，手牌并列最少"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "ede0c99322d497fb161bfa8b75bf29350fcbca14ce450e915246e37185d68ee9",
+        "passed": true
+      },
+      "packetHash": "149680337904edfc65e31d8be75d08ccefae6549aac01ab23b4be6103338d600"
+    },
+    {
+      "id": "eu_jieyue",
+      "people": "欧陆于禁",
+      "name": "节钺",
+      "text": "每轮各限一次，结束阶段，你可以令一名角色摸一张牌，然后其选择一项：1.令你摸三张牌；2.失去1点体力，令你执行一个额外回合。",
+      "dir": "C",
+      "refs": [
+        "dcsbzuojun",
+        "twjieqiu",
+        "dcsbyouyi"
+      ],
+      "events": [
+        "player.phaseJieshuBegin"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseJieshuBegin\" },\n    filter(event, player) {\n        return player.getStorage(\"trial5_used\").length < 2;\n    },\n    async cost(event, trigger, player) {\n        event.result = await player.chooseTarget({\n            prompt: \"是否令一名角色摸一张牌，然后由其选择本轮尚未执行的一项？\",\n            selectTarget: 1,\n            filterTarget: (card, player, target) => target.isIn(),\n            ai(target) {\n                const owner = get.player();\n                const risk = owner.getStorage(\"trial5_used\").includes(\"draw\") && target.hp <= 1;\n                return risk ? -1 : get.attitude(owner, target);\n            }\n        }).forResult();\n    },\n    logTarget: \"targets\",\n    async content(event, trigger, player) {\n        const target = event.targets[0];\n        if (!target.isIn()) return;\n        await target.draw();\n        if (!target.isIn() || !player.isIn()) return;\n        const used = player.getStorage(\"trial5_used\");\n        const choices = [\"draw\", \"turn\"].filter(key => !used.includes(key));\n        if (!choices.length) return;\n        const who = player === target ? \"你\" : get.translation(player);\n        let choice = choices[0];\n        if (choices.length === 2) {\n            const result = await target.chooseControl()\n                .set(\"choiceList\", [\"令\" + who + \"摸三张牌\", \"失去1点体力，令\" + who + \"执行一个额外回合\"])\n                .set(\"source\", player)\n                .set(\"ai\", () => {\n                    const current = get.player();\n                    return current.hp > 2 && get.attitude(current, get.event().source) > 0 ? 1 : 0;\n                }).forResult();\n            choice = choices[result.index];\n        }\n        if (!choice) return;\n        player.addTempSkill(\"trial5_used\", { global: \"roundStart\" });\n        player.markAuto(\"trial5_used\", [choice]);\n        if (choice === \"draw\") {\n            await player.draw(3);\n        } else {\n            await target.loseHp(1);\n            if (player.isIn()) player.insertPhase();\n        }\n    },\n    subSkill: {\n        used: {\n            charlotte: true,\n            onremove: true,\n            intro: {\n                content(storage) {\n                    return \"本轮已执行\" + storage.map(key => key === \"draw\" ? \"摸三张牌\" : \"额外回合\").join(\"、\");\n                }\n            }\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "选摸三张",
+            "expected": {
+              "mine": 3,
+              "other": 1,
+              "otherHP": 4,
+              "extraRequests": 0
+            },
+            "blank": {
+              "mine": 0,
+              "other": 0,
+              "otherHP": 4,
+              "extraRequests": 0
+            }
+          },
+          {
+            "scene": "选额外回合，统计请求次数",
+            "expected": {
+              "mine": 0,
+              "other": 1,
+              "otherHP": 3,
+              "extraRequests": 1
+            },
+            "blank": {
+              "mine": 0,
+              "other": 0,
+              "otherHP": 4,
+              "extraRequests": 0
+            }
+          },
+          {
+            "scene": "同一轮三次结束阶段，先选摸三张",
+            "expected": {
+              "mine": 3,
+              "other": 2,
+              "otherHP": 3,
+              "extraRequests": 1
+            },
+            "blank": {
+              "mine": 0,
+              "other": 0,
+              "otherHP": 4,
+              "extraRequests": 0
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "6f729634adc84270f144e30b4b0d5bdb4494b44f83810bf1b6af43d74f2525d7",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "选摸三张",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "选额外回合，统计请求次数",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "同一轮三次结束阶段，先选摸三张",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "选摸三张",
+              "选额外回合，统计请求次数",
+              "同一轮三次结束阶段，先选摸三张"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "6f729634adc84270f144e30b4b0d5bdb4494b44f83810bf1b6af43d74f2525d7",
+        "passed": true
+      },
+      "packetHash": "d8b261a6cee5cce415c6b6d05b18aba8365cc20dd9b82aeb78d41dd5dea92939"
+    },
+    {
+      "id": "mbxunjie",
+      "people": "手杀张奋",
+      "name": "逊节",
+      "text": "锁定技，当你受到有来源的伤害时，若其体力值大于你且场上没有【大攻车】，则你进行一次判定，若结果为红色，则此伤害-1。",
+      "dir": "A",
+      "refs": [
+        "shiroha_guying",
+        "yyhuituo",
+        "huituo",
+        "zlhuji"
+      ],
+      "events": [
+        "player.damageBegin4"
+      ],
+      "source": "skill = {\n    trigger: { player: \"damageBegin3\" },\n    forced: true,\n    filter(event, player) {\n        return event.source && event.source.hp > player.hp &&\n            !game.hasPlayer(current => current.hasCard(card =>\n                card.name === \"dagongche\" || get.translation(card.name) === \"大攻车\", \"e\"));\n    },\n    async content(event, trigger, player) {\n        const result = await player.judge(card => get.color(card) === \"red\" ? 2 : 0)\n            .set(\"judge2\", result => result.bool).forResult();\n        if (result.bool) trigger.num--;\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "体力3受体力4来源伤害，判红",
+            "expected": {
+              "judged": true,
+              "hp": 3
+            },
+            "blank": {
+              "judged": false,
+              "hp": 2
+            }
+          },
+          {
+            "scene": "体力3受体力4来源伤害，判黑",
+            "expected": {
+              "judged": true,
+              "hp": 2
+            },
+            "blank": {
+              "judged": false,
+              "hp": 2
+            }
+          },
+          {
+            "scene": "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗",
+            "expected": {
+              "first": true,
+              "equipped": true,
+              "second": false,
+              "hp": 2
+            },
+            "blank": {
+              "first": false,
+              "equipped": true,
+              "second": false,
+              "hp": 1
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "3e921cf5331e2fb6875e920a3a79ce83e1de07ffe371c56cb60122c5ced4dd81",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "体力3受体力4来源伤害，判红",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "体力3受体力4来源伤害，判黑",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗",
+                "error": null,
+                "differences": [
+                  {
+                    "field": "second",
+                    "expected": false,
+                    "actual": true
+                  },
+                  {
+                    "field": "hp",
+                    "expected": 2,
+                    "actual": 3
+                  }
+                ]
+              }
+            ],
+            "passed": [
+              "体力3受体力4来源伤害，判红",
+              "体力3受体力4来源伤害，判黑"
+            ],
+            "accepted": true
+          },
+          {
+            "stage": "ai",
+            "hash": "90d6f9b9f169e708d809cf31818f919243671fccc1c749c1d6d273a454ce7871",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "体力3受体力4来源伤害，判红",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "体力3受体力4来源伤害，判黑",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "体力3受体力4来源伤害，判红",
+              "体力3受体力4来源伤害，判黑",
+              "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "90d6f9b9f169e708d809cf31818f919243671fccc1c749c1d6d273a454ce7871",
+        "passed": true
+      },
+      "packetHash": "b413c42cfe2677a3f8deb8f95f17f0d4915fedcc150f9f002d0268d8f785742f",
+      "revision": "skill = {\n    trigger: { player: \"damageBegin3\" },\n    forced: true,\n    filter(event, player) {\n        return event.source && event.source.hp > player.hp &&\n            !game.hasPlayer(current => current.hasCard(card =>\n                /^dagongche(?:_|$)/.test(card.name) || get.translation(card.name) === \"大攻车\", \"e\"));\n    },\n    async content(event, trigger, player) {\n        const result = await player.judge(card => get.color(card) === \"red\" ? 2 : 0)\n            .set(\"judge2\", result => result.bool).forResult();\n        if (result.bool) trigger.num--;\n    }\n};"
+    },
+    {
+      "id": "dcsantou",
+      "people": "哪吒",
+      "name": "三头",
+      "text": "锁定技，当你受到伤害时，防止之，然后若以下有条件成立，你失去1点体力：1.你于本回合此前以此法防止过该伤害来源的伤害，且你的体力值不小于3；2.本次伤害为属性伤害，且你的体力值为2；3.本次伤害的渠道为红色的牌，且你的体力值为1。",
+      "dir": "B",
+      "refs": [
+        "twliechi",
+        "mbhuxiao",
+        "spdaizui",
+        "retianxiang"
+      ],
+      "events": [
+        "player.damageBegin4"
+      ],
+      "source": "skill = {\n    trigger: { player: \"damageBegin4\" },\n    forced: true,\n    async content(event, trigger, player) {\n        const source = trigger.source;\n        const repeated = source && player.getStorage(\"trial7_sources\").includes(source);\n        trigger.cancel();\n        if (source && !repeated) {\n            player.addTempSkill(\"trial7_sources\", { global: \"phaseAfter\" });\n            player.markAuto(\"trial7_sources\", [source]);\n        }\n        if ((player.hp >= 3 && repeated) ||\n            (player.hp === 2 && trigger.hasNature()) ||\n            (player.hp === 1 && trigger.card && get.color(trigger.card) === \"red\")) {\n            await player.loseHp(1);\n        }\n    },\n    subSkill: {\n        sources: {\n            charlotte: true,\n            onremove: true,\n            intro: { content: \"本回合已防止过来自$的伤害\" }\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "满体力同来源两次伤害",
+            "expected": {
+              "first": 4,
+              "last": 3,
+              "damage": 0
+            },
+            "blank": {
+              "first": 3,
+              "last": 2,
+              "damage": 2
+            }
+          },
+          {
+            "scene": "体力2先普通再火焰伤害",
+            "expected": {
+              "first": 2,
+              "last": 1,
+              "damage": 0
+            },
+            "blank": {
+              "first": 1,
+              "last": 1,
+              "damage": 2
+            }
+          },
+          {
+            "scene": "同回合两个不同来源",
+            "expected": {
+              "hp": 4,
+              "damage": 0
+            },
+            "blank": {
+              "hp": 2,
+              "damage": 2
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "cee922c273b04b4d712fefc181655d7891eb15b89713070ade8690781b8e0cd7",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "满体力同来源两次伤害",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "体力2先普通再火焰伤害",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "同回合两个不同来源",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "满体力同来源两次伤害",
+              "体力2先普通再火焰伤害",
+              "同回合两个不同来源"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "cee922c273b04b4d712fefc181655d7891eb15b89713070ade8690781b8e0cd7",
+        "passed": true
+      },
+      "packetHash": "0c993ce839a97ad95ef505faa5a2b81146c297810dd6343bbd3a7a75702f1a3d"
+    },
+    {
+      "id": "xinshanjia",
+      "people": "新杀曹纯",
+      "name": "缮甲",
+      "text": "出牌阶段开始时，你可以摸三张牌，然后弃置3-X张牌(X为你本局游戏内不因使用而失去过的装备牌的数目且至多为3)。若你没有以此法弃置：基本牌，此阶段你使用【杀】的次数上限+1；锦囊牌，此阶段你使用牌无距离限制；基本牌或锦囊牌，你可以视为使用一张【杀】。",
+      "dir": "C",
+      "refs": [
+        "dcneifa",
+        "tylongnu",
+        "sbbenxi"
+      ],
+      "events": [
+        "player.phaseUseBegin",
+        "player.loseEnd"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseUseBegin\" },\n    check: () => true,\n    lostEquipCount(player) {\n        const lost = new Set();\n        for (const loss of player.getAllHistory(\"lose\")) {\n            if (loss.type === \"use\" || loss.getParent()?.name === \"useCard\") continue;\n            for (const card of loss.cards2 || []) {\n                if (get.type(card, null, false) === \"equip\") lost.add(card);\n                if (lost.size >= 3) return 3;\n            }\n        }\n        return lost.size;\n    },\n    prompt2(event, player) {\n        return \"摸三张牌，然后弃置\" + (3 - lib.skill.trial8.lostEquipCount(player)) + \"张牌，根据弃置的牌获得相应效果\";\n    },\n    async content(event, trigger, player) {\n        await player.draw(3);\n        if (!player.isIn()) return;\n        const count = Math.min(3 - lib.skill.trial8.lostEquipCount(player), player.countDiscardableCards(player, \"he\"));\n        let discarded = [];\n        if (count > 0) {\n            const result = await player.chooseToDiscard({\n                position: \"he\",\n                forced: true,\n                selectCard: count,\n                ai: card => 7 - get.value(card) + (get.type(card) === \"equip\" ? 2 : 0)\n            }).forResult();\n            if (result.bool) discarded = result.cards || [];\n        }\n        if (!player.isIn()) return;\n        const types = discarded.map(card => get.type2(card, false));\n        const basic = types.includes(\"basic\");\n        const trick = types.includes(\"trick\");\n        if (!basic) player.addTempSkill(\"trial8_limit\", { player: \"phaseUseAfter\" });\n        if (!trick) player.addTempSkill(\"trial8_range\", { player: \"phaseUseAfter\" });\n        if (!basic && !trick) {\n            const sha = { name: \"sha\", isCard: true };\n            if (player.hasUseTarget(sha)) await player.chooseUseTarget(sha, \"是否视为使用一张【杀】？\");\n        }\n    },\n    subSkill: {\n        limit: {\n            charlotte: true,\n            mark: true,\n            intro: { content: \"本出牌阶段使用【杀】的次数上限+1\" },\n            mod: {\n                cardUsable(card, player, num) {\n                    if (card.name === \"sha\") return num + 1;\n                }\n            }\n        },\n        range: {\n            charlotte: true,\n            mark: true,\n            intro: { content: \"本出牌阶段使用牌无距离限制\" },\n            mod: {\n                targetInRange(card, player, target) {\n                    return true;\n                }\n            }\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "无装备丢失，摸三张闪",
+            "expected": {
+              "mine": 0,
+              "discarded": 3,
+              "drawn": 3
+            },
+            "blank": {
+              "mine": 0,
+              "discarded": 0,
+              "drawn": 0
+            }
+          },
+          {
+            "scene": "弃置一件装备后摸三张闪",
+            "expected": {
+              "mine": 1,
+              "discarded": 2,
+              "drawn": 3
+            },
+            "blank": {
+              "mine": 0,
+              "discarded": 0,
+              "drawn": 0
+            }
+          },
+          {
+            "scene": "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数",
+            "expected": {
+              "mine": 2
+            },
+            "blank": {
+              "mine": 0
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "872fc9c46a601a70dea912766e151395826942069266b8a2ee1d8d6b840b58d5",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "无装备丢失，摸三张闪",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "弃置一件装备后摸三张闪",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数",
+                "error": null,
+                "differences": [
+                  {
+                    "field": "mine",
+                    "expected": 2,
+                    "actual": 1
+                  }
+                ]
+              }
+            ],
+            "passed": [
+              "无装备丢失，摸三张闪",
+              "弃置一件装备后摸三张闪"
+            ],
+            "accepted": true
+          },
+          {
+            "stage": "ai",
+            "hash": "195032839dd14e194d0fbb7fd8fda6d80fab8b419e5a05faad79164ccd3564b1",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "无装备丢失，摸三张闪",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "弃置一件装备后摸三张闪",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "无装备丢失，摸三张闪",
+              "弃置一件装备后摸三张闪",
+              "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "195032839dd14e194d0fbb7fd8fda6d80fab8b419e5a05faad79164ccd3564b1",
+        "passed": true
+      },
+      "packetHash": "0a0be6e1e2a567ea417e680ac68b676373ef53d30b3d9d429bd63487664c7b0a",
+      "revision": "skill = {\n    trigger: { player: \"phaseUseBegin\" },\n    check: () => true,\n    lostEquipCount(player) {\n        let lost = 0;\n        for (const loss of player.getAllHistory(\"lose\")) {\n            if (loss.type === \"use\" || loss.getParent()?.name === \"useCard\") continue;\n            for (const card of loss.cards2 || []) {\n                if (get.type(card, null, false) === \"equip\") lost++;\n                if (lost >= 3) return 3;\n            }\n        }\n        return lost;\n    },\n    prompt2(event, player) {\n        return \"摸三张牌，然后弃置\" + (3 - lib.skill.trial8.lostEquipCount(player)) + \"张牌，根据弃置的牌获得相应效果\";\n    },\n    async content(event, trigger, player) {\n        await player.draw(3);\n        if (!player.isIn()) return;\n        const count = Math.min(3 - lib.skill.trial8.lostEquipCount(player), player.countDiscardableCards(player, \"he\"));\n        let discarded = [];\n        if (count > 0) {\n            const result = await player.chooseToDiscard({\n                position: \"he\",\n                forced: true,\n                selectCard: count,\n                ai: card => 7 - get.value(card) + (get.type(card) === \"equip\" ? 2 : 0)\n            }).forResult();\n            if (result.bool) discarded = result.cards || [];\n        }\n        if (!player.isIn()) return;\n        const types = discarded.map(card => get.type2(card, false));\n        const basic = types.includes(\"basic\");\n        const trick = types.includes(\"trick\");\n        if (!basic) player.addTempSkill(\"trial8_limit\", { player: \"phaseUseAfter\" });\n        if (!trick) player.addTempSkill(\"trial8_range\", { player: \"phaseUseAfter\" });\n        if (!basic && !trick) {\n            const sha = { name: \"sha\", isCard: true };\n            if (player.hasUseTarget(sha)) await player.chooseUseTarget(sha, \"是否视为使用一张【杀】？\");\n        }\n    },\n    subSkill: {\n        limit: {\n            charlotte: true,\n            mark: true,\n            intro: { content: \"本出牌阶段使用【杀】的次数上限+1\" },\n            mod: {\n                cardUsable(card, player, num) {\n                    if (card.name === \"sha\") return num + 1;\n                }\n            }\n        },\n        range: {\n            charlotte: true,\n            mark: true,\n            intro: { content: \"本出牌阶段使用牌无距离限制\" },\n            mod: {\n                targetInRange(card, player, target) {\n                    return true;\n                }\n            }\n        }\n    }\n};"
+    },
+    {
+      "id": "dcxiaoxi",
+      "people": "牛辅",
+      "name": "宵袭",
+      "text": "锁定技。出牌阶段开始时，你声明X并减X点体力上限（X∈[1,2]）。然后你选择一名攻击范围内的其他角色并选择一项：⒈获得该角色的X张牌。⒉视为对其使用X张【杀】。",
+      "dir": "A",
+      "refs": [
+        "mbfengying",
+        "yuyun",
+        "twgongsun",
+        "junkliantao"
+      ],
+      "events": [
+        "player.phaseUseBegin"
+      ],
+      "source": "skill = {\n    trigger: { player: \"phaseUseBegin\" },\n    forced: true,\n    async content(event, trigger, player) {\n        const choice = await player.chooseControl(\"1\", \"2\")\n            .set(\"prompt\", \"声明X，减X点体力上限\")\n            .set(\"ai\", () => get.player().maxHp >= 5 ? 1 : 0).forResult();\n        const x = choice.index + 1;\n        game.log(player, \"声明了\", x);\n        await player.loseMaxHp(x);\n        if (!player.isIn() || !game.hasPlayer(current => current !== player && player.inRange(current))) return;\n        const result = await player.chooseTarget(true, \"选择攻击范围内的一名其他角色\", (card, player, target) =>\n            target !== player && player.inRange(target))\n            .set(\"ai\", target => -get.attitude(get.player(), target)).forResult();\n        if (!result.bool) return;\n        const target = result.targets[0];\n        player.line(target);\n        const controls = [];\n        const gain = \"获得其\" + get.cnNumber(x) + \"张牌\";\n        const attack = \"视为对其使用\" + get.cnNumber(x) + \"张【杀】\";\n        if (target.countGainableCards(player, \"he\")) controls.push(gain);\n        if (player.canUse({ name: \"sha\", isCard: true }, target)) controls.push(attack);\n        if (!controls.length) return;\n        let action = controls[0];\n        if (controls.length > 1) {\n            action = (await player.chooseControl(controls).set(\"prompt\", \"选择一项\")\n                .set(\"choice\", target.hp <= x || target.countCards(\"he\") < x ? 1 : 0)\n                .set(\"ai\", () => get.event().choice).forResult()).control;\n        }\n        if (action === gain) {\n            await player.gainPlayerCard(target, \"he\", x, true);\n        } else {\n            for (let i = 0; i < x; i++) {\n                const sha = { name: \"sha\", isCard: true };\n                if (!player.isIn() || !target.isIn() || !player.canUse(sha, target)) break;\n                await player.useCard(sha, target, false);\n            }\n        }\n    }\n};",
+      "record": {
+        "controls": [
+          {
+            "scene": "选1并获得牌",
+            "expected": {
+              "max": 3,
+              "mine": 1,
+              "other": 1,
+              "otherHP": 4,
+              "attacks": 0
+            },
+            "blank": {
+              "max": 4,
+              "mine": 0,
+              "other": 2,
+              "otherHP": 4,
+              "attacks": 0
+            }
+          },
+          {
+            "scene": "选2并使用杀",
+            "expected": {
+              "max": 2,
+              "mine": 0,
+              "other": 2,
+              "otherHP": 2,
+              "attacks": 2
+            },
+            "blank": {
+              "max": 4,
+              "mine": 0,
+              "other": 2,
+              "otherHP": 4,
+              "attacks": 0
+            }
+          },
+          {
+            "scene": "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动",
+            "expected": {
+              "max": 1,
+              "mine": 1,
+              "other": 1,
+              "prompts": 1
+            },
+            "blank": {
+              "max": 2,
+              "mine": 0,
+              "other": 2,
+              "prompts": 0
+            }
+          }
+        ],
+        "attempts": [
+          {
+            "stage": "initial",
+            "hash": "f05e27f511282f6fedfb1668edefe3f27fec2f4fe7e82a4cbbc89c3554e793ab",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "选1并获得牌",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "选2并使用杀",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动",
+                "error": null,
+                "differences": [
+                  {
+                    "field": "prompts",
+                    "expected": 1,
+                    "actual": 2
+                  }
+                ]
+              }
+            ],
+            "passed": [
+              "选1并获得牌",
+              "选2并使用杀"
+            ],
+            "accepted": true
+          },
+          {
+            "stage": "ai",
+            "hash": "b27a4203a4427ec5f1a4c0ada9984ab2b1dfc8649b34a41d225d5b3f7bf9e130",
+            "codes": [],
+            "observations": [
+              {
+                "scene": "选1并获得牌",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "选2并使用杀",
+                "error": null,
+                "differences": []
+              },
+              {
+                "scene": "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动",
+                "error": null,
+                "differences": []
+              }
+            ],
+            "passed": [
+              "选1并获得牌",
+              "选2并使用杀",
+              "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动"
+            ],
+            "accepted": true
+          }
+        ],
+        "best": "b27a4203a4427ec5f1a4c0ada9984ab2b1dfc8649b34a41d225d5b3f7bf9e130",
+        "passed": true
+      },
+      "packetHash": "51f83fb120f2e5bace67aa843ec73400d14ecf92123ccddbb2bb92f9d6130b50",
+      "revision": "skill = {\n    trigger: { player: \"phaseUseBegin\" },\n    forced: true,\n    async content(event, trigger, player) {\n        const choice = player.maxHp > 2 ? await player.chooseControl(\"1\", \"2\")\n            .set(\"prompt\", \"声明X，减X点体力上限\")\n            .set(\"ai\", () => get.player().maxHp >= 5 ? 1 : 0).forResult() : { index: 0 };\n        const x = choice.index + 1;\n        game.log(player, \"声明了\", x);\n        await player.loseMaxHp(x);\n        if (!player.isIn() || !game.hasPlayer(current => current !== player && player.inRange(current))) return;\n        const result = await player.chooseTarget(true, \"选择攻击范围内的一名其他角色\", (card, player, target) =>\n            target !== player && player.inRange(target))\n            .set(\"ai\", target => -get.attitude(get.player(), target)).forResult();\n        if (!result.bool) return;\n        const target = result.targets[0];\n        player.line(target);\n        const controls = [];\n        const gain = \"获得其\" + get.cnNumber(x) + \"张牌\";\n        const attack = \"视为对其使用\" + get.cnNumber(x) + \"张【杀】\";\n        if (target.countGainableCards(player, \"he\")) controls.push(gain);\n        if (player.canUse({ name: \"sha\", isCard: true }, target)) controls.push(attack);\n        if (!controls.length) return;\n        let action = controls[0];\n        if (controls.length > 1) {\n            action = (await player.chooseControl(controls).set(\"prompt\", \"选择一项\")\n                .set(\"choice\", target.hp <= x || target.countCards(\"he\") < x ? 1 : 0)\n                .set(\"ai\", () => get.event().choice).forResult()).control;\n        }\n        if (action === gain) {\n            await player.gainPlayerCard(target, \"he\", x, true);\n        } else {\n            for (let i = 0; i < x; i++) {\n                const sha = { name: \"sha\", isCard: true };\n                if (!player.isIn() || !target.isIn() || !player.canUse(sha, target)) break;\n                await player.useCard(sha, target, false);\n            }\n        }\n    }\n};"
+    }
+  ]
+}

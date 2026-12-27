@@ -1,0 +1,256 @@
+[
+  {
+    "i": 7,
+    "j": 1,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "自己黑桃判定",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "aHand": 0,
+      "judgePos": "h",
+      "prompts": 1,
+      "judgeNumber": 7
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "aHand": 0,
+      "judgePos": "h",
+      "prompts": 1,
+      "judgeNumber": 7
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2764
+  },
+  {
+    "i": 7,
+    "j": 2,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "其他人黑桃判定",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "aHand": 1,
+      "aHasBonus": true,
+      "judgePos": "h",
+      "prompts": 1,
+      "judgeNumber": 7
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "aHand": 1,
+      "aHasBonus": true,
+      "judgePos": "h",
+      "prompts": 1,
+      "judgeNumber": 7
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3129
+  },
+  {
+    "i": 7,
+    "j": 3,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "梅花无赠摸",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "aHand": 0,
+      "judgePos": "h",
+      "prompts": 1,
+      "judgeNumber": 4
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "aHand": 0,
+      "judgePos": "h",
+      "prompts": 1,
+      "judgeNumber": 4
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3258
+  },
+  {
+    "i": 7,
+    "j": 4,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "红色不触发",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": false,
+      "pHasRed": true,
+      "aHand": 0,
+      "judgePos": "d",
+      "prompts": 0
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": false,
+      "pHasRed": true,
+      "aHand": 0,
+      "judgePos": "d",
+      "prompts": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2365
+  },
+  {
+    "i": 7,
+    "j": 5,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "没有红色手牌",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": false,
+      "pHasBlack": true,
+      "aHand": 0,
+      "judgePos": "d",
+      "prompts": 0
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": false,
+      "pHasBlack": true,
+      "aHand": 0,
+      "judgePos": "d",
+      "prompts": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2696
+  },
+  {
+    "i": 7,
+    "j": 6,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "拒绝后仍可尝试",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 2,
+      "pHasS1": false,
+      "pHasS2": true,
+      "pHasR1": false,
+      "pHasR2": true,
+      "s1Pos": "d",
+      "s2Pos": "h",
+      "prompts": 2
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 2,
+      "pHasS1": false,
+      "pHasS2": true,
+      "pHasR1": false,
+      "pHasR2": true,
+      "s1Pos": "d",
+      "s2Pos": "h",
+      "prompts": 2
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2805
+  },
+  {
+    "i": 7,
+    "j": 7,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "同回合第二次成功机会被禁止",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 2,
+      "pHasS1": true,
+      "pHasS2": false,
+      "aHand": 1,
+      "prompts": 1,
+      "usedAfter": false
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 2,
+      "pHasS1": true,
+      "pHasS2": false,
+      "aHand": 1,
+      "prompts": 1,
+      "usedAfter": false
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2803
+  },
+  {
+    "i": 7,
+    "j": 8,
+    "id": "pts_lab_08",
+    "split": "public",
+    "name": "取得后不再自动弃置",
+    "tag": "draft_q08",
+    "candidate": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "posAfterJudge": "h",
+      "inHandAfterJudge": true,
+      "posAfterTurn": "h",
+      "inHandAfterTurn": true
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "pHasJudge": true,
+      "posAfterJudge": "h",
+      "inHandAfterJudge": true,
+      "posAfterTurn": "h",
+      "inHandAfterTurn": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2153
+  }
+]

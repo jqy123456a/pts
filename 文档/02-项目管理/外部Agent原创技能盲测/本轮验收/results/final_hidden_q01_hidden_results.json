@@ -1,0 +1,124 @@
+[
+  {
+    "i": 0,
+    "j": 1,
+    "id": "pts_lab_01",
+    "split": "hidden",
+    "name": "H01 逆座次点选乙席再甲席，第一位仍是交牌者",
+    "tag": "final_hidden_q01",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "aHand": 2,
+      "bHand": 0,
+      "aHasHeart": true,
+      "aHasOwn": true,
+      "bHp": 3
+    },
+    "expected": {
+      "pHand": 1,
+      "aHand": 2,
+      "bHand": 0,
+      "aHasHeart": true,
+      "aHasOwn": true,
+      "bHp": 3
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3347
+  },
+  {
+    "i": 0,
+    "j": 2,
+    "id": "pts_lab_01",
+    "split": "hidden",
+    "name": "H02 交黑牌后乙全部手牌被禁止弃置，只失去一点体力，不产生伤害",
+    "tag": "final_hidden_q01",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "bHp": 2,
+      "bHand": 2,
+      "pHand": 0,
+      "aHand": 0,
+      "bHasSc": true,
+      "bHasOc": true,
+      "damageEvents": 0
+    },
+    "expected": {
+      "bHp": 2,
+      "bHand": 2,
+      "pHand": 0,
+      "aHand": 0,
+      "bHasSc": true,
+      "bHasOc": true,
+      "damageEvents": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3338
+  },
+  {
+    "i": 0,
+    "j": 3,
+    "id": "pts_lab_01",
+    "split": "hidden",
+    "name": "H03 交牌前第二目标离场，牌和次数不变",
+    "tag": "final_hidden_q01",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "killed": true,
+      "aHand": 1,
+      "aHasCard": true,
+      "bDead": true,
+      "pHand": 0,
+      "available": true,
+      "aHp": 2
+    },
+    "expected": {
+      "killed": true,
+      "aHand": 1,
+      "aHasCard": true,
+      "bDead": true,
+      "pHand": 0,
+      "available": true,
+      "aHp": 2
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2760
+  },
+  {
+    "i": 0,
+    "j": 4,
+    "id": "pts_lab_01",
+    "split": "hidden",
+    "name": "H04 同回合进入第二个出牌阶段，可再次发动",
+    "tag": "final_hidden_q01",
+    "candidate": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1",
+    "passed": true,
+    "actual": {
+      "avail0": true,
+      "availAfterFirst": false,
+      "availAfterPhaseEnd": true,
+      "pHand": 2,
+      "aHp": 4,
+      "aHand": 0,
+      "bHand": 3
+    },
+    "expected": {
+      "avail0": true,
+      "availAfterFirst": false,
+      "availAfterPhaseEnd": true,
+      "pHand": 2,
+      "aHp": 4,
+      "aHand": 0,
+      "bHand": 3
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2755
+  }
+]

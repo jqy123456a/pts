@@ -6,7 +6,9 @@ withEngine("window.testRun = {game,_status}", async (page, url) => {
 	page.on("pageerror", err => errors.push(err.message));
 	await page.goto(url, {waitUntil:"commit"});
 	await page.locator(".pts2-mbtn.primary").click();
+	await page.locator(".pts-roster .button.character").first().waitFor({state:"attached"});
 	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	await page.locator(".pts-deploy").click();
 	const load = () => page.evaluate(() => JSON.parse(localStorage.pts_run));
 	const next = () => page.locator(".pts2-mapnode.reach").first().click();
 	const panel = page.locator(".pts2-screen");
@@ -32,9 +34,11 @@ withEngine("window.testRun = {game,_status}", async (page, url) => {
 	assert.equal((await load()).eventPending,null);
 	await next();
 	assert.match(await panel.innerText(), /回复 1 点体力/);
+	const campGold = (await load()).gold;
 	await page.keyboard.press("Escape");
 	await next();
 	assert.match(await panel.innerText(), /体力已满/);
+	assert.equal((await load()).gold, campGold + 25);
 	await page.keyboard.press("Escape");
 	await next();
 	await panel.locator(".pts2-card.pick").first().click();

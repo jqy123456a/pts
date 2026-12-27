@@ -1,0 +1,2068 @@
+[
+  {
+    "id": "trial0",
+    "description": "准备阶段，你可以视为对任意名角色使用【五谷丰登】。此牌结算结束后，所有非目标角色可以依次将一张装备牌当作【杀】对其中一名目标角色使用。",
+    "refs": [
+      {
+        "id": "jsrgguanshi",
+        "text": "出牌阶段限一次，你可以将【杀】当作【火攻】对任意名角色使用。当此【火攻】对一名目标角色结算结束后，若未对其造成伤害，则此牌对其余目标角色改为以【决斗】的形式结算。",
+        "code": "skill = {\n    enable: \"phaseUse\",\n    usable: 1,\n    viewAs: { name: \"huogong\" },\n    viewAsFilter(player) {\n      return player.hasCard((card) => get.name(card) === \"sha\", \"hs\");\n    },\n    filterCard(card) {\n      return get.name(card) === \"sha\";\n    },\n    selectTarget: [1, Infinity],\n    onuse(result, player) {\n      player.addTempSkill(\"jsrgguanshi_effect\");\n    },\n    position: \"hs\",\n    selectTargetAi(card) {\n      let cache = _status.event.getTempCache(\"jsrgguanshi\", \"targets\");\n      if (Array.isArray(cache)) {\n        return cache.length;\n      }\n      let player = _status.event.player, targets = [], shas = player.mayHaveSha(\n        player,\n        \"respond\",\n        player.getCards(\"h\", (i) => {\n          return card === i;\n        })\n      );\n      game.countPlayer((tar) => {\n        if (player === tar) {\n          return;\n        }\n        let eff = get.effect(tar, get.autoViewAs({ name: \"juedou\" }, [card]), player, player);\n        if (eff <= 0) {\n          return;\n        }\n        if (get.attitude(player, tar) > 0) {\n          targets.push([tar, eff, 0]);\n        } else {\n          targets.push([tar, eff, tar.mayHaveSha(player, \"respond\", null, \"count\")]);\n        }\n      });\n      targets.sort((a, b) => {\n        if (!a[2]) {\n          return -1;\n        }\n        if (!b[2]) {\n          return 1;\n        }\n        return b[1] / b[2] - a[1] / a[2];\n      });\n      for (let i = 0; i < targets.length; i++) {\n        if (targets[i][2] > shas) {\n          targets = targets.slice(0, i);\n          break;\n        } else {\n          shas -= targets[i][2];\n        }\n      }\n      _status.event.putTempCache(\"jsrgguanshi\", \"targets\", targets);\n      return targets.length;\n    },\n    check(card) {\n      let num = lib.skill.jsrgguanshi.selectTargetAi(card);\n      if (!num) {\n        return -1;\n      }\n      if (num === 1) {\n        return 4 - get.value(card);\n      }\n      return num + 5 - get.value(card);\n    },\n    ai: {\n      order: 9,\n      result: {\n        player(player, target) {\n          let tars = _status.event.getTempCache(\"jsrgguanshi\", \"targets\");\n          if (!tars) {\n            return lib.card.juedou.ai.result.player(player, target);\n          }\n          return 0;\n        },\n        target(player, target) {\n          let tars = _status.event.getTempCache(\"jsrgguanshi\", \"targets\");\n          if (!tars) {\n            return lib.card.juedou.ai.result.target(player, target);\n          }\n          for (let tar of tars) {\n            if (tar[0] === target) {\n              return tar[1] / get.attitude(player, target);\n            }\n          }\n          return 0;\n        }\n      }\n    },\n    subSkill: {\n      effect: {\n        trigger: { player: [\"useCardToBefore\", \"useCardToAfter\", \"useCardToExcluded\", \"useCardToOmitted\", \"useCardToCancelled\", \"eventNeutralized\"] },\n        forced: true,\n        charlotte: true,\n        popup: false,\n        firstDo: true,\n        priority: 100,\n        filter(event, player, name) {\n          if (event.type !== \"card\" || event.skill !== \"jsrgguanshi\") {\n            return false;\n          }\n          const isUnhurted = event.card.storage?.jsrgguanshi;\n          if (name === \"useCardToBefore\") {\n            return isUnhurted;\n          }\n          return !isUnhurted && event.target && !player.hasHistory(\"sourceDamage\", (evt) => {\n            return evt.card === event.card && evt.getParent() === event;\n          });\n        },\n        async content(event, trigger, player) {\n          if (event.triggername === \"useCardToBefore\") {\n            trigger.setContent(lib.card.juedou.content);\n          } else {\n            const card = trigger.card;\n            if (!card.storage) {\n              card.storage = {};\n            }\n            card.storage.jsrgguanshi = true;\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "twchengbian",
+        "text": "准备阶段和结束阶段，你可以摸一张牌并与一名角色延时拼点，然后视为对其使用一张【决斗】，直到此【决斗】结算结束，此【决斗】结算过程中各限X次（X为各自手牌数的一半，向下取整），当你或目标角色需要打出【杀】响应此【决斗】时，可以将一张手牌当【杀】打出。结算后公开结果，拼点赢的角色将手牌摸至体力上限。你的拼点牌点数+X（X为当前游戏轮数且至多为4）。",
+        "code": "skill = {\n    audio: \"sxrmchengbian\",\n    trigger: {\n      player: [\"phaseZhunbeiBegin\", \"phaseJieshuBegin\"]\n    },\n    filter(event2, player2) {\n      return game.hasPlayer((current) => player2.canCompare(current, true));\n    },\n    async cost(event2, trigger, player2) {\n      event2.result = await player2.chooseTarget(get.prompt2(event2.skill), (card, player22, target) => {\n        return player22.canCompare(target, true);\n      }).set(\"ai\", (target) => {\n        const player22 = get.player();\n        return get.effect(target, { name: \"juedou\" }, player22, player22);\n      }).forResult();\n    },\n    async content(event2, trigger, player2) {\n      await player2.draw(1);\n      const target = event2.targets[0];\n      if (!player2.canCompare(target)) return;\n      const next = player2.chooseToCompare(target).set(\"isDelay\", true);\n      await next;\n      await game.delay();\n      const card = new lib.element.VCard({ name: \"juedou\", isCard: true });\n      if (player2.canUse(card, target)) {\n        const next2 = player2.useCard(card, target);\n        player2.when({\n          player: \"useCardAfter\"\n        }).filter((evt) => evt === next2).step(async (event22, trigger2, player22) => {\n          player22.removeSkill(\"twchengbian_sha\");\n          target.removeSkill(\"twchengbian_sha\");\n          const result = await game.createEvent(\"chooseToCompare\", false).set(\"player\", player22).set(\"parentEvent\", next).setContent(\"chooseToCompareEffect\").forResult();\n          if (result?.winner) {\n            await result.winner.drawTo(result.winner.maxHp);\n          }\n        });\n        player2.storage.twchengbian_sha_max = Math.floor(player2.countCards(\"h\") / 2);\n        player2.storage.twchengbian_sha_used = 0;\n        target.storage.twchengbian_sha_max = Math.floor(target.countCards(\"h\") / 2);\n        target.storage.twchengbian_sha_used = 0;\n        player2.addTempSkill(\"twchengbian_sha\");\n        target.addTempSkill(\"twchengbian_sha\");\n        await next2;\n        player2.removeSkill(\"twchengbian_sha\");\n        target.removeSkill(\"twchengbian_sha\");\n      }\n    },\n    group: \"twchengbian_compare\",\n    subSkill: {\n      compare: {\n        audio: \"twchengbian\",\n        trigger: {\n          player: \"compare\",\n          target: \"compare\"\n        },\n        filter(event2, player2) {\n          return !event2.iwhile;\n        },\n        forced: true,\n        async content(event2, trigger, player2) {\n          const bonus = Math.min(game.roundNumber || 0, 4);\n          if (bonus > 0) {\n            if (trigger.player === player2) {\n              trigger.num1 = Math.min(13, trigger.num1 + bonus);\n            } else {\n              trigger.num2 = Math.min(13, trigger.num2 + bonus);\n            }\n            game.log(player2, \"的拼点牌点数+\", \"#g\", bonus);\n          }\n        }\n      },\n      sha: {\n        audio: \"twchengbian\",\n        enable: \"chooseToRespond\",\n        filterCard: true,\n        selectCard: 1,\n        position: \"h\",\n        viewAs: { name: \"sha\" },\n        viewAsFilter(player2) {\n          const max = player2.storage.twchengbian_sha_max || 0;\n          const used = player2.storage.twchengbian_sha_used || 0;\n          return player2.hasCards(\"h\") && used < max;\n        },\n        prompt: \"将一张手牌当【杀】打出\",\n        async precontent(event2, trigger, player2) {\n          player2.storage.twchengbian_sha_used = (player2.storage.twchengbian_sha_used || 0) + 1;\n        },\n        check(card) {\n          return 1 / Math.max(0.1, get.value(card));\n        },\n        ai: {\n          skillTagFilter(player2) {\n            const max = player2.storage.twchengbian_sha_max || 0;\n            const used = player2.storage.twchengbian_sha_used || 0;\n            return used < max && player2.hasCards(\"h\");\n          },\n          respondSha: true\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "sxrmchengbian",
+        "text": "准备阶段和结束阶段，你可以与一名角色进行sxrm_compare，然后视为对其使用一张【决斗】，你与其可以将至少一半的手牌当【杀】打出直到此【决斗】结算完成。此【决斗】结算结束后，揭示拼点结果，赢的角色摸至体力上限。",
+        "code": "skill = {\n    audio: 2,\n    trigger: {\n      player: [\"phaseZhunbeiBegin\", \"phaseJieshuBegin\"]\n    },\n    filter(event, player) {\n      return game.hasPlayer((current) => player.canCompare(current));\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseTarget(get.prompt2(event.skill), (card, player2, target) => {\n        return player2.canCompare(target);\n      }).set(\"ai\", (target) => {\n        const player2 = get.player();\n        return get.effect(target, { name: \"juedou\" }, player2, player2);\n      }).forResult();\n    },\n    async content(event, trigger, player) {\n      const target = event.targets[0];\n      const next = player.chooseToCompare(target).set(\"isDelay\", true);\n      await next;\n      await game.delay();\n      const card = new lib.element.VCard({ name: \"juedou\", isCard: true });\n      if (player.canUse(card, target)) {\n        const next2 = player.useCard(card, target);\n        player.when({\n          player: \"useCardAfter\"\n        }).filter((evt) => evt === next2).step(async (event2, trigger2, player2) => {\n          player2.removeSkill(\"sxrmchengbian_sha\");\n          target.removeSkill(\"sxrmchengbian_sha\");\n          const result = await game.createEvent(\"chooseToCompare\", false).set(\"player\", player2).set(\"parentEvent\", next).setContent(\"chooseToCompareEffect\").forResult();\n          if (result?.winner) {\n            await result.winner.drawTo(result.winner.maxHp);\n          }\n        });\n        player.addTempSkill(\"sxrmchengbian_sha\");\n        target.addTempSkill(\"sxrmchengbian_sha\");\n        await next2;\n        player.removeSkill(\"sxrmchengbian_sha\");\n        target.removeSkill(\"sxrmchengbian_sha\");\n      }\n    },\n    subSkill: {\n      sha: {\n        audio: \"sxrmchengbian\",\n        enable: \"chooseToRespond\",\n        filterCard: true,\n        selectCard() {\n          const player = get.player(), num = Math.ceil(player.countCards(\"h\") / 2);\n          return [num, Infinity];\n        },\n        position: \"h\",\n        viewAs: { name: \"sha\" },\n        viewAsFilter(player) {\n          if (!player.countCards(\"h\")) {\n            return false;\n          }\n        },\n        prompt: \"将至少半数手牌当杀打出\",\n        allowChooseAll: true,\n        check(card) {\n          const player = get.player(), num = Math.ceil(player.countCards(\"h\") / 2), val = get.value(card);\n          if (ui.selected.cards.length >= num) {\n            return 0;\n          }\n          return 1 / Math.max(0.1, val);\n        },\n        ai: {\n          skillTagFilter(player) {\n            if (!player.countCards(\"h\")) {\n              return false;\n            }\n          },\n          respondSha: true\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "jsrgduxing",
+        "text": "出牌阶段限一次。你可以视为使用一张可以指定任意名目标角色的【决斗】，且你与所有目标角色的红色手牌均视为【杀】直到此牌结算结束。",
+        "code": "skill = {\n    enable: \"phaseUse\",\n    viewAs: {\n      name: \"juedou\",\n      storage: { jsrgduxing: true },\n      isCard: true\n    },\n    viewAsFilter(player) {\n      if (player.hasSkill(\"jsrgduxing_used\")) {\n        return false;\n      }\n    },\n    filterCard: () => false,\n    selectCard: -1,\n    selectTarget: [1, Infinity],\n    log: false,\n    async precontent(event, trigger, player) {\n      player.logSkill(\"jsrgduxing\");\n      const targets = event.result.targets ?? [];\n      for (let target of [player, ...targets]) {\n        target.addTempSkill(\"jsrgduxing_allsha\");\n      }\n      player.addTempSkill(\"jsrgduxing_restore\");\n      player.addTempSkill(\"jsrgduxing_used\", \"phaseUseAfter\");\n    },\n    ai: {\n      order: 5,\n      result: {\n        player(player, target) {\n          Math.sign(get.effect(target, { name: \"juedou\" }, player, player));\n          if (player.hasSkillTag(\n            \"directHit_ai\",\n            true,\n            {\n              target,\n              card: { name: \"juedou\" }\n            },\n            true\n          ) || ui.selected.targets.concat(target).reduce((p, c) => {\n            return p + c.countCards(\"h\");\n          }, 0) < player.countCards(\"h\", \"sha\")) {\n            return 0;\n          }\n          return -114514;\n        },\n        target: -1.5\n      }\n    },\n    subSkill: {\n      allsha: {\n        charlotte: true,\n        mod: {\n          cardname(card, player, name) {\n            if (get.color(card) == \"red\") {\n              return \"sha\";\n            }\n          }\n        }\n      },\n      used: { charlotte: true },\n      restore: {\n        charlotte: true,\n        trigger: { global: \"useCardAfter\" },\n        forced: true,\n        popup: false,\n        forceDie: true,\n        forceOut: true,\n        filter(event, player) {\n          return event.card.name == \"juedou\" && event.card.storage?.jsrgduxing;\n        },\n        async content(event, trigger, player) {\n          for (const current of game.filterPlayer(lib.filter.all, [], true)) {\n            current.removeSkill(\"jsrgduxing_allsha\");\n          }\n        }\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      },
+      {
+        "topic": "注册与调用检查",
+        "source": "noname/library/index.js · cardEnabled 和 game.checkMod",
+        "text": "区分回调名称和可调用方法。实体牌启用限制走 game.checkMod，虚拟牌走当前选牌事件的 filterCard。若通过 chooseButton 返回 backup，需核对实际选中的实体牌，不能只验证入口。不要把 mod 字段当成 lib.filter 下的同名函数。"
+      },
+      {
+        "topic": "历史与顺序",
+        "source": "noname/game/index.js · getAllGlobalHistory",
+        "text": "game.getAllGlobalHistory(key,filter,last) 可按事件发生顺序截到 last（包含）。混合事件用 everything 按 player 和事件名筛选，不能简单拼接 useCard、respond 两张表。嵌套时触发顺序和结算完毕顺序不同。核对是否跨回合及是否计入延时锦囊，get.type(card) 为 delay 时需单独判断，部分原技不将它计入普通牌序列。"
+      },
+      {
+        "topic": "视为牌合法性",
+        "source": "noname/library/index.js · cardEnabled",
+        "text": "cardEnabled2 是 mod 钩子名，不能当作 lib.filter 上的方法。检查实体牌时可用 game.checkMod(card,player,'unchanged','cardEnabled2',player) 判定是否明确返回 false，虚拟牌仍要交给当前事件 filterCard。检查入口和 backup 选牌两个分支。"
+      },
+      {
+        "topic": "使用与打出",
+        "source": "noname/library/element/content.js · chooseToUse / chooseToRespond",
+        "text": "使用与打出是不同入口。只授予使用能力时不要自动开放 chooseToRespond。保留正常原牌路径，额外牌名要经当前事件的合法性过滤。选择是否可取消取决于‘可’和‘须’，chooseCard 的 selectCard 数量范围本身不能强制确认。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.hasCard",
+        "signature": "hasCard(pattern, position)"
+      },
+      {
+        "method": "get.name",
+        "signature": "name(card, player)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "player.mayHaveSha",
+        "signature": "mayHaveSha(viewer, type, ignore, rvt)"
+      },
+      {
+        "method": "player.getCards",
+        "signature": "getCards(position, filter)"
+      },
+      {
+        "method": "game.countPlayer",
+        "signature": "countPlayer(func, includeOut)"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      },
+      {
+        "method": "get.autoViewAs",
+        "signature": "autoViewAs(card, cards, owner)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "player.hasHistory",
+        "signature": "hasHistory(key, filter, last)"
+      },
+      {
+        "method": "event.setContent",
+        "signature": "setContent(content)"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "get.prompt2",
+        "signature": "prompt2(skill, target, player)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "game.delay",
+        "signature": "delay(time = 1, time2 = 0)"
+      },
+      {
+        "method": "player.removeSkill",
+        "signature": "removeSkill(skill)"
+      },
+      {
+        "method": "game.createEvent",
+        "signature": "createEvent(name2, trigger, triggerEvent)"
+      },
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "game.log",
+        "signature": "log()"
+      },
+      {
+        "method": "player.canCompare",
+        "signature": "canCompare(target, goon, bool)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "player.chooseToCompare",
+        "signature": "chooseToCompare(targetOrTargets, check)"
+      },
+      {
+        "method": "player.canUse",
+        "signature": "canUse(card, target, distance, includecard)"
+      },
+      {
+        "method": "player.useCard",
+        "signature": "useCard(params)"
+      },
+      {
+        "method": "player.when",
+        "signature": "when(triggerName, instantlyAdd = true)"
+      },
+      {
+        "method": "player.hasSkill",
+        "signature": "hasSkill(skill, arg2, arg3, arg4)"
+      },
+      {
+        "method": "player.logSkill",
+        "signature": "logSkill(name2, targets, nature, logv, args)"
+      },
+      {
+        "method": "player.hasSkillTag",
+        "signature": "hasSkillTag(tag, hidden, arg, globalskill)"
+      },
+      {
+        "method": "get.color",
+        "signature": "color(card, player)"
+      },
+      {
+        "method": "game.filterPlayer",
+        "signature": "filterPlayer(func, list, includeOut)"
+      }
+    ]
+  },
+  {
+    "id": "trial1",
+    "description": "锁定技，准备阶段，若你的武将牌上有「引兵」牌，你选择一项：1.移去「引兵」牌，将手牌补至体力上限数；2.将「引兵」牌交给一名体力值不大于你的其他角色，其回复1点体力并摸等量的牌。",
+    "refs": [
+      {
+        "id": "jsrgzhuhuan",
+        "text": "准备阶段，你可以展示所有手牌并弃置所有【杀】，然后令一名其他角色选择一项：1.弃置等量的牌，然后受到1点伤害；2.令你摸等量的牌，然后你回复1点体力。",
+        "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseZhunbeiBegin\" },\n    filter(event, player) {\n      if (!player.countCards(\"h\")) {\n        return false;\n      }\n      const hs = player.getCards(\"h\", \"sha\");\n      if (!hs.length) {\n        return false;\n      }\n      return hs.every((card) => lib.filter.cardDiscardable(card, player, \"jsrgzhuhuan\"));\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseTarget(get.prompt2(event.skill), lib.filter.notMe).set(\"ai\", (target) => {\n        const player2 = get.player();\n        return get.damageEffect(target, player2, player2);\n      }).forResult();\n    },\n    async content(event, trigger, player) {\n      const {\n        targets: [target]\n      } = event;\n      await player.showHandcards();\n      const hs = player.getCards(\"h\", \"sha\");\n      await player.discard(hs);\n      const num = hs.length;\n      if (!num) {\n        return;\n      }\n      const result = target.countCards(\"he\") < num ? { bool: false } : await target.chooseToDiscard(`${get.translation(player)}对你发动了【诛宦】`, `弃置${get.cnNumber(num)}张牌并受到1点伤害；或点击“取消”令其回复1点体力且其摸${get.cnNumber(num)}张牌`, num, \"he\").set(\"ai\", (card) => {\n        if (get.event().goon) {\n          return 0;\n        }\n        return 5.5 - get.value(card);\n      }).set(\"goon\", target.hp <= 2 || get.attitude(target, player) >= 0 || player.isHealthy()).forResult();\n      if (result?.bool) {\n        await target.damage();\n      } else {\n        await player.draw(num);\n        await player.recover();\n      }\n    },\n    ai: { expose: 0.2 }\n  };"
+      },
+      {
+        "id": "dcfozong",
+        "text": "锁定技。出牌阶段开始时，若你的手牌数大于7，你将X张手牌置于武将牌上（X为你的手牌数-7）。然后若你的武将牌上有至少七张牌，其他角色依次选择一项：1.获得其中的一张牌并令你回复1点体力；2.令你失去1点体力。",
+        "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseUseBegin\" },\n    filter(event, player) {\n      return player.countCards(\"h\") > 7;\n    },\n    direct: true,\n    locked: true,\n    intro: {\n      markcount: \"expansion\",\n      content: \"expansion\"\n    },\n    async content(event, trigger, player) {\n      const num = player.countCards(\"h\") - 7;\n      const result = await player.chooseCard({\n        prompt: `佛宗：将${get.cnNumber(num)}张手牌置于武将上`,\n        forced: true,\n        selectCard: num\n      }).forResult();\n      if (result.bool) {\n        player.logSkill(\"dcfozong\");\n        await player.addToExpansion({\n          cards: result.cards,\n          source: player,\n          animate: \"give\",\n          gaintag: [\"dcfozong\"]\n        });\n      }\n      if (player.getExpansions(\"dcfozong\").length < 7) {\n        return;\n      }\n      const targets = game.filterPlayer((target) => target !== player).sortBySeat(player);\n      await game.delayx();\n      for (const target of targets) {\n        player.line(target);\n        const cards2 = player.getExpansions(\"dcfozong\");\n        let choiceResult = { bool: false };\n        if (cards2.length) {\n          const refuse = get.attitude(target, player) < 1 && get.effect(player, { name: \"losehp\" }, player, target) > 0;\n          choiceResult = await target.chooseButton({\n            createDialog: [`###佛宗###<div class=\"text center\">获得一张牌并令${get.translation(player)}回复1点体力，或点击“取消”令其失去1点体力</div>`, cards2],\n            ai: (button) => get.value(button.link) - (refuse ? 7.5 : 0)\n          }).forResult();\n        }\n        if (!choiceResult.bool) {\n          await player.loseHp();\n          if (player.isDead() || !player.isIn()) {\n            break;\n          }\n          continue;\n        }\n        const card = choiceResult.links[0];\n        await target.gain({\n          cards: [card],\n          source: player,\n          animate: \"give\"\n        });\n        await player.recover({ source: target });\n      }\n    },\n    ai: { halfneg: true }\n  };"
+      },
+      {
+        "id": "twciyin",
+        "text": "①你或rule_tongxin角色的准备阶段，你可以亮出牌堆顶X张牌，然后将其中任意张♠或♥牌置于武将牌上，称为“荫”，然后将其余牌放回牌堆顶（X为当前回合角色的体力值的两倍，且至多为10）。②你每获得三张“荫”后，你选择本局游戏未选择的一项：1.增加1点体力上限并回复1点体力；2.将手牌补至体力上限。",
+        "code": "skill = {\n    audio: 2,\n    global: \"beOfOneHeart\",\n    oneHeart: true,\n    trigger: {\n      global: \"phaseZhunbeiBegin\"\n    },\n    filter(event2, player2) {\n      const target = event2.player;\n      return player2 == target || player2.getStorage(\"beOfOneHeartWith\").includes(target);\n    },\n    async content(event2, trigger, player2) {\n      const num = Math.min(trigger.player.getHp() * 2, 10);\n      const cards2 = get.cards(num, true);\n      await player2.showCards(cards2);\n      const gain = cards2.filter((card) => [\"heart\", \"spade\"].includes(get.suit(card)));\n      if (!gain.length) {\n        return;\n      }\n      const { links } = await player2.chooseButton([\"慈荫：你可以将其中任意张黑桃/红桃牌置于武将牌上\", gain], [1, Infinity], \"allowChooseAll\").set(\"ai\", get.buttonValue).forResult();\n      if (!links || !links.length) {\n        return;\n      }\n      const next = player2.addToExpansion(links);\n      next.gaintag.add(\"twciyin\");\n      await next;\n    },\n    marktext: \"荫\",\n    intro: {\n      content: \"expansion\",\n      markcount: \"expansion\"\n    },\n    onremove(player2, skill) {\n      const cards2 = player2.getExpansions(skill);\n      if (cards2.length) {\n        player2.loseToDiscardpile(cards2);\n      }\n    },\n    group: \"twciyin_heart\",\n    subSkill: {\n      heart: {\n        audio: \"twciyin\",\n        trigger: {\n          player: \"addToExpansionAfter\"\n        },\n        filter(event2, player2) {\n          if (!event2.gaintag.includes(\"twciyin\")) {\n            return false;\n          }\n          const history = game.getAllGlobalHistory(\"everything\", (evt) => evt.name == \"twciyin_heart\" && evt.player == player2);\n          const limit = history.map((evt) => evt.cost_data).flat();\n          return !limit.includes(\"选项一\") || !limit.includes(\"选项二\") && player2.countCards(\"h\") < player2.maxHp;\n        },\n        getIndex(event2, player2) {\n          const history = game.getAllGlobalHistory(\"everything\", (evt) => evt.name == \"twciyin_heart\" && evt.player == player2);\n          const limit = history.map((evt) => evt.cost_data).flat();\n          return Math.floor(player2.getExpansions(\"twciyin\").length / 3) - limit.length;\n        },\n        async cost(event2, trigger, player2) {\n          const history = game.getAllGlobalHistory(\"everything\", (evt) => evt.name == \"twciyin_heart\" && evt.player == player2);\n          const limit = history.map((evt) => evt.cost_data).flat();\n          const choices = [];\n          const choiceList = [\"增加1点体力上限并回复1点体力\", \"将手牌摸至体力上限\"];\n          if (!limit.includes(\"选项一\")) {\n            choices.push(\"选项一\");\n          } else {\n            choiceList[0] = '<span style=\"opacity:0.5;\">' + choiceList[0] + \"</span>\";\n          }\n          if (!limit.includes(\"选项二\") && player2.countCards(\"h\") < player2.maxHp) {\n            choices.push(\"选项二\");\n          } else {\n            choiceList[1] = '<span style=\"opacity:0.5;\">' + choiceList[1] + \"</span>\";\n          }\n          const control = choices.length == 1 ? choices[0] : (await player2.chooseControl(choices).set(\"prompt\", get.prompt(event2.skill)).set(\"choiceList\", choiceList).set(\"ai\", () => {\n            const player3 = get.player(), num = player3.maxHp - player3.countCards(\"h\");\n            return get.recoverEffect(player3, player3, player3) > get.effect(player3, { name: \"draw\" }, player3, player3) * num ? \"选项一\" : \"选项二\";\n          }).forResult()).control;\n          event2.result = {\n            bool: true,\n            cost_data: [control]\n          };\n        },\n        async content(event2, trigger, player2) {\n          if (event2.cost_data.includes(\"选项一\")) {\n            await player2.gainMaxHp();\n            await player2.recover();\n          }\n          if (event2.cost_data.includes(\"选项二\")) {\n            await player2.drawTo(player2.maxHp);\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "zunwei",
+        "text": "出牌阶段限一次，你可选择本局游戏内未选择过的一项：①若你已受伤，则你可以选择一名体力值大于你的其他角色，你将体力值回复至X（X为你的体力上限与其体力值中的较小值）②选择一名手牌数大于你的其他角色，你将手牌数摸至与其相同（至多摸五张）③选择一名装备区内牌数大于你的其他角色。你令X=1。若你装备区内的('equip'+X)栏为空，则你使用牌堆中的一张副类别为('equip'+X)，且能对自己使用的装备牌。你令X+1。若X不大于5，且你装备区内的牌数仍小于目标角色，则你重复此流程。",
+        "code": "skill = {\n    audio: 2,\n    enable: \"phaseUse\",\n    usable: 1,\n    filter(event, player) {\n      const storage = player.getStorage(\"zunwei\");\n      return storage.length < 3 && game.hasPlayer((current) => player.isDamaged() && current.getHp() > player.getHp() && !storage.includes(0) || current.countCards(\"h\") > player.countCards(\"h\") && !storage.includes(1) || current.countCards(\"e\") > player.countCards(\"e\") && !storage.includes(2));\n    },\n    chooseButton: {\n      dialog(event, player) {\n        const list = [\"选择体力值大于你的一名角色\", \"选择手牌数大于你的一名角色\", \"选择装备数大于你的一名角色\"];\n        const choiceList = ui.create.dialog(\"尊位：请选择一项\", \"forcebutton\", \"hidden\");\n        choiceList.add([\n          list.map((item, i) => {\n            if (player.getStorage(\"zunwei\").includes(i)) {\n              item = `<span style=\"text-decoration: line-through;\">${item}</span>`;\n            }\n            return [i, item];\n          }),\n          \"textbutton\"\n        ]);\n        return choiceList;\n      },\n      filter(button) {\n        const player = get.player();\n        if (player.getStorage(\"zunwei\").includes(button.link)) {\n          return false;\n        }\n        if (button.link === 0) {\n          if (!player.isDamaged()) {\n            return false;\n          }\n          return game.hasPlayer((current) => current.getHp() > player.getHp());\n        }\n        if (button.link === 1) {\n          return game.hasPlayer((current) => current.countCards(\"h\") > player.countCards(\"h\"));\n        }\n        if (button.link === 2) {\n          return game.hasPlayer((current) => current.countCards(\"e\") > player.countCards(\"e\"));\n        }\n      },\n      backup(links) {\n        const next = get.copy(lib.skill.zunwei.backups[links[0]]);\n        next.audio = \"zunwei\";\n        next.filterCard = () => false;\n        next.selectCard = -1;\n        return next;\n      },\n      check(button) {\n        const player = _status.event.player;\n        switch (button.link) {\n          case 0: {\n            const target = game.findPlayer((current) => current.isMaxHp());\n            return (Math.min(target.hp, player.maxHp) - player.hp) * 2;\n          }\n          case 1: {\n            const target = game.findPlayer((current) => current.isMaxHandcard());\n            return Math.min(5, target.countCards(\"h\") - player.countCards(\"h\")) * 0.8;\n          }\n          case 2: {\n            const target = game.findPlayer((current) => current.isMaxEquip());\n            return (target.countCards(\"e\") - player.countCards(\"e\")) * 1.4;\n          }\n        }\n      },\n      prompt(links) {\n        return [\"选择一名体力值大于你的其他角色，将体力值回复至与其相同\", \"选择一名手牌数大于你的其他角色，将手牌数摸至与其相同\", \"选择一名装备区内牌数大于你的其他角色，依次使用牌堆中的装备牌，直到装备数与其相同\"][links[0]];\n      }\n    },\n    backups: [\n      {\n        filterTarget(card, player, target) {\n          if (player.isHealthy()) {\n            return false;\n          }\n          return target.hp > player.hp;\n        },\n        async content(event, trigger, player) {\n          const { target } = event;\n          const recoverEvent = player.recover(target.hp - player.hp);\n          if (!player.storage.zunwei) {\n            player.storage.zunwei = [];\n          }\n          player.storage.zunwei.add(0);\n          await recoverEvent;\n        },\n        ai: {\n          order: 10,\n          result: {\n            player(player, target) {\n              return Math.min(target.hp, player.maxHp) - player.hp;\n            }\n          }\n        }\n      },\n      {\n        filterTarget(card, player, target) {\n          return target.countCards(\"h\") > player.countCards(\"h\");\n        },\n        async content(event, trigger, player) {\n          const { target } = event;\n          const drawEvent = player.draw(Math.min(5, target.countCards(\"h\") - player.countCards(\"h\")));\n          if (!player.storage.zunwei) {\n            player.storage.zunwei = [];\n          }\n          player.storage.zunwei.add(1);\n          await drawEvent;\n        },\n        ai: {\n          order: 10,\n          result: {\n            player(player, target) {\n              return Math.min(5, target.countCards(\"h\") - player.countCards(\"h\"));\n            }\n          }\n        }\n      },\n      {\n        filterTarget(card, player, target) {\n          return target.countCards(\"e\") > player.countCards(\"e\");\n        },\n        async content(event, trigger, player) {\n          const { target } = event;\n          if (!player.storage.zunwei) {\n            player.storage.zunwei = [];\n          }\n          player.storage.zunwei.add(2);\n          for (let num = 1; num <= 5; num++) {\n            if (num > 1 && (!target.isIn() || player.countCards(\"e\") >= target.countCards(\"e\"))) {\n              break;\n            }\n            const type = `equip${num}`;\n            if (!player.hasEmptySlot(type)) {\n              continue;\n            }\n            const card = get.cardPile2((card2) => get.subtype(card2, false) === type && player.canUse(card2, player));\n            if (card) {\n              await player.chooseUseTarget({\n                card,\n                forced: true,\n                nopopup: true\n              });\n            }\n          }\n        },\n        ai: {\n          order: 10,\n          result: {\n            player(player, target) {\n              return target.countCards(\"e\") - player.countCards(\"e\");\n            }\n          }\n        }\n      }\n    ],\n    ai: {\n      order: 10,\n      result: {\n        player: 1\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "强制触发",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"
+      },
+      {
+        "topic": "选牌结果传递",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "player.getCards",
+        "signature": "getCards(position, filter)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "get.prompt2",
+        "signature": "prompt2(skill, target, player)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "get.damageEffect",
+        "signature": "damageEffect(target, player, viewer, nature)"
+      },
+      {
+        "method": "player.showHandcards",
+        "signature": "showHandcards(str)"
+      },
+      {
+        "method": "player.discard",
+        "signature": "discard(params)"
+      },
+      {
+        "method": "player.chooseToDiscard",
+        "signature": "chooseToDiscard(params)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "get.cnNumber",
+        "signature": "cnNumber(num, ordinal)"
+      },
+      {
+        "method": "get.event",
+        "signature": "event()"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "player.isHealthy",
+        "signature": "isHealthy()"
+      },
+      {
+        "method": "player.damage",
+        "signature": "damage(params)"
+      },
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "player.recover",
+        "signature": "recover(params)"
+      },
+      {
+        "method": "player.chooseCard",
+        "signature": "chooseCard(params)"
+      },
+      {
+        "method": "player.logSkill",
+        "signature": "logSkill(name2, targets, nature, logv, args)"
+      },
+      {
+        "method": "player.addToExpansion",
+        "signature": "addToExpansion(params)"
+      },
+      {
+        "method": "player.getExpansions",
+        "signature": "getExpansions(tag)"
+      },
+      {
+        "method": "game.filterPlayer",
+        "signature": "filterPlayer(func, list, includeOut)"
+      },
+      {
+        "method": "game.delayx",
+        "signature": "delayx(time = 1, time2 = 0)"
+      },
+      {
+        "method": "player.line",
+        "signature": "line(target, config)"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      },
+      {
+        "method": "player.chooseButton",
+        "signature": "chooseButton(params)"
+      },
+      {
+        "method": "player.loseHp",
+        "signature": "loseHp(num)"
+      },
+      {
+        "method": "player.isDead",
+        "signature": "isDead()"
+      },
+      {
+        "method": "player.isIn",
+        "signature": "isIn()"
+      },
+      {
+        "method": "player.gain",
+        "signature": "gain(params)"
+      },
+      {
+        "method": "get.cards",
+        "signature": "cards(num, putBack)"
+      },
+      {
+        "method": "get.suit",
+        "signature": "suit(card, player)"
+      },
+      {
+        "method": "game.getAllGlobalHistory",
+        "signature": "getAllGlobalHistory(key, filter, last)"
+      },
+      {
+        "method": "get.prompt",
+        "signature": "prompt(skill, target, player)"
+      },
+      {
+        "method": "get.recoverEffect",
+        "signature": "recoverEffect(target, player, viewer)"
+      },
+      {
+        "method": "player.getStorage",
+        "signature": "getStorage(name2, defaultValue = [])"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.isDamaged",
+        "signature": "isDamaged()"
+      },
+      {
+        "method": "player.getHp",
+        "signature": "getHp(raw)"
+      },
+      {
+        "method": "get.copy",
+        "signature": "copy(obj, copyKeyDeep = false, map = /* @__PURE__ */ new WeakMap())"
+      },
+      {
+        "method": "game.findPlayer",
+        "signature": "findPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.hasEmptySlot",
+        "signature": "hasEmptySlot(type)"
+      },
+      {
+        "method": "get.cardPile2",
+        "signature": "cardPile2(pattern, start)"
+      },
+      {
+        "method": "get.subtype",
+        "signature": "subtype(obj, player)"
+      },
+      {
+        "method": "player.canUse",
+        "signature": "canUse(card, target, distance, includecard)"
+      },
+      {
+        "method": "player.chooseUseTarget",
+        "signature": "chooseUseTarget(params)"
+      }
+    ]
+  },
+  {
+    "id": "trial2",
+    "description": "①摸牌阶段结束时，你可以弃置一张牌。若如此做，你本回合内可以将一张与此牌颜色不同的牌当做【决斗】使用。②结束阶段，你从弃牌堆中获得本回合内对你造成伤害的所有牌。",
+    "refs": [
+      {
+        "id": "starfanglang",
+        "text": "①摸牌阶段结束时，你可以展示一张此阶段摸到的牌，然后直到你的下回合开始，当你每回合使用或打出第一张除展示牌外的牌时，你摸X张牌（X为此牌与展示牌类别、花色、点数相同的项数）。②结束阶段，你可以弃置一张牌，然后获得弃牌堆中与此牌类别、点数、花色相同的牌各一张。",
+        "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseDrawEnd\" },\n    filter(event, player) {\n      const hs = player.getCards(\"he\");\n      return player.getHistory(\"gain\", (evt) => evt.getParent(\"phaseDraw\") == event).reduce((list, evt) => [...list, ...evt.cards], []).containsSome(...hs);\n    },\n    check: () => true,\n    async cost(event, trigger, player) {\n      const cards2 = player.getHistory(\"gain\", (evt) => evt.getParent(\"phaseDraw\") == trigger).reduce((list, evt) => [...list, ...evt.cards], []);\n      event.result = await player.chooseCard({\n        prompt: get.prompt2(event.skill),\n        position: \"he\",\n        filterCard(card, player2) {\n          return get.event().cards.includes(card);\n        },\n        cards: cards2,\n        ai(card) {\n          return Math.random();\n        }\n      }).forResult();\n    },\n    async content(event, trigger, player) {\n      const { cards: cards2 } = event;\n      player.addTempSkill(event.name + \"_draw\", { player: \"phaseBeforeStart\" });\n      player.markAuto(event.name + \"_draw\", cards2);\n      await player.showCards(cards2);\n    },\n    group: [\"starfanglang_gain\"],\n    subSkill: {\n      draw: {\n        audio: \"starfanglang\",\n        charlotte: true,\n        onremove: true,\n        intro: { content: \"cards\" },\n        trigger: { player: [\"useCard\", \"respond\"] },\n        forced: true,\n        filter(event, player) {\n          const storage = player.getStorage(\"starfanglang_draw\");\n          return storage.length > 0 && (player.getHistory(\"useCard\").indexOf(event) == 0 || player.getHistory(\"respond\").indexOf(event) == 0) && !event.cards.containsSome(...storage) && get.info(\"starfanglang_draw\").getNum(player, event.card) > 0;\n        },\n        getNum(player, card) {\n          const getList = get.info(\"starxisong\").getList;\n          const storage = player.getStorage(\"starfanglang_draw\");\n          const list = storage.map((i) => getList(i));\n          const keys = [\"type2\", \"suit\", \"number\"];\n          return keys.filter((key, idx) => list.some((i) => i[idx] == get[key](card))).length;\n        },\n        async content(event, trigger, player) {\n          await player.draw(get.info(event.name).getNum(player, trigger.card));\n        }\n      },\n      gain: {\n        audio: \"starfanglang\",\n        trigger: { player: \"phaseJieshuBegin\" },\n        filter(event, player) {\n          return player.hasDiscardableCards(player, \"he\");\n        },\n        async cost(event, trigger, player) {\n          event.result = await player.chooseToDiscard(`###${get.prompt(event.skill)}###你可以弃置一张牌，然后你获得弃牌堆中与此牌类别、点数、花色相同的牌各一张牌。`, \"he\", \"chooseonly\").set(\"ai\", (card) => 7 - get.value(card)).forResult();\n        },\n        async content(event, trigger, player) {\n          const { cards: cards2 } = event;\n          await player.discard(cards2);\n          const gain = [];\n          const keys = [\"type2\", \"suit\", \"number\"];\n          keys.forEach((key, idx) => {\n            const card = get.discardPile((card2) => {\n              return !gain.includes(card2) && get[key](card2) == get[key](cards2[0]);\n            });\n            if (card) {\n              gain.push(card);\n            }\n          });\n          if (gain.length) {\n            await player.gain(gain, \"gain2\");\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "xijue",
+        "text": "锁定技，游戏开始时，你获得4枚“爵”。结束阶段，你获得X枚“爵”（X为你本回合内造成的伤害数）。你可弃置一枚“爵”并在合适的时机发动突袭和骁果。",
+        "code": "skill = {\n    audio: 2,\n    trigger: {\n      global: \"phaseBefore\",\n      player: [\"enterGame\", \"showCharacterAfter\"]\n    },\n    forced: true,\n    filter(event, player) {\n      if (get.mode() === \"guozhan\") {\n        return game.getAllGlobalHistory(\"everything\", (evt) => evt.name === \"showCharacter\" && evt.toShow?.some((i) => get.character(i).skills?.includes(\"xijue\"))).indexOf(event) === 0;\n      }\n      return event.name !== \"showCharacter\" && (event.name !== \"phase\" || game.phaseNumber === 0);\n    },\n    async content(event, trigger, player) {\n      player.addMark(\"xijue\", 4);\n    },\n    intro: {\n      name2: \"爵\",\n      content: \"mark\"\n    },\n    derivation: [\"xijue_tuxi\", \"xijue_xiaoguo\"],\n    group: [\"xijue_gain\", \"xijue_tuxi\", \"xijue_xiaoguo\"],\n    subSkill: {\n      gain: {\n        audio: \"xijue\",\n        trigger: { player: \"phaseJieshuBegin\" },\n        forced: true,\n        filter(event, player) {\n          const stat = player.getStat();\n          return stat.damage != null && stat.damage > 0;\n        },\n        async content(event, trigger, player) {\n          player.addMark(\"xijue\", player.getStat().damage);\n        }\n      },\n      tuxi: {\n        audio: 2,\n        trigger: {\n          player: \"phaseDrawBegin2\"\n        },\n        filter(event, player) {\n          return event.num > 0 && !event.numFixed && player.hasMark(\"xijue\") && game.hasPlayer((target) => player !== target && target.hasCards(\"h\"));\n        },\n        async cost(event, trigger, player) {\n          const num = get.mode() === \"guozhan\" ? Math.min(trigger.num, 2) : trigger.num;\n          event.result = await player.chooseTarget({\n            prompt: \"是否弃置一枚“爵”发动【突袭】？\",\n            prompt2: `获得至多${get.translation(num)}名角色的各一张手牌，然后少摸等量的牌`,\n            filterTarget(card, player2, target) {\n              return target !== player2 && target.hasCards(\"h\");\n            },\n            selectTarget: [1, num],\n            ai(target) {\n              const attitude = get.attitude(get.player(), target);\n              if (target.hasSkill(\"tuntian\")) {\n                return attitude / 10;\n              }\n              return 1 - attitude;\n            }\n          }).forResult();\n        },\n        logTarget: \"targets\",\n        async content(event, trigger, player) {\n          event.targets.sortBySeat();\n          player.removeMark(\"xijue\", 1);\n          await player.gainMultiple(event.targets);\n          trigger.num -= event.targets.length;\n          if (trigger.num <= 0) {\n            await game.delay();\n          }\n        },\n        ai: { expose: 0.2 }\n      },\n      xiaoguo: {\n        audio: 2,\n        trigger: { global: \"phaseJieshuBegin\" },\n        filter(event, player) {\n          return player.hasMark(\"xijue\") && event.player.isAlive() && event.player !== player && player.hasCards(\"h\", (card) => _status.connectMode || get.mode() !== \"guozhan\" || get.type(card) === \"basic\");\n        },\n        async cost(event, trigger, player) {\n          const target = trigger.player;\n          let nono = true;\n          if (get.damageEffect(target, player, player) > 0) {\n            nono = Math.abs(get.attitude(player, target)) < 3 || target.hp > player.countMark(\"xijue\") * 1.5 || target.hasCards(\"e\", (card) => get.value(card, trigger.player) <= 0);\n          }\n          event.result = await player.chooseToDiscard({\n            prompt: `是否弃置一枚“爵”和一张${get.mode() === \"guozhan\" ? \"基本\" : \"手\"}牌，对${get.translation(target)}发动【骁果】？`,\n            filterCard(card, player2) {\n              return get.mode() !== \"guozhan\" || get.type2(card, player2) === \"basic\";\n            },\n            position: \"h\",\n            chooseonly: true,\n            ai(card) {\n              const { nono: nono2 } = get.event();\n              return nono2 ? 0 : 8 - get.useful(card);\n            }\n          }).set(\"nono\", nono).forResult();\n          event.result.targets = [target];\n        },\n        logTarget: \"targets\",\n        async content(event, trigger, player) {\n          const { cards: cards2, targets } = event;\n          const target = targets[0];\n          player.removeMark(\"xijue\", 1);\n          await player.discard({ cards: event.cards });\n          const result = await target.chooseToDiscard({\n            prompt: `弃置一张装备牌并令${get.translation(player)}摸一张牌，或受到1点伤害`,\n            filterCard: get.filter({ type: \"equip\" }),\n            position: \"he\",\n            ai(card) {\n              const { player: player2, nono } = get.event();\n              if (nono) {\n                return 0;\n              }\n              if (player2.hp === 1) {\n                return 10 - get.value(card);\n              }\n              return 9 - get.value(card);\n            }\n          }).set(\"nono\", get.damageEffect(target, player, target) >= 0).forResult();\n          if (result.bool) {\n            if (get.mode() !== \"guozhan\") {\n              await player.draw();\n            }\n            return;\n          }\n          await target.damage();\n        },\n        ai: {\n          expose: 0.3,\n          threaten: 1.3\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "dchuishu",
+        "text": "摸牌阶段结束时，你可以摸[3]张牌。若如此做：你弃置[1]张手牌，且当你于本回合内弃置第[2]+1张牌后，你从弃牌堆中随机获得〖慧淑〗第三个括号数字张非基本牌。",
+        "code": "skill = {\n    audio: 2,\n    frequent: true,\n    getList(player) {\n      if (!player.storage.dchuishu) {\n        return [3, 1, 2];\n      }\n      return player.storage.dchuishu.slice(0);\n    },\n    trigger: { player: \"phaseDrawEnd\" },\n    async content(event, trigger, player) {\n      const list = lib.skill.dchuishu.getList(player);\n      await player.draw(list[0]);\n      player.addTempSkill(\"dchuishu_effect\");\n      await player.chooseToDiscard({\n        position: \"h\",\n        forced: true,\n        selectCard: list[1]\n      });\n    },\n    onremove: true,\n    mark: true,\n    intro: {\n      markcount(storage, player) {\n        const list = lib.skill.dchuishu.getList(player);\n        return Math.max(...list);\n      },\n      content(storage, player) {\n        const list = lib.skill.dchuishu.getList(player);\n        return `摸牌阶段结束时，你可以摸[${list[0]}]张牌。若如此做：你弃置[${list[1]}]张手牌，且当你于本回合内弃置第[${list[2]}]+1张牌后，你从弃牌堆中获得[${list[2]}]张非基本牌。`;\n      }\n    },\n    subSkill: {\n      effect: {\n        charlotte: true,\n        audio: \"dchuishu\",\n        trigger: {\n          player: \"loseAfter\",\n          global: \"loseAsyncAfter\"\n        },\n        filter(event, player) {\n          const num = lib.skill.dchuishu.getList(player)[2];\n          if (typeof num !== \"number\") {\n            return false;\n          }\n          if (event.type !== \"discard\" || event.getlx === false) {\n            return false;\n          }\n          const evt = event.getl(player);\n          if (evt.cards2.length === 0) {\n            return false;\n          }\n          let prev = 0;\n          let goon = true;\n          player.getHistory(\"lose\", (evt2) => {\n            if (!goon || evt2.type !== \"discard\") {\n              return false;\n            }\n            prev += evt2.cards2.length;\n            if (evt2 === event || event.getParent() === event) {\n              goon = false;\n              return false;\n            }\n          });\n          return prev > num && prev <= num + evt.cards2.length;\n        },\n        forced: true,\n        popup: false,\n        firstDo: true,\n        async content(event, trigger, player) {\n          const num = lib.skill.dchuishu.getList(player)[2];\n          const cards2 = [];\n          for (let i = 0; i < num; i++) {\n            const card = get.discardPile((card2) => get.type(card2) !== \"basic\" && !cards2.includes(card2), \"random\");\n            if (!card) {\n              break;\n            }\n            cards2.push(card);\n          }\n          if (cards2.length) {\n            await player.gain({\n              cards: cards2,\n              animate: \"gain2\"\n            });\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "xiying",
+        "text": "出牌阶段开始时，你可以弃置一张非基本手牌，然后令所有其他角色依次选择一项：弃置一张牌，或本回合内不能使用或打出牌；且你本回合内获得如下效果：结束阶段，若你于本回合的出牌阶段内造成过伤害，则你从牌堆中获得一张伤害性基本牌或普通锦囊牌。",
+        "code": "skill = {\n    trigger: { player: \"phaseUseBegin\" },\n    audio: 2,\n    filter(event, player) {\n      return player.hasCards(\"h\", (card) => _status.connectMode || get.type(card) !== \"basic\");\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseToDiscard({\n        prompt: get.prompt2(\"xiying\"),\n        position: \"h\",\n        filterCard: (card) => get.type(card) !== \"basic\",\n        chooseonly: true,\n        ai: (card) => _status.event.val - get.value(card)\n      }).set(\"val\", 4 * Math.sqrt(game.countPlayer((current) => get.attitude(player, current) < 0 && current.hasCards(\"he\")))).forResult();\n      if (event.result.bool) {\n        event.result.targets = game.filterPlayer((current) => current !== player);\n        event.result.targets.sortBySeat();\n      }\n    },\n    async content(event, trigger, player) {\n      await player.discard({ cards: event.cards, discarder: player });\n      player.addTempSkill(\"xiying_gain\");\n      for (const target of event.targets) {\n        if (!target.isIn()) {\n          continue;\n        }\n        const result = await target.chooseToDiscard({\n          position: \"he\",\n          prompt: \"弃置一张牌，或本回合内不能使用或打出牌\",\n          ai: (card) => {\n            const current = _status.event.player;\n            const source = _status.event.getTrigger().player;\n            if (get.attitude(source, current) > 0) {\n              return -1;\n            }\n            if (_status.event.getRand() > 0.5) {\n              return 5 - get.value(card);\n            }\n            return -1;\n          }\n        }).forResult();\n        if (!result.bool) {\n          target.addTempSkill(\"xiying2\");\n        }\n      }\n    },\n    ai: {\n      directHit_ai: true,\n      skillTagFilter(player, tag, arg) {\n        return arg.target.hasSkill(\"xiying2\");\n      }\n    },\n    subSkill: {\n      gain: {\n        audio: \"xiying\",\n        trigger: { player: \"phaseJieshuBegin\" },\n        forced: true,\n        charlotte: true,\n        filter(event, player) {\n          return player.getHistory(\"sourceDamage\", (evt) => evt.isPhaseUsing(player)).length > 0;\n        },\n        async content(event, trigger, player) {\n          const card = get.cardPile2((card2) => {\n            const type = get.type(card2, null, false);\n            if (type !== \"basic\" && type !== \"trick\") {\n              return false;\n            }\n            return get.tag(card2, \"damage\") > 0;\n          });\n          if (!card) {\n            return;\n          }\n          await player.gain({ cards: [card], animate: \"gain2\" });\n        }\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "选牌结果传递",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      },
+      {
+        "topic": "牌源",
+        "source": "noname/get/index.js · cardPile / cardPile2",
+        "text": "get.cardPile(predicate) 默认先摸牌堆再弃牌堆；get.cardPile2(predicate) 只查摸牌堆。未限定来源的检索可用前者，明确从牌堆获得用后者。可选集合要与检索范围一致，可读取 ui.cardPile 和 ui.discardPile 的 childNodes。lib.inpile 是牌名目录，不代表当前有实体牌。多次查找须排除已选实体及按要求去重。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.getCards",
+        "signature": "getCards(position, filter)"
+      },
+      {
+        "method": "player.getHistory",
+        "signature": "getHistory(key, filter, last)"
+      },
+      {
+        "method": "player.chooseCard",
+        "signature": "chooseCard(params)"
+      },
+      {
+        "method": "get.prompt2",
+        "signature": "prompt2(skill, target, player)"
+      },
+      {
+        "method": "get.event",
+        "signature": "event()"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "player.markAuto",
+        "signature": "markAuto(name2, info)"
+      },
+      {
+        "method": "player.showCards",
+        "signature": "showCards(cards, str, flashAnimation = false, isFlash)"
+      },
+      {
+        "method": "player.getStorage",
+        "signature": "getStorage(name2, defaultValue = [])"
+      },
+      {
+        "method": "get.info",
+        "signature": "info(item, player)"
+      },
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "player.hasDiscardableCards",
+        "signature": "hasDiscardableCards(player, position, filter)"
+      },
+      {
+        "method": "player.chooseToDiscard",
+        "signature": "chooseToDiscard(params)"
+      },
+      {
+        "method": "get.prompt",
+        "signature": "prompt(skill, target, player)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "player.discard",
+        "signature": "discard(params)"
+      },
+      {
+        "method": "get.discardPile",
+        "signature": "discardPile(pattern, start)"
+      },
+      {
+        "method": "player.gain",
+        "signature": "gain(params)"
+      },
+      {
+        "method": "get.mode",
+        "signature": "mode()"
+      },
+      {
+        "method": "game.getAllGlobalHistory",
+        "signature": "getAllGlobalHistory(key, filter, last)"
+      },
+      {
+        "method": "get.character",
+        "signature": "character(name, num)"
+      },
+      {
+        "method": "player.addMark",
+        "signature": "addMark(i, num, log)"
+      },
+      {
+        "method": "player.getStat",
+        "signature": "getStat(key)"
+      },
+      {
+        "method": "player.hasMark",
+        "signature": "hasMark(i)"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.hasCards",
+        "signature": "hasCards(position, filter)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "player.hasSkill",
+        "signature": "hasSkill(skill, arg2, arg3, arg4)"
+      },
+      {
+        "method": "player.removeMark",
+        "signature": "removeMark(i, num, log)"
+      },
+      {
+        "method": "player.gainMultiple",
+        "signature": "gainMultiple(targets, position = \"h\")"
+      },
+      {
+        "method": "game.delay",
+        "signature": "delay(time = 1, time2 = 0)"
+      },
+      {
+        "method": "get.type",
+        "signature": "type(obj, method, player)"
+      },
+      {
+        "method": "get.damageEffect",
+        "signature": "damageEffect(target, player, viewer, nature)"
+      },
+      {
+        "method": "player.countMark",
+        "signature": "countMark(i)"
+      },
+      {
+        "method": "get.type2",
+        "signature": "type2(card, player)"
+      },
+      {
+        "method": "get.useful",
+        "signature": "useful(card, player)"
+      },
+      {
+        "method": "get.filter",
+        "signature": "filter(filter, index)"
+      },
+      {
+        "method": "player.damage",
+        "signature": "damage(params)"
+      },
+      {
+        "method": "event.getParent",
+        "signature": "getParent(level = 1, forced, includeSelf)"
+      },
+      {
+        "method": "game.countPlayer",
+        "signature": "countPlayer(func, includeOut)"
+      },
+      {
+        "method": "game.filterPlayer",
+        "signature": "filterPlayer(func, list, includeOut)"
+      },
+      {
+        "method": "player.isIn",
+        "signature": "isIn()"
+      },
+      {
+        "method": "get.cardPile2",
+        "signature": "cardPile2(pattern, start)"
+      },
+      {
+        "method": "get.tag",
+        "signature": "tag(item, tag, item2, bool)"
+      }
+    ]
+  },
+  {
+    "id": "trial3",
+    "description": "摸牌阶段结束时，你可以令一名其他角色摸两张牌。然后，若你的手牌数大于体力上限，你弃置两张牌。若其的手牌数大于体力上限，其弃置两张牌。",
+    "refs": [
+      {
+        "id": "dcwoheng",
+        "text": "出牌阶段或当你受到伤害后，你可令一名其他角色摸X张牌或弃置X张牌，然后若其手牌数与你不同或X大于3，你摸两张牌且此技能失效至本回合结束（X为此技能本轮发动的次数）。",
+        "code": "skill = {\n    audio: 2,\n    mark: true,\n    intro: {\n      markcount() {\n        const useCnt = game.getRoundHistory(\"everything\", (evt) => evt.name === \"dcwoheng\", 0).length;\n        return useCnt + 1;\n      },\n      content() {\n        const useCnt = game.getRoundHistory(\"everything\", (evt) => evt.name === \"dcwoheng\", 0).length;\n        return `令一名其他角色摸${get.cnNumber(useCnt + 1)}张牌或弃置${get.cnNumber(useCnt + 1)}张牌`;\n      }\n    },\n    trigger: { player: \"damageEnd\" },\n    enable: \"phaseUse\",\n    filterTarget: lib.filter.notMe,\n    prompt() {\n      const num = game.getRoundHistory(\"everything\", (evt) => evt.name === \"dcwoheng\", 0).length;\n      return `令一名其他角色摸${get.cnNumber(num + 1)}张牌或弃置${get.cnNumber(num + 1)}张牌`;\n    },\n    async cost(event, trigger, player) {\n      const num = game.getRoundHistory(\"everything\", (evt) => evt.name === \"dcwoheng\", 0).length;\n      event.result = await player.chooseTarget(get.prompt(event.skill), `令一名其他角色摸${get.cnNumber(num + 1)}张牌或弃置${get.cnNumber(num + 1)}张牌`, lib.filter.notMe).set(\"ai\", (target) => {\n        const player2 = get.player();\n        return get.effect(target, \"dcwoheng\", player2, player2);\n      }).forResult();\n    },\n    async content(event, trigger, player) {\n      const target = event.target || event.targets[0];\n      const goon = event.getParent(2).name !== \"dcyuhui_buff\";\n      const useCnt = game.getRoundHistory(\"everything\", (evt) => evt.name === \"dcwoheng\", 0).length;\n      const num = goon ? useCnt : 1;\n      if (!target?.isIn()) {\n        return;\n      }\n      const str1 = `摸${get.cnNumber(num)}张牌`;\n      const str2 = `弃${get.cnNumber(num)}张牌`;\n      const list = [str1];\n      if (target.countCards(\"he\")) {\n        list.push(str2);\n      }\n      const directcontrol = str1 === (await player.chooseControl(list).set(\"ai\", () => get.event().choice).set(\n        \"choice\",\n        get.effect(target, { name: \"draw\" }, player, player) * (() => {\n          if (goon && useCnt <= 3) {\n            if (target.countCards(\"h\") + num === player.countCards(\"h\")) {\n              return 100 * num;\n            }\n          }\n          return num;\n        })() > get.effect(target, { name: \"guohe_copy2\" }, target, player) * (() => {\n          const numx = Math.min(num, target.countDiscardableCards(target, \"he\"));\n          if (goon && useCnt <= 3) {\n            if (target.countCards(\"h\") - numx === player.countCards(\"h\")) {\n              return 100 * numx;\n            }\n          }\n          return numx;\n        })() ? str1 : str2\n      ).set(\"prompt\", `${get.translation(\"dcwoheng\")}：令${get.translation(target)}…`).forResult()).control;\n      if (directcontrol) {\n        await target.draw(num);\n      } else {\n        await target.chooseToDiscard(num, true, \"he\");\n      }\n      player.markSkill(\"dcwoheng\");\n      if (useCnt > 3 || player.countCards(\"h\") !== target.countCards(\"h\")) {\n        await player.draw(2);\n        if (player.hasSkill(\"dcwoheng\", null, null, false)) {\n          player.tempBanSkill(\"dcwoheng\");\n        }\n      }\n    },\n    group: \"dcwoheng_refresh\",\n    subSkill: {\n      refresh: {\n        charlotte: true,\n        trigger: { global: \"roundStart\" },\n        forced: true,\n        popup: false,\n        async content(event, trigger, player) {\n          player.markSkill(\"dcwoheng\");\n        }\n      }\n    },\n    ai: {\n      order(item, player) {\n        const num = game.getRoundHistory(\"everything\", (evt) => evt.name === \"dcwoheng\", 0).length + 1;\n        if (game.hasPlayer((target) => {\n          if (get.effect(target, { name: \"draw\" }, player, player) > 0) {\n            if (target.countCards(\"h\") + num === player.countCards(\"h\")) {\n              return true;\n            }\n          }\n          if (get.effect(target, { name: \"guohe_copy2\" }, player, player) > 0) {\n            const numx = Math.min(num, target.countDiscardableCards(target, \"he\"));\n            if (target.countCards(\"h\") - numx === player.countCards(\"h\")) {\n              return true;\n            }\n          }\n          return false;\n        })) {\n          return 100;\n        }\n        return 7;\n      },\n      result: {\n        player(player, target) {\n          const goon = !get.event()?.getParent()?.name.includes(\"dcyuhui_buff\");\n          const useCnt = game.getRoundHistory(\"everything\", (evt) => evt.name === \"dcwoheng\", 0).length;\n          const num = goon ? useCnt + 1 : 1;\n          return Math.max(\n            get.effect(target, { name: \"draw\" }, player, player) * (() => {\n              if (goon && useCnt < 3) {\n                if (target.countCards(\"h\") + num === player.countCards(\"h\")) {\n                  return 100 * num;\n                }\n              }\n              return num;\n            })(),\n            get.effect(target, { name: \"guohe_copy2\" }, target, player) * (() => {\n              const numx = Math.min(num, target.countDiscardableCards(target, \"he\"));\n              if (goon && useCnt < 3) {\n                if (target.countCards(\"h\") - numx === player.countCards(\"h\")) {\n                  return 100 * numx;\n                }\n              }\n              return numx;\n            })()\n          );\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "old_dcsbkongwu",
+        "text": "转换技，出牌阶段限一次，你可以弃置至多体力上限张牌，选择一名其他角色：阳，弃置其至多等量张牌；阴，视为对其使用等量张【杀】。此阶段结束时，若其手牌数和体力值均不大于你，其下回合摸牌阶段摸牌数-1且装备区里的所有牌失效。",
+        "code": "skill = {\n    audio: \"dcsbkongwu\",\n    enable: \"phaseUse\",\n    usable: 1,\n    filterCard: true,\n    selectCard() {\n      const player = get.player();\n      return [1, player.maxHp];\n    },\n    position: \"he\",\n    zhuanhuanji: true,\n    marktext: \"☯\",\n    mark: true,\n    intro: {\n      content(storage, player) {\n        return `出牌阶段限一次，你可以弃置至多体力上限张牌并选择一名其他角色，${storage ? \"视为对其使用等量张【杀】。\" : \"弃置其等量张牌。\"}若此阶段结束时其手牌数和体力值均不大于你，其下回合摸牌阶段少摸一张牌且装备技能失效。`;\n      }\n    },\n    filterTarget: lib.filter.notMe,\n    allowChooseAll: true,\n    async content(event, trigger, player) {\n      const target = event.target;\n      player.changeZhuanhuanji(event.name);\n      if (player.storage.old_dcsbkongwu) {\n        const num = Math.min(event.cards.length, target.countCards(\"he\"));\n        if (num > 0) {\n          await player.discardPlayerCard(\"he\", target, true, num, \"allowChooseAll\");\n        }\n      } else {\n        let used = 0;\n        const card = { name: \"sha\", isCard: true };\n        while (used < event.cards.length && target.isIn() && player.canUse(card, target, false)) {\n          used++;\n          await player.useCard(card, target, false);\n        }\n      }\n      player.when(\"phaseUseEnd\").step(async (event2, trigger2, player2) => {\n        if (target.isIn() && target.hp <= player2.hp && target.countCards(\"h\") <= player2.countCards(\"h\")) {\n          player2.line(target, \"green\");\n          target.addTempSkill(\"old_dcsbkongwu_effect\", { player: \"phaseEnd\" });\n        }\n      });\n    },\n    //这里需要写ai，但是地方太小我写不下\n    check(card) {\n      return 4 - get.value(card);\n    },\n    ai: {\n      order: 5,\n      result: {\n        target: -1\n      }\n    },\n    getSkills(player) {\n      return player.getCards(\"e\").reduce((list, card) => {\n        const info2 = get.info(card);\n        if (info2 && info2.skills) {\n          return list.addArray(info2.skills);\n        }\n        return list;\n      }, []);\n    },\n    subSkill: {\n      effect: {\n        trigger: {\n          player: [\"phaseDrawBegin\", \"phaseBegin\", \"equipAfter\"]\n        },\n        direct: true,\n        forced: true,\n        charlotte: true,\n        filter(event, player) {\n          if (event.name === \"phaseDraw\") {\n            return !event.numFixed;\n          }\n          return true;\n        },\n        async content(event, trigger, player) {\n          if (trigger.name === \"phaseDraw\") {\n            trigger.num--;\n            player.logSkill(event.name);\n          } else {\n            player.disableSkill(event.name, lib.skill.old_dcsbkongwu.getSkills(player));\n          }\n        },\n        onremove(player, skill) {\n          player.enableSkill(skill);\n        },\n        mark: true,\n        marktext: \"※\",\n        intro: {\n          content: \"摸牌阶段少摸一张牌，装备牌失效\"\n        },\n        mod: {\n          attackRangeBase(player, num) {\n            if (player !== _status.currentPhase) {\n              return;\n            }\n            return 1;\n          },\n          globalFrom(from, to, distance) {\n            if (from !== _status.currentPhase) {\n              return;\n            }\n            let num = 0;\n            for (const i of from.getVCards(\"e\")) {\n              const info2 = get.info(i).distance;\n              if (!info2) {\n                continue;\n              }\n              if (info2.globalFrom) {\n                num += info2.globalFrom;\n              }\n            }\n            return distance - num;\n          },\n          globalTo(from, to, distance) {\n            if (to !== _status.currentPhase) {\n              return;\n            }\n            let num = 0;\n            for (const i of to.getVCards(\"e\")) {\n              const info2 = get.info(i).distance;\n              if (!info2) {\n                continue;\n              }\n              if (info2.globalTo) {\n                num += info2.globalTo;\n              }\n              if (info2.attackTo) {\n                num += info2.attackTo;\n              }\n            }\n            return distance - num;\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "dcsbkongwu",
+        "text": "出牌阶段限一次，你可以选择一名其他角色并展示其一张手牌。该角色弃置手牌中所有与此牌花色相同的牌，然后你视为对其使用X张【杀】 （X为该角色手牌和装备区里与此牌类别相同的牌数）。若其没有因此受到伤害，你将手牌摸至体力上限。此阶段结束时，若其手牌数和体力值均小于等于你，其装备区里的牌失效至其下回合结束且下回合摸牌阶段摸牌数减一。",
+        "code": "skill = {\n    audio: 2,\n    enable: \"phaseUse\",\n    usable: 1,\n    filterTarget(card, player, target) {\n      return player !== target && target.hasCards(\"h\");\n    },\n    check(card) {\n      return 6 - get.value(card);\n    },\n    async content(event, trigger, player) {\n      const { target } = event;\n      const result = await player.choosePlayerCard({\n        prompt: \"孔武：请选择要展示的牌\",\n        target,\n        position: \"h\",\n        forced: true\n      }).forResult();\n      const { cards: cards2 } = result;\n      if (cards2?.length) {\n        await player.showCards(cards2, `${get.translation(player)}对${get.translation(target)}发动了〖孔武〗`);\n        const [card] = cards2;\n        await target.modedDiscard({ cards: target.getCards(\"h\", { suit: get.suit(card) }) });\n        let num = target.countCards(\"he\", (cardx) => get.type2(card) === get.type2(cardx));\n        let isDamaged = false;\n        if (num) {\n          const vcard = get.autoViewAs({ name: \"sha\", isCard: true });\n          while (num > 0) {\n            num--;\n            if (player.canUse(vcard, target, false, false)) {\n              const next = player.useCard({ card: vcard, targets: [target], addCount: false });\n              await next;\n              if (target.hasHistory(\"damage\", (evt) => evt.card === next.card)) {\n                isDamaged = true;\n              }\n            } else {\n              break;\n            }\n          }\n        }\n        if (!isDamaged) {\n          await player.drawTo(player.maxHp);\n        }\n        player.when({ global: \"phaseAnyEnd\" }).then(async (event2, trigger2, player2) => {\n          if (target.isIn() && target.hp <= player2.hp && target.countCards(\"h\") <= player2.countCards(\"h\")) {\n            player2.line(target, \"green\");\n            target.addTempSkill(\"dcsbkongwu_effect\", { player: \"phaseAfter\" });\n          }\n        });\n      }\n    },\n    subSkill: {\n      effect: {\n        trigger: {\n          player: [\"phaseDrawBegin\", \"phaseBegin\", \"equipAfter\"]\n        },\n        direct: true,\n        forced: true,\n        charlotte: true,\n        filter(event, player) {\n          if (event.name === \"phaseDraw\") {\n            return !event.numFixed;\n          }\n          return true;\n        },\n        async content(event, trigger, player) {\n          if (trigger.name === \"phaseDraw\") {\n            trigger.num--;\n            player.logSkill(event.name);\n          } else {\n            player.disableSkill(event.name, get.skillsFromEquips(player.getCards(\"e\")));\n          }\n        },\n        onremove(player, skill) {\n          player.enableSkill(skill);\n        },\n        mark: true,\n        marktext: \"※\",\n        intro: {\n          content: \"摸牌阶段少摸一张牌，装备牌失效\"\n        },\n        mod: {\n          attackRangeBase(player, num) {\n            if (player !== _status.currentPhase) {\n              return;\n            }\n            return 1;\n          },\n          globalFrom(from, to, distance) {\n            if (from !== _status.currentPhase) {\n              return;\n            }\n            let num = 0;\n            for (const i of from.getVCards(\"e\")) {\n              const info2 = get.info(i).distance;\n              if (!info2) {\n                continue;\n              }\n              if (info2.globalFrom) {\n                num += info2.globalFrom;\n              }\n            }\n            return distance - num;\n          },\n          globalTo(from, to, distance) {\n            if (to !== _status.currentPhase) {\n              return;\n            }\n            let num = 0;\n            for (const i of to.getVCards(\"e\")) {\n              const info2 = get.info(i).distance;\n              if (!info2) {\n                continue;\n              }\n              if (info2.globalTo) {\n                num += info2.globalTo;\n              }\n              if (info2.attackTo) {\n                num += info2.attackTo;\n              }\n            }\n            return distance - num;\n          }\n        }\n      }\n    },\n    ai: {\n      order: 5,\n      result: {\n        target(player, target) {\n          return -target.countCards(\"h\");\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "nsjuxian",
+        "text": "当你受到伤害时，你可以摸两张并跳过下一个摸牌阶段，且在此之前不能再次发动〖据险〗。然后若你的手牌数不小于体力上限，则伤害来源弃置一张牌。",
+        "code": "skill = {\n    trigger: { player: \"damageBegin2\" },\n    filter(event, player) {\n      return !player.hasSkill(\"nsjuxian2\");\n    },\n    check(event, player) {\n      if (player.countCards(\"h\") + 2 >= player.maxHp) {\n        return !event.source || !event.source.countCards(\"he\") || get.attitude(player, event.source) > 0;\n      }\n      return true;\n    },\n    async content(event, trigger, player) {\n      player.addSkill(\"nsjuxian2\");\n      await player.draw(2);\n      const target = trigger.source;\n      if (player.countCards(\"h\") >= player.maxHp && target && target.countCards(\"he\")) {\n        player.line(target, \"green\");\n        await target.chooseToDiscard(\"he\", true);\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "选牌结果传递",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "game.getRoundHistory",
+        "signature": "getRoundHistory(key, filter = lib.filter.all, last, num = 0, keep)"
+      },
+      {
+        "method": "get.cnNumber",
+        "signature": "cnNumber(num, ordinal)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "get.prompt",
+        "signature": "prompt(skill, target, player)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      },
+      {
+        "method": "event.getParent",
+        "signature": "getParent(level = 1, forced, includeSelf)"
+      },
+      {
+        "method": "player.isIn",
+        "signature": "isIn()"
+      },
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "player.chooseControl",
+        "signature": "chooseControl(params)"
+      },
+      {
+        "method": "get.event",
+        "signature": "event()"
+      },
+      {
+        "method": "player.countDiscardableCards",
+        "signature": "countDiscardableCards(player, position, filter)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "player.chooseToDiscard",
+        "signature": "chooseToDiscard(params)"
+      },
+      {
+        "method": "player.markSkill",
+        "signature": "markSkill(name2, info, card, nobroadcast)"
+      },
+      {
+        "method": "player.hasSkill",
+        "signature": "hasSkill(skill, arg2, arg3, arg4)"
+      },
+      {
+        "method": "player.tempBanSkill",
+        "signature": "tempBanSkill(skill, expire, log)"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.changeZhuanhuanji",
+        "signature": "changeZhuanhuanji(skill)"
+      },
+      {
+        "method": "player.discardPlayerCard",
+        "signature": "discardPlayerCard(params)"
+      },
+      {
+        "method": "player.canUse",
+        "signature": "canUse(card, target, distance, includecard)"
+      },
+      {
+        "method": "player.useCard",
+        "signature": "useCard(params)"
+      },
+      {
+        "method": "player.when",
+        "signature": "when(triggerName, instantlyAdd = true)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "player.getCards",
+        "signature": "getCards(position, filter)"
+      },
+      {
+        "method": "get.info",
+        "signature": "info(item, player)"
+      },
+      {
+        "method": "player.logSkill",
+        "signature": "logSkill(name2, targets, nature, logv, args)"
+      },
+      {
+        "method": "player.disableSkill",
+        "signature": "disableSkill(skill, skills)"
+      },
+      {
+        "method": "player.enableSkill",
+        "signature": "enableSkill(skill)"
+      },
+      {
+        "method": "player.hasCards",
+        "signature": "hasCards(position, filter)"
+      },
+      {
+        "method": "player.choosePlayerCard",
+        "signature": "choosePlayerCard(params)"
+      },
+      {
+        "method": "player.showCards",
+        "signature": "showCards(cards, str, flashAnimation = false, isFlash)"
+      },
+      {
+        "method": "player.modedDiscard",
+        "signature": "modedDiscard(params)"
+      },
+      {
+        "method": "get.suit",
+        "signature": "suit(card, player)"
+      },
+      {
+        "method": "get.type2",
+        "signature": "type2(card, player)"
+      },
+      {
+        "method": "get.autoViewAs",
+        "signature": "autoViewAs(card, cards, owner)"
+      },
+      {
+        "method": "player.hasHistory",
+        "signature": "hasHistory(key, filter, last)"
+      },
+      {
+        "method": "player.drawTo",
+        "signature": "drawTo(num, args)"
+      },
+      {
+        "method": "get.skillsFromEquips",
+        "signature": "skillsFromEquips(cards)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "player.addSkill",
+        "signature": "addSkill(skill, checkConflict, nobroadcast, addToSkills)"
+      },
+      {
+        "method": "player.line",
+        "signature": "line(target, config)"
+      }
+    ]
+  },
+  {
+    "id": "trial4",
+    "description": "结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便保留一张，然后以任意顺序放回其余的牌：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色失去1点体力。",
+    "refs": [
+      {
+        "id": "zj_zhongwang",
+        "text": "锁定技，准备阶段，你令所有其他角色选择是否将至少一张牌置于牌堆顶，然后你摸五张牌；回合结束时，若你本回合满足以下至少两种条件，本回合以此法盖牌的角色各摸两张牌，否则你与这些角色各失去1点体力：造成过伤害、未弃置过牌、手牌数全场最少。",
+        "code": "skill = {\n    trigger: {\n      player: [\"phaseZhunbeiBegin\", \"phaseEnd\"]\n    },\n    locked: true,\n    filter(event, player) {\n      return event.name !== \"phase\" || event?.zhongwangMap?.has(player);\n    },\n    async cost(event, trigger, player) {\n      if (trigger.name === \"phase\") {\n        const targets = trigger.zhongwangMap?.get(player)?.filter((target) => target?.isIn());\n        let num = 0;\n        if (player.isMinHandcard()) {\n          num++;\n        }\n        if (player.hasHistory(\"sourceDamage\")) {\n          num++;\n        }\n        if (!player.hasHistory(\"lose\", (evt) => evt.type === \"discard\")) {\n          num++;\n        }\n        event.result = {\n          bool: true,\n          cost_data: num >= 2,\n          targets: [...targets]\n        };\n        if (num < 2) {\n          event.result.targets.add(player);\n        }\n        if (!event.result.targets?.length) {\n          event.result.bool = false;\n        }\n        event.result.targets.sortBySeat();\n      } else {\n        event.result = {\n          bool: true,\n          targets: game.filterPlayer((current) => current !== player).sortBySeat()\n        };\n      }\n    },\n    async content(event, trigger, player) {\n      if (trigger.name === \"phase\") {\n        let doing;\n        if (event.cost_data) {\n          player.popup(\"不负众望\", \"fire\");\n          doing = (target) => target.draw(2);\n        } else {\n          player.popup(\"有负重托\", \"wood\");\n          doing = (target) => target.loseHp();\n        }\n        await game.doAsyncInOrder(event.targets, doing);\n        return;\n      }\n      const list = [];\n      for (const target of event.targets) {\n        const result = await target.chooseCard(`###众望：是否相信${get.translation(player)}？###将至少一张牌置于牌堆顶`, [1, Infinity]).set(\"allowChooseAll\", true).set(\"ai\", (card) => {\n          const { player: player2, att } = get.event();\n          if (att <= 0 || ui.selected.cards?.length) {\n            return 0;\n          }\n          if (get.tag(card, \"damage\") && card.name !== \"sha\") {\n            return 10 - get.value(card);\n          }\n          return player2.getUseValue(card);\n        }).set(\"att\", get.attitude(target, player)).forResult();\n        if (result.bool) {\n          list.add(target);\n          const cards2 = result.cards;\n          target.$throw(cards2, 1e3);\n          game.log(target, \"将\", cards2, \"置于了牌堆顶\");\n          await target.lose(cards2, ui.cardPile, \"insert\", \"visible\");\n        }\n      }\n      const map = trigger.getParent().zhongwangMap || /* @__PURE__ */ new Map();\n      map.set(player, list);\n      trigger.getParent().zhongwangMap = map;\n      await game.delayx(4);\n      await player.draw(5);\n    }\n  };"
+      },
+      {
+        "id": "xiying",
+        "text": "出牌阶段开始时，你可以弃置一张非基本手牌，然后令所有其他角色依次选择一项：弃置一张牌，或本回合内不能使用或打出牌；且你本回合内获得如下效果：结束阶段，若你于本回合的出牌阶段内造成过伤害，则你从牌堆中获得一张伤害性基本牌或普通锦囊牌。",
+        "code": "skill = {\n    trigger: { player: \"phaseUseBegin\" },\n    audio: 2,\n    filter(event, player) {\n      return player.hasCards(\"h\", (card) => _status.connectMode || get.type(card) !== \"basic\");\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseToDiscard({\n        prompt: get.prompt2(\"xiying\"),\n        position: \"h\",\n        filterCard: (card) => get.type(card) !== \"basic\",\n        chooseonly: true,\n        ai: (card) => _status.event.val - get.value(card)\n      }).set(\"val\", 4 * Math.sqrt(game.countPlayer((current) => get.attitude(player, current) < 0 && current.hasCards(\"he\")))).forResult();\n      if (event.result.bool) {\n        event.result.targets = game.filterPlayer((current) => current !== player);\n        event.result.targets.sortBySeat();\n      }\n    },\n    async content(event, trigger, player) {\n      await player.discard({ cards: event.cards, discarder: player });\n      player.addTempSkill(\"xiying_gain\");\n      for (const target of event.targets) {\n        if (!target.isIn()) {\n          continue;\n        }\n        const result = await target.chooseToDiscard({\n          position: \"he\",\n          prompt: \"弃置一张牌，或本回合内不能使用或打出牌\",\n          ai: (card) => {\n            const current = _status.event.player;\n            const source = _status.event.getTrigger().player;\n            if (get.attitude(source, current) > 0) {\n              return -1;\n            }\n            if (_status.event.getRand() > 0.5) {\n              return 5 - get.value(card);\n            }\n            return -1;\n          }\n        }).forResult();\n        if (!result.bool) {\n          target.addTempSkill(\"xiying2\");\n        }\n      }\n    },\n    ai: {\n      directHit_ai: true,\n      skillTagFilter(player, tag, arg) {\n        return arg.target.hasSkill(\"xiying2\");\n      }\n    },\n    subSkill: {\n      gain: {\n        audio: \"xiying\",\n        trigger: { player: \"phaseJieshuBegin\" },\n        forced: true,\n        charlotte: true,\n        filter(event, player) {\n          return player.getHistory(\"sourceDamage\", (evt) => evt.isPhaseUsing(player)).length > 0;\n        },\n        async content(event, trigger, player) {\n          const card = get.cardPile2((card2) => {\n            const type = get.type(card2, null, false);\n            if (type !== \"basic\" && type !== \"trick\") {\n              return false;\n            }\n            return get.tag(card2, \"damage\") > 0;\n          });\n          if (!card) {\n            return;\n          }\n          await player.gain({ cards: [card], animate: \"gain2\" });\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "shencai",
+        "text": "出牌阶段限一次，你可以令一名其他角色进行判定。你获得此判定牌，然后若此判定牌：包含以下要素中的任意一个，则其失去已有的下列效果，并获得对应的效果：{⒈体力：当其受到伤害后，其失去等量的体力、⒉武器：其不能使用牌响应【杀】、⒊打出：当其失去手牌后，其再随机弃置一张手牌（不嵌套触发）、⒋距离：其的结束阶段开始时，其翻面}；若均不包含，你获得其区域里的一张牌，其获得一枚“死”并获得如下效果：其的角色手牌上限-X、其的回合结束时，若X大于场上存活人数，则其死亡（X为其“死”标记数）。",
+        "code": "skill = {\n    audio: 2,\n    enable: \"phaseUse\",\n    usable(skill, player) {\n      return 1 + player.countMark(\"shencai\");\n    },\n    filterTarget: lib.filter.notMe,\n    onremove: true,\n    prompt: \"选择一名其他角色进行地狱审判\",\n    async content(event, trigger, player) {\n      const { target } = event;\n      const next = target.judge();\n      next.callback = lib.skill.shencai.contentx;\n      await next;\n    },\n    ai: {\n      order: 8,\n      result: {\n        target(player, target) {\n          const att = get.sgnAttitude(player, target);\n          const hp = target.getHp(true) + 0.1;\n          const hs = target.countCards(\"h\") + 0.1;\n          if (att < 0) {\n            return att * hp * hs / 100;\n          }\n          return 0;\n        }\n      }\n    },\n    async contentx(event) {\n      const { card } = event.judgeResult;\n      const { player, target } = event.getParent(2);\n      if (get.position(card, true) === \"o\") {\n        await player.gain(card, \"gain2\");\n      }\n      const list = [];\n      const str = get.cardDescription(card, player);\n      for (const name in lib.skill.shencai.filterx) {\n        if (str.indexOf(lib.skill.shencai.filterx[name]) !== -1) {\n          list.push(`shencai_${name}`);\n        }\n      }\n      if (list.length) {\n        for (const name in lib.skill.shencai.filterx) {\n          const num = target.countMark(`shencai_${name}`);\n          if (num > 0) {\n            target.removeMark(`shencai_${name}`, num);\n            target.removeSkill(`shencai_${name}`);\n          }\n        }\n        if (target.isIn()) {\n          for (const name of list) {\n            target.addSkill(name);\n            target.addMark(name, 1);\n          }\n        }\n      } else if (target.isIn()) {\n        await player.gainPlayerCard(target, true, \"hej\");\n        target.addMark(\"shencai_death\", 1);\n        target.addSkill(\"shencai_death\");\n      }\n    },\n    filterx: {\n      losehp: \"体力\",\n      weapon: \"武器\",\n      respond: \"打出\",\n      distance: \"距离\"\n    },\n    getStr(node) {\n      let str = \"\";\n      const name = node.name;\n      if (lib.translate[`${name}_info`]) {\n        if (lib.card[name].type && lib.translate[lib.card[name].type]) {\n          str += `${get.translation(lib.card[name].type)}牌|`;\n        }\n        if (get.subtype(name)) {\n          str += `${get.translation(get.subtype(name))}|`;\n        }\n        if (lib.card[name] && lib.card[name].addinfomenu) {\n          str += `${lib.card[name].addinfomenu}|`;\n        }\n        if (get.subtype(name) === \"equip1\") {\n          let added = false;\n          if (lib.card[node.name] && lib.card[node.name].distance) {\n            const dist = lib.card[node.name].distance;\n            if (dist.attackFrom) {\n              added = true;\n              str += `攻击范围：${-dist.attackFrom + 1}|`;\n            }\n          }\n          if (!added) {\n            str += \"攻击范围：1|\";\n          }\n        }\n      }\n      if (lib.card[name].cardPrompt) {\n        str += `${lib.card[name].cardPrompt(node)}|`;\n      } else if (lib.translate[`${name}_info`]) {\n        str += `${lib.translate[`${name}_info`]}|`;\n      }\n      if (lib.translate[`${name}_append`]) {\n        str += `${lib.translate[`${name}_append`]}|`;\n      }\n      if (get.is.yingbianConditional(node)) {\n        const yingbianEffects = get.yingbianEffects(node);\n        if (!yingbianEffects.length) {\n          const defaultYingbianEffect = get.defaultYingbianEffect(node);\n          if (lib.yingbian.prompt.has(defaultYingbianEffect)) {\n            yingbianEffects.push(defaultYingbianEffect);\n          }\n        }\n        if (yingbianEffects.length) {\n          str += `应变：${yingbianEffects.map((value) => lib.yingbian.prompt.get(value)).join(\"；\")}|`;\n        }\n      }\n      return str;\n    },\n    subSkill: {\n      losehp: {\n        charlotte: true,\n        marktext: \"笞\",\n        trigger: { player: \"damageEnd\" },\n        forced: true,\n        async content(event, trigger, player) {\n          await player.loseHp(trigger.num);\n        },\n        ai: {\n          effect: {\n            target(card, player, target, current) {\n              if (get.tag(card, \"damage\") && current < 0 && !target._shencai_losehp_effect) {\n                target._shencai_losehp_effect = true;\n                const eff = get.effect(target, { name: \"losehp\" }, target, target) / 10;\n                delete target._shencai_losehp_effect;\n                return [1, eff];\n              }\n            }\n          }\n        },\n        intro: {\n          name: \"神裁 - 体力\",\n          name2: \"笞\",\n          content: \"锁定技。当你受到伤害后，你失去等量的体力。\",\n          onunmark: true\n        }\n      },\n      weapon: {\n        charlotte: true,\n        marktext: \"杖\",\n        trigger: { target: \"useCardToTargeted\" },\n        forced: true,\n        filter(event, player) {\n          return event.card.name === \"sha\";\n        },\n        async content(event, trigger, player) {\n          trigger.directHit.add(player);\n          game.log(player, \"不可响应\", trigger.card);\n        },\n        intro: {\n          name: \"神裁 - 武器\",\n          name2: \"杖\",\n          content: \"锁定技。当你成为【杀】的目标后，你不能使用牌响应此【杀】。\",\n          onunmark: true\n        },\n        global: \"shencai_weapon_ai\"\n      },\n      ai: {\n        ai: {\n          directHit_ai: true,\n          skillTagFilter(player, tag, arg) {\n            if (!arg || !arg.card || arg.card.name !== \"sha\") {\n              return false;\n            }\n            if (!arg.target || !arg.target.hasSkill(\"shencai_weapon\")) {\n              return false;\n            }\n            return true;\n          }\n        }\n      },\n      respond: {\n        charlotte: true,\n        marktext: \"徒\",\n        trigger: {\n          player: \"loseAfter\",\n          global: [\"equipAfter\", \"addJudgeAfter\", \"gainAfter\", \"loseAsyncAfter\", \"addToExpansionAfter\"]\n        },\n        forced: true,\n        filter(event, player) {\n          if (!player.hasCard((card) => {\n            return lib.filter.cardDiscardable(card, player, \"shencai_respond\");\n          }, \"h\")) {\n            return false;\n          }\n          let evt = event.getParent(\"shencai_respond\");\n          if (evt && evt.player === player) {\n            return false;\n          }\n          evt = event.getl(player);\n          return evt && evt.hs && evt.hs.length > 0;\n        },\n        async content(event, trigger, player) {\n          const cards2 = player.getCards(\"h\", (card) => {\n            return lib.filter.cardDiscardable(card, player, \"shencai_respond\");\n          });\n          if (cards2.length > 0) {\n            await player.discard(cards2.randomGet());\n          }\n        },\n        intro: {\n          name: \"神裁 - 打出\",\n          name2: \"徒\",\n          content: \"锁定技。当你失去手牌后，你随机弃置一张手牌（不嵌套触发）。\",\n          onunmark: true\n        }\n      },\n      distance: {\n        charlotte: true,\n        marktext: \"流\",\n        trigger: { player: \"phaseJieshuBegin\" },\n        forced: true,\n        async content(event, trigger, player) {\n          await player.turnOver();\n        },\n        intro: {\n          name: \"神裁 - 距离\",\n          name2: \"流\",\n          content: \"锁定技。结束阶段开始时，你翻面。\",\n          onunmark: true\n        }\n      },\n      death: {\n        charlotte: true,\n        marktext: \"死\",\n        mod: {\n          maxHandcard(player, num) {\n            return num - player.countMark(\"shencai_death\");\n          }\n        },\n        trigger: { player: \"phaseEnd\" },\n        forced: true,\n        filter(event, player) {\n          return player.countMark(\"shencai_death\") > game.countPlayer();\n        },\n        async content(event, trigger, player) {\n          await player.die();\n        },\n        intro: {\n          name: \"神裁 - 死\",\n          name2: \"死\",\n          content: \"锁定技。你的角色手牌上限-#；回合结束时，若场上存活人数小于#，则你死亡。\",\n          onunmark: true\n        }\n      }\n    },\n    mark: true,\n    intro: {\n      markcount: (storage = 0) => storage + 1,\n      content: (storage = 0) => `当前最大发动次数：${storage + 1}`\n    }\n  };"
+      },
+      {
+        "id": "rezhenxing",
+        "text": "结束阶段开始时或当你受到伤害后，你可以观看牌堆顶的三张牌，然后你获得其中与其余牌花色均不相同的一张牌，将剩余牌以原顺序放回牌堆顶。",
+        "code": "skill = {\n    audio: \"xinfu_zhenxing\",\n    trigger: {\n      player: [\"damageEnd\", \"phaseJieshuBegin\"]\n    },\n    frequent: true,\n    async content(event, trigger, player) {\n      const cards2 = get.cards(3, true);\n      const result = await player.chooseButton([\"【镇行】：请选择要获得的牌\", cards2]).set(\"filterButton\", function(button) {\n        var cards3 = _status.event.cards;\n        for (var i = 0; i < cards3.length; i++) {\n          if (button.link != cards3[i] && get.suit(cards3[i]) == get.suit(button.link)) {\n            return false;\n          }\n        }\n        return true;\n      }).set(\"ai\", function(button) {\n        return get.value(button.link);\n      }).set(\"cards\", cards2).forResult();\n      if (result.bool && result.links?.length) {\n        await player.gain(result.links, \"gain2\");\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "选牌结果传递",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+      },
+      {
+        "topic": "剩余实体牌",
+        "source": "实体牌去向对照",
+        "text": "分别记录亮出的全集、满足条件的子集、实际移动的子集。‘其余’可能排除满足条件的整个子集，也可能只排除已选择的牌，以描述为准。filterInD() 只判断区域，不能替代集合差。用原实体引用排除后再检查位置，分别验证没有匹配、部分匹配、全部匹配和取消时的去向。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      },
+      {
+        "topic": "牌源",
+        "source": "noname/get/index.js · cardPile / cardPile2",
+        "text": "get.cardPile(predicate) 默认先摸牌堆再弃牌堆；get.cardPile2(predicate) 只查摸牌堆。未限定来源的检索可用前者，明确从牌堆获得用后者。可选集合要与检索范围一致，可读取 ui.cardPile 和 ui.discardPile 的 childNodes。lib.inpile 是牌名目录，不代表当前有实体牌。多次查找须排除已选实体及按要求去重。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.isIn",
+        "signature": "isIn()"
+      },
+      {
+        "method": "player.isMinHandcard",
+        "signature": "isMinHandcard(only, filter)"
+      },
+      {
+        "method": "player.hasHistory",
+        "signature": "hasHistory(key, filter, last)"
+      },
+      {
+        "method": "game.filterPlayer",
+        "signature": "filterPlayer(func, list, includeOut)"
+      },
+      {
+        "method": "player.popup",
+        "signature": "popup(name2, className = \"water\", nobroadcast)"
+      },
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "player.loseHp",
+        "signature": "loseHp(num)"
+      },
+      {
+        "method": "game.doAsyncInOrder",
+        "signature": "async doAsyncInOrder(targets, asyncFunc, sort)"
+      },
+      {
+        "method": "player.chooseCard",
+        "signature": "chooseCard(params)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "get.event",
+        "signature": "event()"
+      },
+      {
+        "method": "get.tag",
+        "signature": "tag(item, tag, item2, bool)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "player.$throw",
+        "signature": "$throw(card, time, init, nosource, cardsetion, id)"
+      },
+      {
+        "method": "game.log",
+        "signature": "log()"
+      },
+      {
+        "method": "player.lose",
+        "signature": "lose(params)"
+      },
+      {
+        "method": "event.getParent",
+        "signature": "getParent(level = 1, forced, includeSelf)"
+      },
+      {
+        "method": "game.delayx",
+        "signature": "delayx(time = 1, time2 = 0)"
+      },
+      {
+        "method": "player.hasCards",
+        "signature": "hasCards(position, filter)"
+      },
+      {
+        "method": "get.type",
+        "signature": "type(obj, method, player)"
+      },
+      {
+        "method": "player.chooseToDiscard",
+        "signature": "chooseToDiscard(params)"
+      },
+      {
+        "method": "get.prompt2",
+        "signature": "prompt2(skill, target, player)"
+      },
+      {
+        "method": "game.countPlayer",
+        "signature": "countPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.discard",
+        "signature": "discard(params)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "player.getHistory",
+        "signature": "getHistory(key, filter, last)"
+      },
+      {
+        "method": "get.cardPile2",
+        "signature": "cardPile2(pattern, start)"
+      },
+      {
+        "method": "player.gain",
+        "signature": "gain(params)"
+      },
+      {
+        "method": "player.countMark",
+        "signature": "countMark(i)"
+      },
+      {
+        "method": "player.judge",
+        "signature": "judge(params)"
+      },
+      {
+        "method": "get.sgnAttitude",
+        "signature": "sgnAttitude()"
+      },
+      {
+        "method": "player.getHp",
+        "signature": "getHp(raw)"
+      },
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "get.position",
+        "signature": "position(card, ordering)"
+      },
+      {
+        "method": "get.cardDescription",
+        "signature": "cardDescription(node, player)"
+      },
+      {
+        "method": "player.removeMark",
+        "signature": "removeMark(i, num, log)"
+      },
+      {
+        "method": "player.removeSkill",
+        "signature": "removeSkill(skill)"
+      },
+      {
+        "method": "player.addSkill",
+        "signature": "addSkill(skill, checkConflict, nobroadcast, addToSkills)"
+      },
+      {
+        "method": "player.addMark",
+        "signature": "addMark(i, num, log)"
+      },
+      {
+        "method": "player.gainPlayerCard",
+        "signature": "gainPlayerCard(params)"
+      },
+      {
+        "method": "get.subtype",
+        "signature": "subtype(obj, player)"
+      },
+      {
+        "method": "get.yingbianEffects",
+        "signature": "yingbianEffects(card)"
+      },
+      {
+        "method": "get.defaultYingbianEffect",
+        "signature": "defaultYingbianEffect(card)"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      },
+      {
+        "method": "player.hasCard",
+        "signature": "hasCard(pattern, position)"
+      },
+      {
+        "method": "player.getCards",
+        "signature": "getCards(position, filter)"
+      },
+      {
+        "method": "player.turnOver",
+        "signature": "turnOver(bool)"
+      },
+      {
+        "method": "player.die",
+        "signature": "die(reason)"
+      },
+      {
+        "method": "get.cards",
+        "signature": "cards(num, putBack)"
+      },
+      {
+        "method": "player.chooseButton",
+        "signature": "chooseButton(params)"
+      },
+      {
+        "method": "get.suit",
+        "signature": "suit(card, player)"
+      }
+    ]
+  },
+  {
+    "id": "trial5",
+    "description": "每轮各限一次，结束阶段，你可以令一名角色摸一张牌，然后其选择一项：1.令你摸三张牌；2.失去1点体力，令你执行一个额外回合。",
+    "refs": [
+      {
+        "id": "dcsbzuojun",
+        "text": "出牌阶段限一次，你可以令一名角色摸三张牌并令其选择一项：1.直到其下个回合结束，其不能使用这些牌且这些牌不计入手牌上限；2.失去1点体力，摸一张牌并使用因此获得的任意张牌，然后弃置其余牌。",
+        "code": "skill = {\n    audio: 2,\n    enable: \"phaseUse\",\n    usable: 1,\n    filterTarget: true,\n    async content(event, trigger, player) {\n      const target = event.targets[0];\n      const result = (await target.draw(3).forResult()).cards;\n      const { index } = await target.chooseControl().set(\"choiceList\", [`${get.translation(result)}不能被你使用且不计入你的手牌上限`, `失去1点体力，再摸一张牌并使用其中任意张牌，然后弃置其余牌`]).set(\"ai\", () => {\n        const player2 = get.player();\n        const cards2 = get.event().cards;\n        let eff = get.effect(player2, { name: \"losehp\" }, player2, player2) + get.effect(player2, { name: \"draw\" }, player2, player2);\n        for (const card of cards2) {\n          eff += player2.getUseValue(card);\n        }\n        return eff > 6 ? 1 : 0;\n      }).set(\"cards\", result).forResult();\n      if (index === 0) {\n        target.addGaintag(result, \"dcsbzuojun_tag\");\n        target.addSkill(\"dcsbzuojun_effect\");\n        target.when({ player: \"phaseEnd\" }, false).filter((evt) => evt !== event.getParent(\"phase\")).assign({\n          firstDo: true\n        }).step(async (event2, trigger2, player2) => {\n          player2.removeGaintag(\"dcsbzuojun_tag\", result);\n          if (!player2.hasCard((card) => card.hasGaintag(\"dcsbzuojun_tag\"))) {\n            player2.removeSkill(\"dcsbzuojun_effect\");\n          }\n        }).finish();\n      } else {\n        await target.loseHp();\n        const result2 = (await target.draw().forResult()).cards;\n        let cards2 = result.slice().concat(result2);\n        while (cards2.some((i) => get.owner(i) === target && target.hasUseTarget(i))) {\n          const result3 = await target.chooseToUse(function(card, player2, event2) {\n            if (get.itemtype(card) !== \"card\" || !get.event().cards.includes(card)) {\n              return false;\n            }\n            return lib.filter.filterCard.apply(this, arguments);\n          }, \"佐军：是否使用其中的一张牌？\").set(\"cards\", cards2).set(\"addCount\", false).forResult();\n          if (result3.bool) {\n            cards2.removeArray(result3.cards);\n            await game.delayx();\n          } else {\n            break;\n          }\n        }\n        cards2 = cards2.filter((i) => get.owner(i) === target);\n        if (cards2.length) {\n          await target.modedDiscard(cards2);\n        }\n      }\n    },\n    ai: {\n      order: 10,\n      result: {\n        target: 1\n      }\n    },\n    subSkill: {\n      tag: {},\n      effect: {\n        charlotte: true,\n        onremove(player) {\n          player.removeGaintag(\"dcsbzuojun_tag\");\n        },\n        mod: {\n          ignoredHandcard(card, player) {\n            if (card.hasGaintag(\"dcsbzuojun_tag\")) {\n              return true;\n            }\n          },\n          cardDiscardable(card, player, name) {\n            if (name === \"phaseDiscard\" && card.hasGaintag(\"dcsbzuojun_tag\")) {\n              return false;\n            }\n          },\n          cardEnabled(card, player) {\n            if (card.cards?.some((i) => i.hasGaintag(\"dcsbzuojun_tag\"))) {\n              return false;\n            }\n          },\n          cardSavable(card, player) {\n            if (card.cards?.some((i) => i.hasGaintag(\"dcsbzuojun_tag\"))) {\n              return false;\n            }\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "twjieqiu",
+        "text": "出牌阶段限一次，你可以选择一名装备区没有废除栏的其他角色，废除其所有装备栏，然后其摸X张牌（X为其废除装备栏前的装备区牌数），直到其恢复所有装备栏前：其弃牌阶段结束时，其恢复等同于其弃置牌数的装备栏；其回合结束时，若其仍有已废除的装备栏，则你可以执行一个额外回合（每轮限一次）。",
+        "code": "skill = {\n    audio: 2,\n    enable: \"phaseUse\",\n    filter(event2, player2) {\n      return game.hasPlayer((target) => lib.skill.twjieqiu.filterTarget(null, player2, target));\n    },\n    filterTarget(card, player2, target) {\n      return target != player2 && !target.hasDisabledSlot();\n    },\n    usable: 1,\n    async content(event2, trigger, player2) {\n      const target = event2.target, num = target.countCards(\"e\");\n      let disables = [];\n      for (let i = 1; i <= 5; i++) {\n        for (let j = 0; j < target.countEnabledSlot(i); j++) {\n          disables.push(i);\n        }\n      }\n      target.disableEquip(disables);\n      if (num) {\n        await target.draw(num);\n      }\n      target.addSkill(\"twjieqiu_buff\");\n      target.markAuto(\"twjieqiu_buff\", [player2]);\n      target.when(\"enableEquipEnd\").filter((e, p) => !p.hasDisabledSlot()).step(async () => target.removeSkill(\"twjieqiu_buff\"));\n    },\n    ai: {\n      order: 7,\n      result: {\n        target(player2, target) {\n          return -target.countCards(\"e\") - (get.attitude(player2, target) < 0 ? 1 : 0);\n        }\n      }\n    },\n    frequent: true,\n    subSkill: {\n      used: { charlotte: true },\n      buff: {\n        charlotte: true,\n        onremove: true,\n        trigger: { player: \"phaseDiscardEnd\" },\n        filter(event2, player2) {\n          return player2.hasDisabledSlot() && event2.cards && event2.cards.length;\n        },\n        forced: true,\n        popup: false,\n        async content(event2, trigger, player2) {\n          const num = trigger.cards.length;\n          let list = [], map = {};\n          for (let i = 1; i < 6; i++) {\n            map[get.translation(\"equip\" + i)] = \"equip\" + i;\n            if (player2.hasDisabledSlot(i)) {\n              for (let j = 0; j < player2.countDisabledSlot(i); j++) {\n                list.push(\"equip\" + i);\n              }\n            }\n          }\n          let result;\n          const transList = list.map((i) => get.translation(i));\n          if (transList.length <= num) {\n            result = { bool: true, links: transList };\n          } else {\n            result = await player2.chooseButton([\"劫囚：请选择你要恢复的装备栏\", [transList, \"tdnodes\"]], Math.min(transList.length, num), true).set(\"map\", map).set(\"ai\", (button) => [\"equip5\", \"equip4\", \"equip1\", \"equip3\", \"equip2\"].indexOf(get.event().map[button.link]) + 2).forResult();\n          }\n          if (result.bool) {\n            await player2.enableEquip(result.links.slice().map((i) => map[i]));\n          }\n        },\n        group: [\"twjieqiu_end\"]\n      },\n      end: {\n        charlotte: true,\n        trigger: { player: \"phaseEnd\" },\n        filter(event2, player2) {\n          return player2.hasDisabledSlot() && player2.getStorage(\"twjieqiu_buff\").some((target) => {\n            return target.isIn() && !target.hasSkill(\"twjieqiu_used\");\n          });\n        },\n        forced: true,\n        popup: false,\n        async content(event2, trigger, player2) {\n          const targets = player2.getStorage(\"twjieqiu_buff\").filter((target) => {\n            return target.isIn() && !target.hasSkill(\"twjieqiu_used\");\n          }).sortBySeat();\n          for (const target of targets) {\n            const result = await target.chooseBool(\"劫囚：是否执行一个额外回合？\").set(\"frequentSkill\", \"twjieqiu\").forResult();\n            if (result.bool) {\n              target.popup(\"劫囚\");\n              target.addTempSkill(\"twjieqiu_used\", \"roundStart\");\n              target.insertPhase();\n            }\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "dcsbyouyi",
+        "text": "每回合每项限一次，你成为其他角色使用的牌的目标时，你可令其本阶段使用的【杀】次数上限+1，然后你选择一项执行：1.弃置任意张牌并摸一张牌，本回合结束时摸等量张牌；2.失去至多4点体力并令一名角色摸等量张牌，本回合结束时回复因此失去的体力。 ",
+        "code": "skill = {\n    audio: 2,\n    trigger: { target: \"useCardToTarget\" },\n    filter(event, player) {\n      if (!event.player?.isIn() || player === event.player) {\n        return false;\n      }\n      if (!player.getStorage(\"dcsbyouyi_used\")?.length) {\n        return true;\n      }\n      const storage = player.getStorage(\"dcsbyouyi_used\");\n      if (!storage.includes(\"discard\")) {\n        return player.hasDiscardableCards(\"he\");\n      }\n      if (!storage.includes(\"loseHp\")) {\n        return true;\n      }\n      return false;\n    },\n    async cost(event, trigger, player) {\n      const choiceList = [\"弃置任意张牌并摸一张牌，本回合结束时摸等量牌。\", \"失去至多4点体力，令一名角色摸等量牌，本回合结束时回复等量体力。\"];\n      let controlList = [\"弃置牌\", \"失去体力\", \"cancel2\"];\n      for (const i of [0, 1]) {\n        const list = [\"discard\", \"loseHp\"];\n        const bool1 = player.getStorage(\"dcsbyouyi_used\")?.includes(list[i]);\n        const bool2 = i === 0 ? Boolean(!player.hasDiscardableCards(\"he\")) : false;\n        if (bool1 || bool2) {\n          if (bool1) {\n            choiceList[i] += \"（已发动）\";\n          } else {\n            choiceList[i] += \"（无法执行）\";\n          }\n          choiceList[i] = `<span style=\"opacity:0.5\">'${choiceList[i]}</span>`;\n          controlList[i] = \"\";\n        }\n      }\n      controlList = controlList.filter((i) => i !== \"\");\n      const result = await player.chooseControl({\n        prompt: get.prompt(event.skill),\n        controls: controlList,\n        choiceList,\n        ai: () => {\n          const { player: player2, list } = get.event();\n          if (list.includes(\"弃置牌\") && player2.hasCards(\"he\", (i) => {\n            if ([\"wuxie\", \"shan\", \"tao\"].includes(get.name(i, player2))) {\n              return false;\n            }\n            let val = 5 - get.value(i, player2);\n            if (player2.getStorage(\"dcsbfangong\")) {\n              val += 1;\n            }\n            return val >= 3;\n          })) {\n            return \"弃置牌\";\n          }\n          if (list.includes(\"失去体力\") && player2.hp >= 3) {\n            return \"失去体力\";\n          }\n          return \"cancel2\";\n        }\n      }).set(\"list\", choiceList).forResult();\n      event.result = {\n        bool: result?.control !== \"cancel2\",\n        cost_data: result?.control,\n        targets: [trigger.player]\n      };\n    },\n    async content(event, trigger, player) {\n      const user = event.targets[0];\n      if (!user?.isIn()) {\n        return;\n      }\n      user.addTempSkill(\"dcsbyouyi_sha\", \"phaseAnyAfter\");\n      user.addMark(\"dcsbyouyi_sha\", 1, false);\n      const control = event.cost_data;\n      if (control === \"弃置牌\") {\n        player.addTempSkill(\"dcsbyouyi_used\");\n        player.markAuto(\"dcsbyouyi_used\", [\"discard\"]);\n        const result = await player.chooseToDiscard({\n          position: \"he\",\n          selectCard: [1, Infinity],\n          forced: true,\n          ai: (card) => {\n            const player2 = get.player();\n            if ([\"wuxie\", \"shan\", \"tao\"].includes(get.name(card, player2))) {\n              return 0;\n            }\n            let val = 5 - get.value(card, player2);\n            if (player2.getStorage(\"dcsbfangong\")) {\n              val += 1;\n            }\n            if (val < 3) {\n              val = 0;\n            }\n            return val;\n          }\n        }).forResult();\n        if (!result?.cards?.length) {\n          return;\n        }\n        await player.draw();\n        if (!player.storage[\"dcsbyouyi_eff\"]) {\n          player.storage[\"dcsbyouyi_eff\"] = {\n            draw: 0,\n            recover: 0,\n            sum: 0\n          };\n        }\n        player.storage[\"dcsbyouyi_eff\"].draw += result.cards.length;\n        player.storage[\"dcsbyouyi_eff\"].sum += result.cards.length;\n      } else {\n        player.addTempSkill(\"dcsbyouyi_used\");\n        player.markAuto(\"dcsbyouyi_used\", [\"loseHp\"]);\n        const result = await player.chooseControl({\n          controls: [\"1\", \"2\", \"3\", \"4\"],\n          prompt: \"选择失去的体力值\",\n          ai: () => {\n            const player2 = get.player();\n            return String(Math.min(4, Math.max(1, player2.hp - 2)));\n          }\n        }).forResult();\n        const num = Number(result.control);\n        await player.loseHp(num);\n        const result1 = await player.chooseTarget({\n          prompt: `令一名角色摸${get.cnNumber(num)}张牌`,\n          forced: true,\n          ai: (target2) => {\n            return get.attitude(get.player(), target2);\n          }\n        }).forResult();\n        const target = result1.targets[0];\n        player.line(target);\n        await target.draw(num);\n        if (!player.storage[\"dcsbyouyi_eff\"]) {\n          player.storage[\"dcsbyouyi_eff\"] = {\n            draw: 0,\n            recover: 0,\n            sum: 0\n          };\n        }\n        player.storage[\"dcsbyouyi_eff\"].recover += num;\n        player.storage[\"dcsbyouyi_eff\"].sum += num;\n      }\n      const sum = player.storage[\"dcsbyouyi_eff\"]?.sum;\n      if (!sum) {\n        return;\n      }\n      if (sum >= 7) {\n        player.storage[\"dcsbyouyi_eff\"].sum = sum % 7;\n        if (player.hasSkill(\"dcsbfangong\", null, false, false) && player.awakenedSkills.includes(\"dcsbfangong\")) {\n          game.log(player, \"重置了\", \"#g【返攻】\");\n          player.restoreSkill(\"dcsbfangong\");\n        }\n      }\n    },\n    group: \"dcsbyouyi_eff\",\n    subSkill: {\n      sha: {\n        charlotte: true,\n        mark: true,\n        intro: { content: \"本阶段使用【杀】次数+#\" },\n        mod: {\n          cardUsable(card, player, num) {\n            if (card.name === \"sha\") {\n              return num + player.countMark(\"dcsbyouyi_sha\");\n            }\n          }\n        },\n        onremove: true\n      },\n      used: {\n        charlotte: true,\n        sub: true,\n        mark: true,\n        intro: {\n          content(storage, player) {\n            let str = \"\";\n            if (!player.storage[\"dcsbyouyi_eff\"]) {\n              return str;\n            }\n            const { draw, recover } = player.storage[\"dcsbyouyi_eff\"];\n            if (draw) {\n              str += `<li>本回合结束时，摸${draw}张牌。`;\n            }\n            if (draw && recover) {\n              str += \"<br>\";\n            }\n            if (recover) {\n              str += `<li>本回合结束时，回复${recover}点体力。`;\n            }\n            return str;\n          }\n        },\n        onremove: true\n      },\n      eff: {\n        audio: \"dcsbyouyi\",\n        charlotte: true,\n        forced: true,\n        popup: false,\n        trigger: { global: [\"phaseEnd\", \"phaseBeginStart\"] },\n        filter(event, player) {\n          if (!player.storage[\"dcsbyouyi_eff\"]) {\n            return false;\n          }\n          const { draw, recover } = player.storage[\"dcsbyouyi_eff\"];\n          return draw || recover;\n        },\n        async content(event, trigger, player) {\n          if (!player.storage[\"dcsbyouyi_eff\"]) {\n            return;\n          }\n          if (event.triggername === \"phaseEnd\") {\n            const { draw, recover } = player.storage[\"dcsbyouyi_eff\"];\n            if (draw) {\n              player.draw(draw);\n            }\n            if (recover) {\n              player.recover(recover);\n            }\n          } else {\n            player.storage[\"dcsbyouyi_eff\"].draw = 0;\n            player.storage[\"dcsbyouyi_eff\"].recover = 0;\n          }\n        }\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "选牌结果传递",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "player.chooseControl",
+        "signature": "chooseControl(params)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "get.event",
+        "signature": "event()"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      },
+      {
+        "method": "player.addGaintag",
+        "signature": "addGaintag(cards, tag)"
+      },
+      {
+        "method": "player.addSkill",
+        "signature": "addSkill(skill, checkConflict, nobroadcast, addToSkills)"
+      },
+      {
+        "method": "player.when",
+        "signature": "when(triggerName, instantlyAdd = true)"
+      },
+      {
+        "method": "event.getParent",
+        "signature": "getParent(level = 1, forced, includeSelf)"
+      },
+      {
+        "method": "player.loseHp",
+        "signature": "loseHp(num)"
+      },
+      {
+        "method": "get.owner",
+        "signature": "owner(card, method)"
+      },
+      {
+        "method": "player.hasUseTarget",
+        "signature": "hasUseTarget(card, distance, includecard)"
+      },
+      {
+        "method": "player.chooseToUse",
+        "signature": "chooseToUse(params)"
+      },
+      {
+        "method": "get.itemtype",
+        "signature": "itemtype(obj)"
+      },
+      {
+        "method": "game.delayx",
+        "signature": "delayx(time = 1, time2 = 0)"
+      },
+      {
+        "method": "player.modedDiscard",
+        "signature": "modedDiscard(params)"
+      },
+      {
+        "method": "player.removeGaintag",
+        "signature": "removeGaintag(tag, cards)"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.hasDisabledSlot",
+        "signature": "hasDisabledSlot(type)"
+      },
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "player.countEnabledSlot",
+        "signature": "countEnabledSlot(type)"
+      },
+      {
+        "method": "player.disableEquip",
+        "signature": "disableEquip(params)"
+      },
+      {
+        "method": "player.markAuto",
+        "signature": "markAuto(name2, info)"
+      },
+      {
+        "method": "player.removeSkill",
+        "signature": "removeSkill(skill)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "player.isIn",
+        "signature": "isIn()"
+      },
+      {
+        "method": "player.hasSkill",
+        "signature": "hasSkill(skill, arg2, arg3, arg4)"
+      },
+      {
+        "method": "player.chooseBool",
+        "signature": "chooseBool(params)"
+      },
+      {
+        "method": "player.popup",
+        "signature": "popup(name2, className = \"water\", nobroadcast)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "player.insertPhase",
+        "signature": "insertPhase(skill, insert)"
+      },
+      {
+        "method": "player.getStorage",
+        "signature": "getStorage(name2, defaultValue = [])"
+      },
+      {
+        "method": "player.hasDiscardableCards",
+        "signature": "hasDiscardableCards(player, position, filter)"
+      },
+      {
+        "method": "get.prompt",
+        "signature": "prompt(skill, target, player)"
+      },
+      {
+        "method": "get.name",
+        "signature": "name(card, player)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "player.chooseToDiscard",
+        "signature": "chooseToDiscard(params)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "get.cnNumber",
+        "signature": "cnNumber(num, ordinal)"
+      },
+      {
+        "method": "player.line",
+        "signature": "line(target, config)"
+      },
+      {
+        "method": "game.log",
+        "signature": "log()"
+      },
+      {
+        "method": "player.restoreSkill",
+        "signature": "restoreSkill(skill, nomark)"
+      },
+      {
+        "method": "player.countMark",
+        "signature": "countMark(i)"
+      },
+      {
+        "method": "player.recover",
+        "signature": "recover(params)"
+      }
+    ]
+  },
+  {
+    "id": "trial6",
+    "description": "锁定技，当你受到有来源的伤害时，若其体力值大于你且场上没有【大攻车】，则你进行一次判定，若结果为红色，则此伤害-1。",
+    "refs": [
+      {
+        "id": "shiroha_guying",
+        "text": "锁定技，每回合限一次，当你受到伤害/对其他角色造成伤害时，你进行判定。若结果为红色/黑色，此伤害-1/+1。",
+        "code": "skill = {\n    derivation: \"shiroha_guying_rewrite\",\n    trigger: {\n      player: \"damageBegin3\",\n      source: \"damageBegin1\"\n    },\n    filter(event, player, name) {\n      if (!player.storage.shiroha_jiezhao && player.hasSkill(\"shiroha_guying_temp\")) {\n        return false;\n      }\n      if (name == \"damageBegin3\") {\n        return true;\n      }\n      return player != event.player;\n    },\n    locked(skill, player) {\n      if (!player || !player.storage.shiroha_jiezhao) {\n        return true;\n      }\n      return false;\n    },\n    async cost(event, trigger, player) {\n      const num = event.triggername == \"damageBegin3\" ? -1 : 1;\n      if (player.storage.shiroha_jiezhao || !player.hasSkill(\"shiroha_guying\")) {\n        const promptText = num > 0 ? get.prompt(\"shiroha_guying\", trigger.player) : get.prompt(\"shiroha_guying\");\n        const prompt2 = num > 0 ? \"进行判定。若判定结果为黑色，则即将对其造成的伤害+1\" : \"进行判定。若判定结果为红色，则即将受到的伤害-1\";\n        event.result = await player.chooseBool(promptText, prompt2).forResult();\n      } else {\n        event.result = { bool: true };\n      }\n    },\n    async content(event, trigger, player) {\n      const num = event.triggername == \"damageBegin3\" ? -1 : 1;\n      player.addTempSkill(\"shiroha_guying_temp\");\n      const result = await player.judge((card) => get.color(card) == (num > 0 ? \"black\" : \"red\") ? 2 : 0).set(\"judge2\", (result2) => result2.bool ? true : false).forResult();\n      if (result.bool) {\n        trigger.num += num;\n      }\n    }\n  };"
+      },
+      {
+        "id": "yyhuituo",
+        "text": "当你受到1点伤害后，你可以令一名角色进行一次判定，若结果为红色/黑色，其回复1点体力/摸一张牌。",
+        "code": "skill = {\n    audio: \"huituo\",\n    trigger: { player: \"damageEnd\" },\n    getIndex: (event) => event.num,\n    async cost(event, trigger, player) {\n      event.result = await player.chooseTarget(get.prompt2(event.skill)).set(\"ai\", (target) => {\n        const player2 = get.player();\n        if (get.attitude(player2, target) > 0) {\n          return get.recoverEffect(target, player2, player2) + 1;\n        }\n        return 0;\n      }).forResult();\n    },\n    async content(event, trigger, player) {\n      const target = event.targets[0];\n      const result = await target.judge((card) => {\n        if (get.color(card) == \"red\") {\n          return target.isDamaged() ? 1 : -1;\n        }\n        return 0;\n      }).forResult();\n      if (result.color === \"red\") {\n        await target.recover();\n      }\n      if (result.color === \"black\") {\n        await target.draw();\n      }\n    }\n  };"
+      },
+      {
+        "id": "huituo",
+        "text": "当你受到伤害后，你可以令一名角色进行一次判定，若结果为红色，该角色回复1点体力；若结果为黑色，该角色摸X张牌（X为此次伤害的伤害点数）。",
+        "code": "skill = {\n    audio: 2,\n    audioname: [\"re_caorui\"],\n    trigger: { player: \"damageEnd\" },\n    direct: true,\n    async content(event, trigger, player) {\n      const forced = event.forced === void 0 ? false : event.forced;\n      get.skillInfoTranslation(\"huituo\", player, false);\n      const str = `###${forced ? \"恢拓：请选择一名角色\" : get.prompt(\"huituo\")}###令一名角色判定。若结果为红色，其回复1点体力；若结果为黑色，其摸${get.cnNumber(trigger.num)}张牌`;\n      let result = await player.chooseTarget(str, event.forced).set(\"ai\", function(target) {\n        const player2 = get.player();\n        if (get.attitude(player2, target) > 0) {\n          return get.recoverEffect(target, player2, player2) + 1;\n        }\n        return 0;\n      }).forResult();\n      if (result?.bool) {\n        player.logSkill(event.name, result.targets);\n        const target = result.targets[0];\n        event.target = target;\n        result = await target.judge((card) => {\n          if (target.isDamaged()) {\n            if (get.color(card) == \"red\") {\n              return -1;\n            }\n          }\n          if (get.color(card) == \"red\") {\n            return 1;\n          }\n          return 0;\n        }).forResult();\n        switch (result?.color) {\n          case \"red\":\n            await event.target.recover();\n            break;\n          case \"black\":\n            await event.target.draw(trigger.num);\n            break;\n        }\n      }\n    },\n    ai: {\n      maixie: true,\n      maixie_hp: true\n    }\n  };"
+      },
+      {
+        "id": "zlhuji",
+        "text": "锁定技，你与其他角色的距离-1，当你于回合外受到伤害后，你进行判定，若结果为红色，视为你对伤害来源使用一张【杀】（无距离限制）。",
+        "code": "skill = {\n    mod: {\n      globalFrom(player2, target2, distance) {\n        return distance - 1;\n      }\n    },\n    audio: 2,\n    trigger: { player: \"damageEnd\" },\n    forced: true,\n    filter(event2, player2) {\n      return player2 != _status.currentPhase;\n    },\n    async content(event2, trigger2, player2) {\n      let func = function(result2) {\n        if (get.color(result2) == \"red\") {\n          return 1;\n        }\n        return 0;\n      };\n      if (get.itemtype(trigger2.source) != \"player\" || !player2.canUse(\"sha\", trigger2.source, false)) {\n        func = function(result2) {\n          return 0;\n        };\n      } else if (get.effect(trigger2.source, { name: \"sha\" }, player2, player2) < 0) {\n        func = function(result2) {\n          if (get.color(result2) == \"red\") {\n            return -1;\n          }\n          return 0;\n        };\n      }\n      const next = player2.judge(func);\n      next.judge2 = function(result2) {\n        return result2.color == \"red\" ? true : false;\n      };\n      const result = await next.forResult();\n      if (result.color == \"red\" && get.itemtype(trigger2.source) == \"player\" && player2.canUse(\"sha\", trigger2.source, false)) {\n        await player2.useCard({ name: \"sha\", isCard: true }, trigger2.source, false, \"noai\");\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "强制触发",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.hasSkill",
+        "signature": "hasSkill(skill, arg2, arg3, arg4)"
+      },
+      {
+        "method": "get.prompt",
+        "signature": "prompt(skill, target, player)"
+      },
+      {
+        "method": "player.chooseBool",
+        "signature": "chooseBool(params)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "player.judge",
+        "signature": "judge(params)"
+      },
+      {
+        "method": "get.color",
+        "signature": "color(card, player)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "get.prompt2",
+        "signature": "prompt2(skill, target, player)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "get.recoverEffect",
+        "signature": "recoverEffect(target, player, viewer)"
+      },
+      {
+        "method": "player.isDamaged",
+        "signature": "isDamaged()"
+      },
+      {
+        "method": "player.recover",
+        "signature": "recover(params)"
+      },
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "get.skillInfoTranslation",
+        "signature": "skillInfoTranslation(name, player, noHTML = true)"
+      },
+      {
+        "method": "get.cnNumber",
+        "signature": "cnNumber(num, ordinal)"
+      },
+      {
+        "method": "player.logSkill",
+        "signature": "logSkill(name2, targets, nature, logv, args)"
+      },
+      {
+        "method": "get.itemtype",
+        "signature": "itemtype(obj)"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      }
+    ]
+  },
+  {
+    "id": "trial7",
+    "description": "锁定技，当你受到伤害时，防止之，然后若以下有条件成立，你失去1点体力：1.你于本回合此前以此法防止过该伤害来源的伤害，且你的体力值不小于3；2.本次伤害为属性伤害，且你的体力值为2；3.本次伤害的渠道为红色的牌，且你的体力值为1。",
+    "refs": [
+      {
+        "id": "twliechi",
+        "text": "当你受到伤害后，若伤害来源的体力值不小于你，你可以选择一项：1.令其将手牌数弃置至与你的手牌数相同；2.弃置其一张牌；3.若你本回合进入过濒死状态，可rule_beishui：弃置一张装备牌。",
+        "code": "skill = {\n    audio: \"liechi\",\n    trigger: { player: \"damageEnd\" },\n    filter(event2, player2) {\n      return event2.source && event2.source.hp >= player2.hp && (event2.source.countCards(\"h\") > player2.countCards(\"h\") || event2.source.hasCards(\"he\"));\n    },\n    async cost(event2, trigger, player2) {\n      const source = trigger.source;\n      const num = source.countCards(\"h\") - player2.countCards(\"h\");\n      const list = [];\n      const choiceList = [`令${get.translation(source)}弃置${get.cnNumber(num)}张手牌`, `弃置${get.translation(source)}一张牌`, \"背水！弃置一张装备牌，然后依次执行以上所有选项\"];\n      if (source.countCards(\"h\") > player2.countCards(\"h\")) {\n        list.push(\"选项一\");\n      } else {\n        choiceList[0] = `<span style=\"opacity:0.5\">${choiceList[0]}</span>`;\n      }\n      if (source.hasCards(\"he\")) {\n        list.push(\"选项二\");\n      } else {\n        choiceList[1] = `<span style=\"opacity:0.5\">${choiceList[1]}</span>`;\n      }\n      if (source.countCards(\"h\") > player2.countCards(\"h\") && source.hasCards(\"he\") && player2.hasCards(\"he\", { type: \"equip\" }) && game.getGlobalHistory(\"changeHp\", (evt) => evt.player === player2 && evt.getParent()._dyinged).length) {\n        list.push(\"背水！\");\n      } else {\n        choiceList[2] = `<span style=\"opacity:0.5\">${choiceList[2]}（未进入过濒死状态）</span>`;\n      }\n      let choice;\n      if (get.attitude(player2, source) > 0) {\n        choice = \"cancel2\";\n      } else if (list.includes(\"背水！\")) {\n        choice = \"背水！\";\n      } else if (num > 1) {\n        choice = \"选项一\";\n      } else {\n        choice = \"选项二\";\n      }\n      const result = await player2.chooseControl({\n        controls: [...list, \"cancel2\"],\n        prompt: get.prompt(event2.skill, source),\n        choiceList,\n        ai: () => choice\n      }).forResult();\n      event2.result = {\n        bool: result.control !== \"cancel2\",\n        targets: [source],\n        cost_data: { num, control: result.control }\n      };\n    },\n    async content(event2, trigger, player2) {\n      const source = trigger.source;\n      const { num, control } = event2.cost_data;\n      game.log(player2, \"选择了\", \"#g【烈斥】\", \"的\", `#y${control}`);\n      if (control !== \"选项二\") {\n        await source.chooseToDiscard({\n          position: \"h\",\n          selectCard: num,\n          forced: true,\n          allowChooseAll: true\n        });\n      }\n      if (control !== \"选项一\") {\n        await player2.discardPlayerCard({\n          target: source,\n          position: \"he\",\n          forced: true\n        });\n      }\n      if (control === \"背水！\") {\n        await player2.chooseToDiscard({\n          position: \"he\",\n          filterCard: { type: \"equip\" },\n          forced: true\n        });\n      }\n    }\n  };"
+      },
+      {
+        "id": "mbhuxiao",
+        "text": "出牌阶段限一次，你可选择一项：1.对一名体力值大于等于你的角色造成1点火焰伤害：2.本回合使用牌无距离限制；3.rule_beishui：弃置一张红色牌。",
+        "code": "skill = {\n    audio: \"huxiao\",\n    enable: \"phaseUse\",\n    usable: 1,\n    chooseButton: {\n      dialog(event, player) {\n        var dialog = ui.create.dialog(\"虎啸：选择一项\", \"hidden\");\n        dialog.add([\n          [\n            [\"damage\", \"对一名体力值大于等于你的角色造成1点火焰伤害\"],\n            [\"nodistance\", \"本回合使用牌无距离限制\"],\n            [\"both\", \"背水！弃置一张红色牌，然后依次执行以上所有选项\"]\n          ],\n          \"textbutton\"\n        ]);\n        return dialog;\n      },\n      filter(button) {\n        const player = get.player();\n        const { link } = button;\n        return link !== \"both\" || player.countDiscardableCards(player, \"h\", (card, player2) => get.color(card, player2) == \"red\");\n      },\n      check(button) {\n        switch (button.link) {\n          case \"damage\":\n            return 10;\n          case \"nodistance\":\n            return 5;\n          case \"both\":\n            return 15;\n        }\n      },\n      backup(links) {\n        return {\n          audio: \"huxiao\",\n          choice: links[0],\n          async content(event, trigger, player) {\n            const choice = lib.skill.mbhuxiao_backup.choice;\n            if (choice != \"nodistance\" && game.hasPlayer((target) => target.hp >= player.hp)) {\n              const result = await player.chooseTarget(`虎啸：对一名体力值大于等于你的角色造成1点火焰伤害`, true, (card, player2, target) => {\n                return player2.hp <= target.hp;\n              }).set(\"ai\", (target) => get.damageEffect(target, get.player(), get.player(), \"fire\")).forResult();\n              if (result?.targets) {\n                const target = result.targets[0];\n                player.line(target, \"fire\");\n                await target.damage(\"fire\");\n              }\n            }\n            if (choice != \"damage\") {\n              player.addTempSkill(\"mbhuxiao_effect\");\n            }\n            if (choice == \"both\" && player.countDiscardableCards(player, \"h\", (card, player2) => get.color(card, player2) == \"red\")) {\n              await player.chooseToDiscard(`虎啸：请弃置一张红色牌`, true, (card, player2) => get.color(card, player2) == \"red\");\n            }\n          }\n        };\n      },\n      prompt(links) {\n        switch (links[0]) {\n          case \"damage\":\n            return \"对一名体力值大于等于你的角色造成1点火焰伤害\";\n          case \"discard\":\n            return \"本回合使用牌无距离限制\";\n          case \"both\":\n            return \"背水！对一名体力值大于等于你的角色造成1点火焰伤害且本回合使用牌无距离限制，然后弃置一张红色牌\";\n        }\n      }\n    },\n    ai: {\n      order: 9,\n      result: { player: 1 }\n    },\n    subSkill: {\n      backup: {},\n      effect: {\n        charlotte: true,\n        mod: { targetInRange: () => true },\n        intro: { content: \"本回合使用牌无距离限制\" },\n        mark: true\n      }\n    }\n  };"
+      },
+      {
+        "id": "spdaizui",
+        "text": "限定技。当你受到伤害值不小于体力值的伤害时，你可防止此伤害并将此伤害渠道对应的所有实体牌置于伤害来源的武将牌上，称为“释”。本回合结束时，其获得所有“释”。",
+        "code": "skill = {\n    audio: 2,\n    trigger: { player: \"damageBegin2\" },\n    limited: true,\n    logTarget: \"source\",\n    filter(event, player) {\n      return event.num >= player.hp && event.source && event.source.isIn() && event.cards && event.cards.filterInD().length > 0;\n    },\n    prompt2(event) {\n      return \"防止即将受到的\" + get.cnNumber(event.num) + \"点伤害，并令\" + get.translation(event.source) + \"将\" + get.translation(event.cards.filterInD()) + \"置于武将牌上且回合结束时收回\";\n    },\n    skillAnimation: true,\n    animationColor: \"thunder\",\n    async content(event, trigger, player) {\n      player.awakenSkill(event.name);\n      trigger.source.addSkill(\"spdaizui2\");\n      const next = trigger.source.addToExpansion(trigger.cards.filterInD(), \"gain2\");\n      next.gaintag.add(\"spdaizui2\");\n      await next;\n      trigger.cancel();\n    }\n  };"
+      },
+      {
+        "id": "retianxiang",
+        "text": "当你受到伤害时，你可以弃置一张红桃手牌，防止此次伤害并选择一名其他角色，然后你选择一项：1.令其受到伤害来源对其造成的1点伤害，然后摸X张牌（X为其已损失体力值且至多为5）；2.令其失去1点体力，然后获得你弃置的牌。",
+        "code": "skill = {\n    audio: \"tianxiang\",\n    audioname: [\"daxiaoqiao\", \"re_xiaoqiao\", \"ol_xiaoqiao\"],\n    trigger: { player: \"damageBegin4\" },\n    preHidden: true,\n    filter(event, player) {\n      return player.countCards(\"h\", function(card) {\n        return _status.connectMode || get.suit(card, player) == \"heart\";\n      }) > 0 && event.num > 0;\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseCardTarget({\n        filterCard(card, player2) {\n          return get.suit(card) == \"heart\" && lib.filter.cardDiscardable(card, player2);\n        },\n        filterTarget(card, player2, target) {\n          return player2 != target;\n        },\n        ai1(card) {\n          return 10 - get.value(card);\n        },\n        ai2(target) {\n          const att = get.attitude(_status.event.player, target);\n          const trigger2 = _status.event.getTrigger();\n          let da = 0;\n          if (_status.event.player.hp == 1) {\n            da = 10;\n          }\n          const eff = get.damageEffect(target, trigger2.source, target);\n          if (att == 0) {\n            return 0.1 + da;\n          }\n          if (eff >= 0 && att > 0) {\n            return att + da;\n          }\n          if (att > 0 && target.hp > 1) {\n            if (target.maxHp - target.hp >= 3) {\n              return att * 1.1 + da;\n            }\n            if (target.maxHp - target.hp >= 2) {\n              return att * 0.9 + da;\n            }\n          }\n          return -att + da;\n        },\n        prompt: get.prompt(event.skill),\n        prompt2: lib.translate[`${event.skill}_info`]\n      }).setHiddenSkill(event.name.slice(0, -5)).forResult();\n    },\n    async content(event, trigger, player) {\n      const [target] = event.targets;\n      const [card] = event.cards;\n      trigger.cancel();\n      await player.discard(event.cards);\n      const result = await player.chooseControlList(\n        true,\n        function(event2, player2) {\n          const target2 = _status.event.target;\n          let att = get.attitude(player2, target2);\n          if (target2.hasSkillTag(\"maihp\")) {\n            att = -att;\n          }\n          if (att > 0) {\n            return 0;\n          } else {\n            return 1;\n          }\n        },\n        [\"令\" + get.translation(target) + \"受到伤害来源对其造成的1点伤害，然后摸X张牌（X为其已损失体力值且至多为5）\", \"令\" + get.translation(target) + \"失去1点体力，然后获得\" + get.translation(event.cards)]\n      ).set(\"target\", target).forResult();\n      if (typeof result.index != \"number\") {\n        return;\n      }\n      if (result.index) {\n        event.related = target.loseHp();\n      } else {\n        event.related = target.damage(trigger.source || \"nosource\", \"nocard\");\n      }\n      await event.related;\n      if (result.index && card.isInPile()) {\n        await target.gain(card, \"gain2\");\n      } else if (target.getDamagedHp()) {\n        await target.draw(Math.min(5, target.getDamagedHp()));\n      }\n    },\n    ai: {\n      maixie_defend: true,\n      effect: {\n        target(card, player, target) {\n          if (player.hasSkillTag(\"jueqing\", false, target)) {\n            return;\n          }\n          if (get.tag(card, \"damage\") && target.countCards(\"he\") > 1) {\n            return 0.7;\n          }\n        }\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "强制触发",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "get.cnNumber",
+        "signature": "cnNumber(num, ordinal)"
+      },
+      {
+        "method": "player.hasCards",
+        "signature": "hasCards(position, filter)"
+      },
+      {
+        "method": "game.getGlobalHistory",
+        "signature": "getGlobalHistory(key, filter, last)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "get.prompt",
+        "signature": "prompt(skill, target, player)"
+      },
+      {
+        "method": "game.log",
+        "signature": "log()"
+      },
+      {
+        "method": "player.chooseToDiscard",
+        "signature": "chooseToDiscard(params)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "player.countDiscardableCards",
+        "signature": "countDiscardableCards(player, position, filter)"
+      },
+      {
+        "method": "get.color",
+        "signature": "color(card, player)"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "get.damageEffect",
+        "signature": "damageEffect(target, player, viewer, nature)"
+      },
+      {
+        "method": "player.line",
+        "signature": "line(target, config)"
+      },
+      {
+        "method": "player.damage",
+        "signature": "damage(params)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "player.awakenSkill",
+        "signature": "awakenSkill(skill, nounmark)"
+      },
+      {
+        "method": "event.cancel",
+        "signature": "cancel(all, player, notrigger)"
+      },
+      {
+        "method": "get.suit",
+        "signature": "suit(card, player)"
+      },
+      {
+        "method": "player.chooseCardTarget",
+        "signature": "chooseCardTarget(params)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "player.discard",
+        "signature": "discard(params)"
+      },
+      {
+        "method": "player.chooseControlList",
+        "signature": "chooseControlList(params)"
+      },
+      {
+        "method": "player.loseHp",
+        "signature": "loseHp(num)"
+      },
+      {
+        "method": "player.gain",
+        "signature": "gain(params)"
+      },
+      {
+        "method": "player.getDamagedHp",
+        "signature": "getDamagedHp(raw)"
+      },
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "player.hasSkillTag",
+        "signature": "hasSkillTag(tag, hidden, arg, globalskill)"
+      },
+      {
+        "method": "get.tag",
+        "signature": "tag(item, tag, item2, bool)"
+      }
+    ]
+  },
+  {
+    "id": "trial8",
+    "description": "出牌阶段开始时，你可以摸三张牌，然后弃置3-X张牌(X为你本局游戏内不因使用而失去过的装备牌的数目且至多为3)。若你没有以此法弃置：基本牌，此阶段你使用【杀】的次数上限+1；锦囊牌，此阶段你使用牌无距离限制；基本牌或锦囊牌，你可以视为使用一张【杀】。",
+    "refs": [
+      {
+        "id": "dcneifa",
+        "text": "出牌阶段开始时，你可以摸三张牌，然后弃置一张牌。若你弃置的牌类型为：基本牌，本阶段你不能使用锦囊牌，且【杀】的使用次数上限+X且可以额外指定一名目标；锦囊牌，本阶段你不能使用基本牌，且使用普通锦囊牌选择目标时可以增加或减少一个目标（X为你发动〖内伐〗弃牌后手牌中因〖内伐〗而不能使用的牌的数量且最多为5。你以此法选择的额外目标均无距离限制）。",
+        "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseUseBegin\" },\n    async content(event, trigger, player) {\n      await player.draw(3);\n      const result = await player.chooseToDiscard(true, \"he\").set(\"ai\", function(cardx) {\n        const player2 = _status.event.player;\n        let num = 0;\n        let hs = player2.getCards(\"h\");\n        const muniu = player2.getEquip(\"muniu\");\n        if (muniu && muniu.cards) {\n          hs = hs.concat(muniu.cards);\n        }\n        if (get.type(cardx) == \"basic\") {\n          const shas = hs.filter(function(card) {\n            return card != cardx && get.name(card, player2) == \"sha\" && player2.hasValueTarget(card, false);\n          });\n          const numx = player2.countCards(\"h\", function(card) {\n            return get.type2(card, player2) == \"trick\";\n          });\n          num += Math.min(numx, Math.max(0, shas.length - player2.getCardUsable(\"sha\"))) * 0.65;\n          num += Math.min(\n            player2.getCardUsable(\"sha\") + numx,\n            shas.filter(function(card) {\n              return game.countPlayer(function(current) {\n                return player2.canUse(card, current) && get.effect(current, card, player2, player2) > 0;\n              }) > 1;\n            }).length\n          ) * 1.1;\n          const taos = Math.min(\n            player2.maxHp - player2.hp,\n            hs.filter(function(card) {\n              return cardx != card && get.name(card, player2) == \"tao\";\n            }).length\n          );\n          num += taos * player2.getDamagedHp() * 1.2;\n        } else if (get.type2(cardx) == \"trick\") {\n          Math.sqrt(\n            Math.min(\n              5,\n              player2.countCards(\"h\", function(card) {\n                return get.type(card, null, player2) == \"basic\";\n              })\n            )\n          );\n          num += hs.filter(function(card) {\n            return card != cardx && get.type2(card) == \"trick\" && player2.hasValueTarget(card);\n          }).length * 0.65;\n        } else {\n          num = 4;\n        }\n        return num * 1.5 - get.value(cardx);\n      }).forResult();\n      if (result.bool && result.cards && result.cards.length && get.type(result.cards[0]) != \"equip\") {\n        const name = get.type(result.cards[0]) == \"basic\" ? \"dcneifa_basic\" : \"dcneifa_trick\";\n        player.addTempSkill(name, \"phaseUseAfter\");\n        const num = Math.min(\n          5,\n          player.countCards(\"h\", function(cardx) {\n            const type = get.type(cardx, null, player);\n            return name == \"dcneifa_basic\" != (type == \"basic\") && type != \"equip\";\n          })\n        );\n        if (num > 0) {\n          player.addMark(name, num, false);\n        } else {\n          player.storage[name] = 0;\n        }\n      }\n    },\n    ai: {\n      threaten: 2.33\n    }\n  };"
+      },
+      {
+        "id": "tylongnu",
+        "text": "转换技，游戏开始时，你可以改变此转换技的状态。出牌阶段开始时，你可以摸一张牌并：阳：失去1点体力，然后此阶段内你可以将红色手牌当无距离限制的火【杀】使用或打出；阴：减少1点体力上限，然后此阶段内你可以将锦囊牌当无次数限制的雷【杀】使用或打出。",
+        "code": "skill = {\n    mark: true,\n    zhuanhuanji: true,\n    marktext: \"☯\",\n    intro: {\n      content(storage) {\n        if (storage) {\n          return \"出牌阶段开始时，你可以减少1点体力上限并摸一张牌，然后本阶段内你可以将锦囊牌当作无次数限制雷【杀】使用或打出\";\n        }\n        return \"锁定技，出牌阶段开始时，你可以失去1点体力并摸一张牌，然后本阶段内你可以将红色手牌当作无距离限制的火【杀】使用或打出\";\n      }\n    },\n    audio: \"nzry_longnu\",\n    trigger: {\n      player: \"phaseUseBegin\"\n    },\n    async content(event, trigger, player) {\n      player.changeZhuanhuanji(\"tylongnu\");\n      await player.draw();\n      if (!player.storage.tylongnu) {\n        await player.loseMaxHp();\n        player.addTempSkill(\"tylongnu_yang\", \"phaseUseAfter\");\n      } else {\n        await player.loseHp();\n        player.addTempSkill(\"tylongnu_yin\", \"phaseUseAfter\");\n      }\n    },\n    group: \"tylongnu_change\",\n    subSkill: {\n      change: {\n        audio: \"nzry_longnu\",\n        trigger: {\n          global: \"phaseBefore\",\n          player: \"enterGame\"\n        },\n        filter(event, player) {\n          return event.name !== \"phase\" || game.phaseNumber === 0;\n        },\n        prompt2(event, player) {\n          return `切换【龙怒】为状态${player.storage.tylongnu ? \"阴\" : \"阳\"}`;\n        },\n        check: () => Math.random() > 0.5,\n        async content(event, trigger, player) {\n          player.changeZhuanhuanji(\"tylongnu\");\n        }\n      },\n      yang: {\n        mod: {\n          cardUsable(card, player) {\n            if (card?.storage?.tylongnu) {\n              return Infinity;\n            }\n          }\n        },\n        charlotte: true,\n        locked: false,\n        audio: \"nzry_longnu\",\n        enable: [\"chooseToUse\", \"chooseToRespond\"],\n        filterCard(card, player) {\n          return get.type2(card) === \"trick\";\n        },\n        position: \"hes\",\n        viewAs: {\n          name: \"sha\",\n          nature: \"thunder\",\n          storage: {\n            tylongnu: true\n          }\n        },\n        viewAsFilter(player) {\n          if (!player.countCards(\"hes\", (card) => get.type2(card) === \"trick\")) {\n            return false;\n          }\n        },\n        prompt: \"将一张锦囊牌当雷【杀】使用或打出\",\n        check(card) {\n          const val = get.value(card);\n          return 5 - val;\n        },\n        ai: {\n          effect: {\n            target(card, player, target, current) {\n              if (get.tag(card, \"respondSha\") && current < 0) {\n                return 0.6;\n              }\n            }\n          },\n          respondSha: true\n        }\n      },\n      yin: {\n        mod: {\n          targetInRange(card) {\n            if (card?.storage?.tylongnu) {\n              return true;\n            }\n          }\n        },\n        charlotte: true,\n        locked: false,\n        audio: \"nzry_longnu\",\n        enable: [\"chooseToUse\", \"chooseToRespond\"],\n        filterCard(card, player) {\n          return get.color(card) === \"red\";\n        },\n        position: \"hs\",\n        viewAs: {\n          name: \"sha\",\n          nature: \"fire\",\n          storage: {\n            tylongnu: true\n          }\n        },\n        viewAsFilter(player) {\n          if (!player.countCards(\"hs\", { color: \"red\" })) {\n            return false;\n          }\n        },\n        prompt: \"将一张红色手牌当火【杀】使用或打出\",\n        check(card) {\n          const val = get.value(card);\n          return 5 - val;\n        },\n        ai: {\n          effect: {\n            target(card, player, target, current) {\n              if (get.tag(card, \"respondSha\") && current < 0) {\n                return 0.6;\n              }\n            }\n          },\n          respondSha: true\n        }\n      }\n    },\n    ai: {\n      fireAttack: true,\n      halfneg: true,\n      threaten: 1.05\n    }\n  };"
+      },
+      {
+        "id": "sbbenxi",
+        "text": "出牌阶段开始时，你可以弃置至少一张牌，然后你于此阶段获得如下效果：①你至其他角色距离-X；②当你使用的下一张基本牌或普通锦囊牌A选择目标后，你可以额外指定至多X名距离为1的角色为目标；③牌A结算结束后，若此牌造成过伤害，你摸五张牌（X为你以此法弃置的牌数）。",
+        "code": "skill = {\n    audio: 3,\n    trigger: { player: \"phaseUseBegin\" },\n    filter(event, player) {\n      return player.countDiscardableCards(player, \"he\") > 0;\n    },\n    logAudio: () => 1,\n    async cost(event, trigger, player) {\n      event.result = await player.chooseToDiscard(get.prompt2(event.skill), [1, Infinity], \"he\", \"allowChooseAll\", \"chooseonly\").set(\"ai\", (card) => {\n        var player2 = _status.event.player;\n        if (ui.selected.cards.length < _status.event.num) {\n          return 100 - (get.useful(card, player2) + player2.getUseValue(card) / 3);\n        }\n        return 0;\n      }).set(\n        \"num\",\n        (function() {\n          var count = 0;\n          var list = [], list2 = [];\n          var targets = game.filterPlayer((current) => get.distance(player, current) >= 1);\n          var cards2 = player.getCards(\"hs\", (card2) => {\n            return player.hasUseTarget(card2, false) && [\"basic\", \"trick\"].includes(get.type(card2, false, player)) && get.info(card2).allowMultiple != false;\n          });\n          var cards22 = player.getCards(\"he\").filter((i2) => lib.filter.cardDiscardable(i2, player, \"sbbenxi\")).sort((a, b) => {\n            return get.useful(a, player) + player.getUseValue(a) / 3 - (get.useful(b, player) + player.getUseValue(b) / 3);\n          });\n          for (var i = 0; i < cards22.length; i++) {\n            count = 0;\n            list = [];\n            for (var card of cards2) {\n              var num = i + 1;\n              if (cards22.slice(0, num).includes(card)) {\n                continue;\n              }\n              if (get.tag(card, \"damage\") && i > 0) {\n                count += get.effect(player, { name: \"draw\" }, player);\n              }\n              var targets2 = targets.filter((current) => {\n                return player.canUse(card, current, false) && get.distance(player, current) <= num && get.effect(current, card, player, player) > 0;\n              });\n              targets2 = targets2.map((target) => get.effect(target, card, player, player)).sort((a, b) => b - a);\n              targets2.slice(0, num).forEach((eff) => count += eff);\n              list.push(count - 1.2 * get.value(cards22[i]));\n            }\n            var val = list.sort((a, b) => b - a)[0];\n            if (!isNaN(val)) {\n              list2.push([val, i]);\n            }\n          }\n          list2 = list2.filter((i2) => i2[0] > 0);\n          if (!list2.length) {\n            return 0;\n          }\n          return list2.sort((a, b) => b[0] - a[0])[0][1];\n        })()\n      ).forResult();\n    },\n    async content(event, trigger, player) {\n      await player.discard(event.cards);\n      const num = event.cards.length;\n      player.addTempSkill(\"sbbenxi_effect\", \"phaseUseAfter\");\n      player.addTempSkill(\"sbbenxi_effect2\", \"phaseUseAfter\");\n      player.addMark(\"sbbenxi_effect2\", num, false);\n    },\n    subSkill: {\n      effect: {\n        audio: \"sbbenxi2.mp3\",\n        trigger: { player: \"useCard2\" },\n        forced: true,\n        charlotte: true,\n        direct: true,\n        onremove: true,\n        filter(event, player) {\n          var type = get.type(event.card, null, false);\n          return type == \"basic\" || type == \"trick\";\n        },\n        async content(event, trigger, player) {\n          var num = player.countMark(\"sbbenxi_effect2\");\n          player.removeSkill(\"sbbenxi_effect\");\n          player.addTempSkill(\"sbbenxi_effect3\", \"phaseUseAfter\");\n          player.markAuto(\"sbbenxi_effect3\", [trigger.card]);\n          var filter = function(event2, player2) {\n            var card = event2.card, info = get.info(card);\n            if (info.allowMultiple == false) {\n              return false;\n            }\n            if (event2.targets && !info.multitarget) {\n              if (game.hasPlayer(function(current) {\n                return !event2.targets.includes(current) && lib.filter.targetEnabled2(card, player2, current) && get.distance(player2, current) == 1;\n              })) {\n                return true;\n              }\n            }\n            return false;\n          };\n          if (!filter(trigger, player)) {\n            return;\n          }\n          var prompt = \"为\" + get.translation(trigger.card) + \"增加至多\" + get.cnNumber(num) + \"个距离为1的目标？\";\n          const result = await trigger.player.chooseTarget(get.prompt(\"sbbenxi_effect\"), prompt, [1, num], function(card, player2, target) {\n            var player2 = _status.event.player;\n            return !_status.event.targets.includes(target) && lib.filter.targetEnabled2(_status.event.card, player2, target) && get.distance(player2, target) == 1;\n          }).set(\"ai\", function(target) {\n            var trigger2 = _status.event.getTrigger();\n            var player2 = _status.event.player;\n            return get.effect(target, trigger2.card, player2, player2);\n          }).set(\"card\", trigger.card).set(\"targets\", trigger.targets).forResult();\n          if (!result.bool) {\n            return;\n          }\n          if (!event.isMine() && !event.isOnline()) {\n            await game.delayex();\n          }\n          player.logSkill(\"sbbenxi_effect\", result.targets);\n          game.log(result.targets, \"也成为了\", trigger.card, \"的目标\");\n          trigger.targets.addArray(result.targets);\n        },\n        ai: {\n          effect: {\n            target_use(card, player, target) {\n              if (player.canUse(card, target) && get.distance(player, target) != 1) {\n                return 1.2;\n              }\n            }\n          }\n        }\n      },\n      effect2: {\n        audio: \"sbbenxi3.mp3\",\n        trigger: {\n          global: \"useCardAfter\"\n        },\n        forced: true,\n        charlotte: true,\n        onremove: true,\n        filter(event, player) {\n          return player.getStorage(\"sbbenxi_effect3\").includes(event.card) && game.hasPlayer2((current) => {\n            return current.hasHistory(\"damage\", (evt) => {\n              return event.card == evt.card;\n            });\n          });\n        },\n        async content(event, trigger, player) {\n          await player.draw(5);\n        },\n        mod: {\n          aiOrder(player, card, num) {\n            var evt = _status.event.getParent(\"phaseUse\");\n            if (!evt || evt.player != player) {\n              return;\n            }\n            if (player.hasHistory(\"useCard\", (evtx) => {\n              return evtx.getParent(\"phaseUse\") == evt && [\"basic\", \"trick\"].includes(get.type(evtx.card));\n            })) {\n              return;\n            }\n            if (get.tag(card, \"damage\") || get.type(card) == \"equip\") {\n              return num + 10;\n            }\n          },\n          globalFrom(from, to, distance) {\n            return distance - from.countMark(\"sbbenxi_effect2\");\n          }\n        },\n        marktext: \"奔\",\n        intro: {\n          content(storage, player) {\n            var str = \"于此阶段至其他角色的距离-\" + storage;\n            if (player.hasSkill(\"sbbenxi_effect\")) {\n              str += \"；使用下一张基本牌或普通锦囊牌选择目标后，可以增加\" + get.cnNumber(storage) + \"个目标\";\n            }\n            return str;\n          }\n        }\n      },\n      effect3: {\n        forced: true,\n        charlotte: true,\n        popup: false,\n        onremove: true\n      }\n    }\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "选牌结果传递",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      },
+      {
+        "topic": "次数和阶段",
+        "source": "noname/library/element/content.js · useCard / useSkill",
+        "text": "使用牌计次与发动技能计次分别在 player.getStat().card 和 .skill。避免重复扣减，区分已不计次与未使用。临时记录需区分本回合和本出牌阶段，包括额外阶段。技能重置不应误清独立的历史记录。"
+      },
+      {
+        "topic": "注册与调用检查",
+        "source": "noname/library/index.js · cardEnabled 和 game.checkMod",
+        "text": "区分回调名称和可调用方法。实体牌启用限制走 game.checkMod，虚拟牌走当前选牌事件的 filterCard。若通过 chooseButton 返回 backup，需核对实际选中的实体牌，不能只验证入口。不要把 mod 字段当成 lib.filter 下的同名函数。"
+      },
+      {
+        "topic": "视为牌合法性",
+        "source": "noname/library/index.js · cardEnabled",
+        "text": "cardEnabled2 是 mod 钩子名，不能当作 lib.filter 上的方法。检查实体牌时可用 game.checkMod(card,player,'unchanged','cardEnabled2',player) 判定是否明确返回 false，虚拟牌仍要交给当前事件 filterCard。检查入口和 backup 选牌两个分支。"
+      },
+      {
+        "topic": "使用与打出",
+        "source": "noname/library/element/content.js · chooseToUse / chooseToRespond",
+        "text": "使用与打出是不同入口。只授予使用能力时不要自动开放 chooseToRespond。保留正常原牌路径，额外牌名要经当前事件的合法性过滤。选择是否可取消取决于‘可’和‘须’，chooseCard 的 selectCard 数量范围本身不能强制确认。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "player.chooseToDiscard",
+        "signature": "chooseToDiscard(params)"
+      },
+      {
+        "method": "get.type",
+        "signature": "type(obj, method, player)"
+      },
+      {
+        "method": "get.name",
+        "signature": "name(card, player)"
+      },
+      {
+        "method": "get.type2",
+        "signature": "type2(card, player)"
+      },
+      {
+        "method": "game.countPlayer",
+        "signature": "countPlayer(func, includeOut)"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "player.addMark",
+        "signature": "addMark(i, num, log)"
+      },
+      {
+        "method": "player.changeZhuanhuanji",
+        "signature": "changeZhuanhuanji(skill)"
+      },
+      {
+        "method": "player.loseMaxHp",
+        "signature": "loseMaxHp(params)"
+      },
+      {
+        "method": "player.loseHp",
+        "signature": "loseHp(num)"
+      },
+      {
+        "method": "get.tag",
+        "signature": "tag(item, tag, item2, bool)"
+      },
+      {
+        "method": "get.color",
+        "signature": "color(card, player)"
+      },
+      {
+        "method": "player.countDiscardableCards",
+        "signature": "countDiscardableCards(player, position, filter)"
+      },
+      {
+        "method": "get.prompt2",
+        "signature": "prompt2(skill, target, player)"
+      },
+      {
+        "method": "get.useful",
+        "signature": "useful(card, player)"
+      },
+      {
+        "method": "game.filterPlayer",
+        "signature": "filterPlayer(func, list, includeOut)"
+      },
+      {
+        "method": "get.distance",
+        "signature": "distance(from, to, method)"
+      },
+      {
+        "method": "player.getCards",
+        "signature": "getCards(position, filter)"
+      },
+      {
+        "method": "player.hasUseTarget",
+        "signature": "hasUseTarget(card, distance, includecard)"
+      },
+      {
+        "method": "get.info",
+        "signature": "info(item, player)"
+      },
+      {
+        "method": "player.getUseValue",
+        "signature": "getUseValue(card, distance, includecard)"
+      },
+      {
+        "method": "player.canUse",
+        "signature": "canUse(card, target, distance, includecard)"
+      },
+      {
+        "method": "player.discard",
+        "signature": "discard(params)"
+      },
+      {
+        "method": "player.countMark",
+        "signature": "countMark(i)"
+      },
+      {
+        "method": "player.removeSkill",
+        "signature": "removeSkill(skill)"
+      },
+      {
+        "method": "player.markAuto",
+        "signature": "markAuto(name2, info)"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "get.cnNumber",
+        "signature": "cnNumber(num, ordinal)"
+      },
+      {
+        "method": "get.prompt",
+        "signature": "prompt(skill, target, player)"
+      },
+      {
+        "method": "event.isMine",
+        "signature": "isMine()"
+      },
+      {
+        "method": "event.isOnline",
+        "signature": "isOnline()"
+      },
+      {
+        "method": "game.delayex",
+        "signature": "delayex(time = 1, time2 = 0)"
+      },
+      {
+        "method": "player.logSkill",
+        "signature": "logSkill(name2, targets, nature, logv, args)"
+      },
+      {
+        "method": "game.log",
+        "signature": "log()"
+      },
+      {
+        "method": "player.getStorage",
+        "signature": "getStorage(name2, defaultValue = [])"
+      },
+      {
+        "method": "game.hasPlayer2",
+        "signature": "hasPlayer2(func, includeOut)"
+      },
+      {
+        "method": "player.hasHistory",
+        "signature": "hasHistory(key, filter, last)"
+      },
+      {
+        "method": "player.hasSkill",
+        "signature": "hasSkill(skill, arg2, arg3, arg4)"
+      }
+    ]
+  },
+  {
+    "id": "trial9",
+    "description": "锁定技。出牌阶段开始时，你声明X并减X点体力上限（X∈[1,2]）。然后你选择一名攻击范围内的其他角色并选择一项：⒈获得该角色的X张牌。⒉视为对其使用X张【杀】。",
+    "refs": [
+      {
+        "id": "mbfengying",
+        "text": "限定技，出牌阶段，你可以选择一名角色并令其攻击范围内的所有其他角色各将一张手牌当【无中生有】对其使用。若该角色体力上限为全场最大，此回合结束时你获得一个额外的回合。",
+        "code": "skill = {\n    audio: 4,\n    logAudio: () => 2,\n    limited: true,\n    skillAnimation: true,\n    animationColor: \"thunder\",\n    enable: \"phaseUse\",\n    filterTarget: true,\n    async content(event, trigger, player) {\n      const { target, name } = event;\n      player.awakenSkill(name);\n      const targets = game.filterPlayer((i) => target.inRange(i));\n      await game.doAsyncInOrder(targets, async (source) => {\n        if (source.hasCards(\"hs\", (card) => lib.filter.targetEnabled2(get.autoViewAs({ name: \"wuzhong\" }, [card]), source, target))) {\n          await source.chooseToUse({ forced: true }).set(\"openskilldialog\", `奉迎：将一张手牌当做【无中生有】对${get.translation(target)}使用`).set(\"norestore\", true).set(\"_backupevent\", `${event.name}_backup`).set(\"custom\", {\n            add: {},\n            replace: { window() {\n            } }\n          }).backup(`${event.name}_backup`).set(\"targetRequired\", true).set(\"complexTarget\", true).set(\"complexSelect\", true).set(\"pre_target\", target);\n        }\n      });\n      if (target.isMaxMaxHp()) {\n        player.addTempSkill(event.name + \"_effect\");\n      }\n    },\n    ai: {\n      order: 10,\n      result: {\n        target(player, target) {\n          if (target.isMaxMaxHp()) {\n            return 2 + game.countPlayer((i) => target.inRange(i));\n          }\n          return game.countPlayer((i) => target.inRange(i));\n        }\n      }\n    },\n    subSkill: {\n      effect: {\n        audio: \"mbfengying\",\n        logAudio: () => [\"mbfengying3.mp3\", \"mbfengying4.mp3\"],\n        charlotte: true,\n        forced: true,\n        trigger: { global: \"phaseEnd\" },\n        async content(event, trigger, player) {\n          player.removeSkill(event.name);\n          player.insertPhase();\n        },\n        mark: true,\n        intro: { content: \"当前回合结束时获得一个额外回合\" }\n      },\n      backup: {\n        viewAs: { name: \"wuzhong\" },\n        filterCard(card) {\n          return get.itemtype(card) == \"card\";\n        },\n        position: \"hs\",\n        selectCard: 1,\n        check(card) {\n          return 6 - get.value(card);\n        },\n        filterTarget(card, player, target) {\n          if (target != get.event().pre_target) {\n            return false;\n          }\n          return lib.filter.targetEnabled2.call(this, card, player, target);\n        },\n        log: false\n      }\n    }\n  };"
+      },
+      {
+        "id": "yuyun",
+        "text": "锁定技，出牌阶段开始时，你失去1点体力或体力上限（不能减至1以下），然后选择至多X+1项（X为你已损失的体力值）：①摸两张牌；②对一名其他角色造成1点伤害，然后本回合对其使用【杀】无距离和次数限制；③本回合的手牌上限视为无限；④获得一名其他角色区域内的一张牌；⑤令一名其他角色将手牌摸至体力上限（最多摸至5）。",
+        "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseUseBegin\" },\n    locked: true,\n    async cost(event, trigger, player) {\n      if (player.maxHp <= 1) {\n        event.result = { bool: true, cost_data: 0 };\n      } else {\n        const result = await player.chooseControl(\"失去体力\", \"减体力上限\").set(\"prompt\", \"玉陨：请选择一项\").set(\"ai\", () => {\n          const player2 = get.player();\n          if (player2.hp < 2 || player2.getDamagedHp() > 2) {\n            return 1;\n          }\n          return 0;\n        }).forResult();\n        event.result = {\n          bool: true,\n          cost_data: result.index\n        };\n      }\n    },\n    async content(event, trigger, player) {\n      if (event.cost_data === 1) {\n        if (player.maxHp > 1) {\n          await player.loseMaxHp();\n        }\n      } else {\n        await player.loseHp();\n      }\n      const list = [\"选项一：摸两张牌\", \"选项二：对一名其他角色造成1点伤害，且本回合对其使用【杀】无距离和次数限制\", \"选项三：本回合手牌上限视为无限\", \"选项四：获得一名其他角色区域内的一张牌\", \"选项五：令一名其他角色将手牌数摸至体力上限（至多摸至五张）\"];\n      const num = Math.min(5, player.getDamagedHp() + 1);\n      const selected = [];\n      while (selected.length < num) {\n        const result = await player.chooseButton([\n          `玉陨：是否选择一项执行（剩余可选择${num - selected.length}项）？`,\n          [\n            list.map((item, i) => {\n              return [i, item];\n            }),\n            \"textbutton\"\n          ]\n        ]).set(\"filterButton\", (button) => {\n          return !get.event().selected.includes(button.link);\n        }).set(\"selected\", selected).set(\"ai\", (button) => {\n          const player2 = get.player();\n          switch (button.link) {\n            case 0:\n              return 2;\n            case 1:\n              return Math.max(\n                0.5,\n                player2.countCards(\"hs\", (card) => {\n                  return get.name(card) === \"sha\" && player2.hasValueTarget(card);\n                }) - player2.getCardUsable({ name: \"sha\" })\n              ) + Math.max.apply(\n                Math,\n                game.filterPlayer((current) => {\n                  return current !== player2;\n                }).map((target) => {\n                  return get.damageEffect(target, player2, player2);\n                })\n              );\n            case 2:\n              return player2.needsToDiscard() / 4;\n            case 3:\n              return 0.8 * Math.max.apply(\n                Math,\n                game.filterPlayer((current) => {\n                  return current !== player2 && current.hasCard((card) => lib.filter.canBeGained(card, current, player2), \"hej\");\n                }).map((target) => {\n                  return get.effect(target, { name: \"shunshou_copy\" }, player2, player2);\n                })\n              );\n            case 4: {\n              let num2 = 0;\n              for (const current of game.filterPlayer()) {\n                if (current !== player2 && get.attitude(player2, current) > 0) {\n                  const num22 = Math.min(5, current.maxHp) - current.countCards(\"h\");\n                  if (num22 > num2) {\n                    num2 = num22;\n                  }\n                }\n              }\n              return num2 * 0.8;\n            }\n          }\n        }).forResult();\n        if (result?.bool) {\n          const choice = result.links[0];\n          selected.add(choice);\n          game.log(player, \"选择了\", \"#g【玉陨】\", \"的\", `#y选项${get.cnNumber(1 + choice, true)}`);\n          switch (choice) {\n            case 0:\n              await player.draw(2);\n              break;\n            case 1: {\n              if (game.hasPlayer((current) => current !== player)) {\n                const result2 = await player.chooseTarget(lib.filter.notMe, true, \"请选择一名其他角色，你对其造成1点伤害且本回合你对其使用【杀】无距离和次数限制\").set(\"ai\", (target) => {\n                  const player2 = get.player();\n                  return get.damageEffect(target, player2, player2);\n                }).forResult();\n                if (result2?.bool) {\n                  const target = result2.targets[0];\n                  player.line(target, \"green\");\n                  await target.damage();\n                  player.markAuto(\"yuyun_sha\", [target]);\n                  player.addTempSkill(\"yuyun_sha\");\n                }\n              }\n              break;\n            }\n            case 2:\n              player.addTempSkill(\"yuyun_114514\");\n              break;\n            case 3: {\n              if (game.hasPlayer((current) => {\n                return current !== player && current.hasGainableCards(player, \"hej\");\n              })) {\n                const result2 = await player.chooseTarget(true, \"获得一名其他角色区域内的一张牌\", (card, player2, current) => {\n                  return current !== player2 && current.hasGainableCards(player2, \"hej\");\n                }).set(\"ai\", (target) => {\n                  const player2 = get.player();\n                  return get.effect(target, { name: \"shunshou_copy\" }, player2, player2);\n                }).forResult();\n                if (result2?.bool) {\n                  const target = result2.targets[0];\n                  player.line(target, \"green\");\n                  await player.gainPlayerCard(target, \"hej\", true);\n                }\n              }\n              break;\n            }\n            case 4: {\n              if (game.hasPlayer((current) => {\n                return current !== player && current.countCards(\"h\") < Math.min(5, current.maxHp);\n              })) {\n                const result2 = await player.chooseTarget(true, \"令一名其他角色将手牌数摸至体力上限\", (card, player2, current) => {\n                  return current !== player2 && current.countCards(\"h\") < Math.min(5, current.maxHp);\n                }).set(\"ai\", (target) => {\n                  const player2 = get.player();\n                  let att = get.attitude(player2, target);\n                  if (target.hasSkillTag(\"nogain\")) {\n                    att /= 6;\n                  }\n                  if (att > 2) {\n                    return Math.min(5, target.maxHp) - target.countCards(\"h\");\n                  }\n                  return att / 3;\n                }).forResult();\n                if (result2?.bool) {\n                  const target = result2.targets[0];\n                  player.line(target, \"green\");\n                  await target.drawTo(Math.min(5, target.maxHp));\n                }\n              }\n              break;\n            }\n          }\n        } else {\n          break;\n        }\n      }\n    },\n    subSkill: {\n      114514: {\n        mod: {\n          maxHandcardFinal(player, num) {\n            return 114514;\n          }\n        },\n        charlotte: true,\n        mark: true,\n        intro: { content: \"本回合手牌上限无限\" }\n      },\n      sha: {\n        mod: {\n          cardUsableTarget(card, player, target) {\n            if (card.name === \"sha\" && player.getStorage(\"yuyun_sha\").includes(target)) {\n              return Infinity;\n            }\n          },\n          targetInRange(card, player, target) {\n            if (card.name === \"sha\" && player.getStorage(\"yuyun_sha\").includes(target)) {\n              return true;\n            }\n          }\n        },\n        charlotte: true,\n        onremove: true,\n        intro: { content: \"本回合对$使用【杀】无距离和次数限制\" }\n      }\n    }\n  };"
+      },
+      {
+        "id": "twgongsun",
+        "text": "锁定技。出牌阶段开始时，你选择攻击范围内的一名其他角色并选择一种花色，直至你的下个回合开始前或你死亡时，你与其均无法使用、打出或弃置该花色的手牌。",
+        "code": "skill = {\n    audio: \"gongsun\",\n    trigger: { player: \"phaseUseBegin\" },\n    locked: true,\n    filter(event2, player2) {\n      return game.hasPlayer((current) => player2.inRange(current));\n    },\n    async cost(event2, trigger, player2) {\n      const result = await player2.chooseButtonTarget({\n        createDialog: [\n          \"共损：选择一名攻击范围内的其他角色，封印一种花色\",\n          [\n            lib.suit.map((suit) => {\n              return [\"\", \"\", `lukai_${suit}`];\n            }),\n            \"vcard\"\n          ]\n        ],\n        filterTarget(card, player3, target) {\n          return player3 != target && player3.inRange(target);\n        },\n        forced: true,\n        ai1(button) {\n          return Math.random();\n        },\n        ai2(target) {\n          const player3 = get.player();\n          return -get.attitude(player3, target) * (1 + target.countCards(\"h\"));\n        }\n      }).forResult();\n      if (!result?.bool || !result.links?.length || !result.targets?.length) {\n        return;\n      }\n      event2.result = {\n        bool: true,\n        targets: result.targets,\n        cost_data: result.links[0][2]\n      };\n    },\n    async content(event2, trigger, player2) {\n      const target = event2.targets[0], suit = event2.cost_data.slice(6), skill = `${event2.name}_shadow`;\n      player2.popup(suit + 2, \"soil\");\n      game.log(player2, \"选择了\", suit + 2);\n      player2.addTempSkill(skill, { player: [\"phaseBegin\", \"die\"] });\n      player2.markAuto(skill, [[target, suit]]);\n    },\n    subSkill: {\n      shadow: {\n        marktext: \"损\",\n        onremove: true,\n        intro: {\n          content(shadow) {\n            if (!shadow?.length) {\n              return \"无效果\";\n            }\n            return shadow.map((list) => `${get.translation(list[0])}：${get.translation(list[1])}`).join(\"<br>\");\n          }\n        },\n        global: \"twgongsun_shadow2\"\n      },\n      shadow2: {\n        mod: {\n          cardEnabled(card, player2) {\n            const suits = [];\n            game.countPlayer((current) => {\n              const list = current.getStorage(\"twgongsun_shadow\");\n              if (!list?.length) {\n                return false;\n              }\n              list.forEach((info) => {\n                if (info[0] == player2 || current == player2) {\n                  suits.add(info[1]);\n                }\n              });\n            });\n            const hs = player2.getCards(\"h\", (card2) => suits.includes(get.suit(card2, player2))), cards2 = [card];\n            if (card.cards && Array.isArray(card.cards)) {\n              cards2.addArray(card.cards);\n            }\n            if (cards2.containsSome(...hs)) {\n              return false;\n            }\n          },\n          cardRespondable(card, player2) {\n            return lib.skill.twgongsun_shadow2.mod.cardEnabled.apply(this, arguments);\n          },\n          cardSavable(card, player2) {\n            return lib.skill.twgongsun_shadow2.mod.cardEnabled.apply(this, arguments);\n          },\n          cardDiscardable(card, player2) {\n            const suits = [];\n            game.countPlayer((current) => {\n              const list = current.getStorage(\"twgongsun_shadow\");\n              if (!list?.length) {\n                return false;\n              }\n              list.forEach((info) => {\n                if (info[0] == player2 || current == player2) {\n                  suits.add(info[1]);\n                }\n              });\n            });\n            if (suits.includes(get.suit(card, player2))) {\n              return false;\n            }\n          }\n        }\n      }\n    }\n  };"
+      },
+      {
+        "id": "junkliantao",
+        "text": "出牌阶段开始时，你可以令一名其他角色选择一个颜色，然后你展示所有手牌并依次将此颜色的手牌当作【决斗】对其使用直到有一方进入濒死状态，然后你摸X张牌（X为你本次以此法造成的伤害数）。若其未因本次技能结算受到伤害，你摸一张牌，本回合手牌上限+1且本回合你不能使用【杀】。",
+        "code": "skill = {\n    audio: \"olliantao\",\n    inherit: \"olliantao\"\n  };"
+      }
+    ],
+    "notes": [
+      {
+        "topic": "强制触发",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"
+      },
+      {
+        "topic": "选牌结果传递",
+        "source": "noname/library/element/content.js · trigger",
+        "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+      },
+      {
+        "topic": "注册字段",
+        "source": "noname/game/index.js · finishSkill",
+        "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+      },
+      {
+        "topic": "牌源",
+        "source": "noname/get/index.js · cardPile / cardPile2",
+        "text": "get.cardPile(predicate) 默认先摸牌堆再弃牌堆；get.cardPile2(predicate) 只查摸牌堆。未限定来源的检索可用前者，明确从牌堆获得用后者。可选集合要与检索范围一致，可读取 ui.cardPile 和 ui.discardPile 的 childNodes。lib.inpile 是牌名目录，不代表当前有实体牌。多次查找须排除已选实体及按要求去重。"
+      },
+      {
+        "topic": "注册与调用检查",
+        "source": "noname/library/index.js · cardEnabled 和 game.checkMod",
+        "text": "区分回调名称和可调用方法。实体牌启用限制走 game.checkMod，虚拟牌走当前选牌事件的 filterCard。若通过 chooseButton 返回 backup，需核对实际选中的实体牌，不能只验证入口。不要把 mod 字段当成 lib.filter 下的同名函数。"
+      },
+      {
+        "topic": "视为牌合法性",
+        "source": "noname/library/index.js · cardEnabled",
+        "text": "cardEnabled2 是 mod 钩子名，不能当作 lib.filter 上的方法。检查实体牌时可用 game.checkMod(card,player,'unchanged','cardEnabled2',player) 判定是否明确返回 false，虚拟牌仍要交给当前事件 filterCard。检查入口和 backup 选牌两个分支。"
+      },
+      {
+        "topic": "使用与打出",
+        "source": "noname/library/element/content.js · chooseToUse / chooseToRespond",
+        "text": "使用与打出是不同入口。只授予使用能力时不要自动开放 chooseToRespond。保留正常原牌路径，额外牌名要经当前事件的合法性过滤。选择是否可取消取决于‘可’和‘须’，chooseCard 的 selectCard 数量范围本身不能强制确认。"
+      }
+    ],
+    "interfaces": [
+      {
+        "method": "player.awakenSkill",
+        "signature": "awakenSkill(skill, nounmark)"
+      },
+      {
+        "method": "game.filterPlayer",
+        "signature": "filterPlayer(func, list, includeOut)"
+      },
+      {
+        "method": "player.inRange",
+        "signature": "inRange(to)"
+      },
+      {
+        "method": "game.doAsyncInOrder",
+        "signature": "async doAsyncInOrder(targets, asyncFunc, sort)"
+      },
+      {
+        "method": "player.hasCards",
+        "signature": "hasCards(position, filter)"
+      },
+      {
+        "method": "get.autoViewAs",
+        "signature": "autoViewAs(card, cards, owner)"
+      },
+      {
+        "method": "player.chooseToUse",
+        "signature": "chooseToUse(params)"
+      },
+      {
+        "method": "get.translation",
+        "signature": "translation(str, arg)"
+      },
+      {
+        "method": "player.isMaxMaxHp",
+        "signature": "isMaxMaxHp(only, filter)"
+      },
+      {
+        "method": "player.addTempSkill",
+        "signature": "addTempSkill(skill, expire, checkConflict)"
+      },
+      {
+        "method": "game.countPlayer",
+        "signature": "countPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.removeSkill",
+        "signature": "removeSkill(skill)"
+      },
+      {
+        "method": "player.insertPhase",
+        "signature": "insertPhase(skill, insert)"
+      },
+      {
+        "method": "get.itemtype",
+        "signature": "itemtype(obj)"
+      },
+      {
+        "method": "get.value",
+        "signature": "value(card, player, method)"
+      },
+      {
+        "method": "get.event",
+        "signature": "event()"
+      },
+      {
+        "method": "player.chooseControl",
+        "signature": "chooseControl(params)"
+      },
+      {
+        "method": "get.player",
+        "signature": "player()"
+      },
+      {
+        "method": "player.loseMaxHp",
+        "signature": "loseMaxHp(params)"
+      },
+      {
+        "method": "player.loseHp",
+        "signature": "loseHp(num)"
+      },
+      {
+        "method": "player.getDamagedHp",
+        "signature": "getDamagedHp(raw)"
+      },
+      {
+        "method": "player.chooseButton",
+        "signature": "chooseButton(params)"
+      },
+      {
+        "method": "get.name",
+        "signature": "name(card, player)"
+      },
+      {
+        "method": "get.damageEffect",
+        "signature": "damageEffect(target, player, viewer, nature)"
+      },
+      {
+        "method": "get.effect",
+        "signature": "effect(target, card, player, player2, linking)"
+      },
+      {
+        "method": "get.attitude",
+        "signature": "attitude(from, to)"
+      },
+      {
+        "method": "game.log",
+        "signature": "log()"
+      },
+      {
+        "method": "get.cnNumber",
+        "signature": "cnNumber(num, ordinal)"
+      },
+      {
+        "method": "player.draw",
+        "signature": "draw(params)"
+      },
+      {
+        "method": "game.hasPlayer",
+        "signature": "hasPlayer(func, includeOut)"
+      },
+      {
+        "method": "player.chooseTarget",
+        "signature": "chooseTarget(params)"
+      },
+      {
+        "method": "player.line",
+        "signature": "line(target, config)"
+      },
+      {
+        "method": "player.damage",
+        "signature": "damage(params)"
+      },
+      {
+        "method": "player.markAuto",
+        "signature": "markAuto(name2, info)"
+      },
+      {
+        "method": "player.gainPlayerCard",
+        "signature": "gainPlayerCard(params)"
+      },
+      {
+        "method": "player.hasSkillTag",
+        "signature": "hasSkillTag(tag, hidden, arg, globalskill)"
+      },
+      {
+        "method": "player.countCards",
+        "signature": "countCards(position, filter)"
+      },
+      {
+        "method": "player.drawTo",
+        "signature": "drawTo(num, args)"
+      },
+      {
+        "method": "player.getStorage",
+        "signature": "getStorage(name2, defaultValue = [])"
+      },
+      {
+        "method": "get.suit",
+        "signature": "suit(card, player)"
+      }
+    ]
+  }
+]

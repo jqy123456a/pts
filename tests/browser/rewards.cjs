@@ -39,7 +39,9 @@ withEngine(inject, async (page, url) => {
 	await page.setViewportSize({ width: 800, height: 600 });
 	await page.goto(url, { waitUntil: "commit" });
 	await page.locator(".pts2-mbtn.primary").click();
+	await page.locator(".pts-roster .button.character").first().waitFor({state:"attached"});
 	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	await page.locator(".pts-deploy").click();
 	const names = await page.evaluate(() => {
 		const { BAL, lib } = window.ptsTest;
 		return Object.values(BAL.rewards.skills).flat().map(id =>
@@ -87,14 +89,25 @@ withEngine(inject, async (page, url) => {
 			game.ptsShowReward();
 		}, choice);
 		await cards.first().click();
-		assert.equal((await load()).rewardPending, null);
+		if (choice.key !== "transform") assert.equal((await load()).rewardPending, null);
 	}
 	await pick({ key: "gold", amount: 100 });
 	assert.equal((await load()).gold, start.gold + 100);
 	await pick({ key: "transform", amount: 1 });
 	assert.equal(await page.locator(".pts-pair").count(), 3);
+	const preview = (await load()).rewardPending.options[0].pairs;
+	assert.equal(preview.length,3);
+	assert.match(await page.locator(".pts-pair").first().innerText(),/初始牌堆来源 [1-9]\d* 张/);
+	await page.keyboard.press("Escape");
+	await page.getByText("查看本局成长",{exact:true}).click();
+	await page.getByText("返回选择",{exact:true}).click();
+	await page.keyboard.press("Escape");
+	await page.keyboard.press("Escape");
+	assert.deepEqual((await load()).rewardPending.options[0].pairs,preview);
+	await cards.first().click();
 	await page.locator(".pts-pair").first().click();
-	assert.equal((await load()).conversions.length, 1);
+	assert.deepEqual((await load()).conversions,[preview[0]]);
+	assert.equal((await load()).rewardPending, null);
 	await pick({ key: "maxHp", amount: 1 });
 	assert.equal((await load()).hp, 2 + heal.amount);
 	// 小窗口展示长技能，跳过时检查剩余体力和已入账的金币。
@@ -121,10 +134,19 @@ withEngine(inject, async (page, url) => {
 		return scroll && scroll.clientHeight >= scroll.scrollHeight - 4;
 	});
 	if (process.env.PTS_REWARD_SCREENSHOT) await page.screenshot({path: process.env.PTS_REWARD_SCREENSHOT});
-	await page.locator(".pts2-rewards .pts2-foot button").click();
+	await page.getByText("跳过 +40 金币",{exact:true}).click();
+	// 领取已经生效但尚未写入时，只重试保存，不再触发补偿。
+	await page.evaluate(() => {
+		const {game} = window.ptsTest;
+		const save = game.ptsSaveRun;
+		game.ptsSaveRun = () => { game.ptsSaveRun = save; return false; };
+	});
+	await page.getByText("确认跳过",{exact:true}).click();
+	assert.ok((await load()).rewardPending);
+	await page.getByText("重试保存",{exact:true}).click();
 	const skipped = await load();
 	assert.deepEqual(skipped.skills, []);
-	assert.equal(skipped.gold, start.gold + 275);
+	assert.equal(skipped.gold, start.gold + 315);
 	assert.deepEqual([skipped.hp, skipped.hpMax], [3, 5]);
 	await pick({ key: "maxHp", amount: 1 });
 	for (const key of ["opening", "opening", "opening", "draw", "sha"]) await pick({ key, amount: 1 });

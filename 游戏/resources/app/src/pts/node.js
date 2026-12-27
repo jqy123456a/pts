@@ -3,6 +3,7 @@
 import { game, lib } from "noname";
 import { toast, renderMap } from "./map/ui.js";
 import { BAL } from "./balance.js";
+import { restAtCamp } from "./supply.js";
 import { skillCandidates } from "./reward.js";
 import { enterShop, lateShopDue } from "./shop.js";
 import { showEventScreen, showEventChoices } from "./event_screen.js";
@@ -18,7 +19,7 @@ export function showPendingEvent(state) {
 		game.ptsOfferShop();
 		return;
 	}
-	showEventChoices(ev, eventOptions(state, ev, lib), key => {
+	showEventChoices(state, ev, eventOptions(state, ev, lib), key => {
 		if (state.eventPending !== ev.id) return;
 		const msg = applyEventOption(state, ev, key, Math.random, lib);
 		state.eventPending = null;
@@ -38,7 +39,7 @@ export function enterNode(state, l, c, node, edges) {
 		return false;
 	}
 	const enemies = ["battle", "elite", "boss"].includes(node.type)
-		? game.ptsPickEnemies(node.type, l, state.hero, state.seed) : null;
+		? game.ptsPickEnemies(node.type, l, state.hero, state.seed, state.difficulty) : null;
 	if (enemies && !enemies.length) {
 		toast("没有可用敌将，请检查武将包设置");
 		return false;
@@ -49,10 +50,11 @@ export function enterNode(state, l, c, node, edges) {
 	let screenTitle = null;
 	let screenMsg = null;
 	if (type === "rest") {
-		const before = state.hp;
-		state.hp = Math.min(state.hpMax, before + BAL.rest.heal);
+		const { heal, gold, opening } = restAtCamp(state, l);
 		screenTitle = "🔥 篝火";
-		screenMsg = before === state.hp ? "体力已满" : "回复 " + (state.hp - before) + " 点体力，当前 " + state.hp + "/" + state.hpMax;
+		screenMsg = heal ? "回复 " + heal + " 点体力，当前 " + state.hp + "/" + state.hpMax
+			: opening ? "体力已满，首领战初始手牌 +" + opening
+			: gold ? "体力已满，整理物资获得 " + gold + " 金币" : "体力已满";
 	} else if (type === "chest") {
 		screenTitle = "🎁 宝箱";
 		screenMsg = chestResolve(state);

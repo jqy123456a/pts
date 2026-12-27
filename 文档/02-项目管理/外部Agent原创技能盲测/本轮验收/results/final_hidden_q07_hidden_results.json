@@ -1,0 +1,132 @@
+[
+  {
+    "i": 6,
+    "j": 1,
+    "id": "pts_lab_07",
+    "split": "hidden",
+    "name": "H01 第三种花色刚出现时不得立即觉醒",
+    "tag": "final_hidden_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "maxHpAfterThird": 4,
+      "handAfterThird": 0,
+      "recordedAfterThird": 3,
+      "maxHp": 3,
+      "hp": 3,
+      "hand": 2,
+      "recorded": 0
+    },
+    "expected": {
+      "maxHpAfterThird": 4,
+      "handAfterThird": 0,
+      "recordedAfterThird": 3,
+      "maxHp": 3,
+      "hp": 3,
+      "hand": 2,
+      "recorded": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3480
+  },
+  {
+    "i": 6,
+    "j": 2,
+    "id": "pts_lab_07",
+    "split": "hidden",
+    "name": "H02 上限为1时保留记录，恢复到2后下个准备阶段可觉醒",
+    "tag": "final_hidden_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "maxHpAfterLow": 1,
+      "hpAfterLow": 1,
+      "handAfterLow": 0,
+      "recordedAfterLow": 3,
+      "maxHp": 1,
+      "hp": 1,
+      "hand": 2,
+      "recorded": 0
+    },
+    "expected": {
+      "maxHpAfterLow": 1,
+      "hpAfterLow": 1,
+      "handAfterLow": 0,
+      "recordedAfterLow": 3,
+      "maxHp": 1,
+      "hp": 1,
+      "hand": 2,
+      "recorded": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3626
+  },
+  {
+    "i": 6,
+    "j": 3,
+    "id": "pts_lab_07",
+    "split": "hidden",
+    "name": "H03 同一回合先红后黑再黑只补一，下一实际回合重新计次",
+    "tag": "final_hidden_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "handAfterRed": 4,
+      "handAfterFirstBlack": 4,
+      "handAfterSecondBlack": 3,
+      "handAfterNextTurnBlack": 4,
+      "maxHp": 3,
+      "hp": 3
+    },
+    "expected": {
+      "handAfterRed": 4,
+      "handAfterFirstBlack": 4,
+      "handAfterSecondBlack": 3,
+      "handAfterNextTurnBlack": 4,
+      "maxHp": 3,
+      "hp": 3
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 4663
+  },
+  {
+    "i": 6,
+    "j": 4,
+    "id": "pts_lab_07",
+    "split": "hidden",
+    "name": "H04 准备阶段跳过不觉醒，已觉醒后再进准备阶段不重复减上限",
+    "tag": "final_hidden_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "afterSkipMaxHp": 4,
+      "afterSkipRecorded": 3,
+      "afterSkipHand": 0,
+      "afterAwakenMaxHp": 3,
+      "afterAwakenHand": 2,
+      "afterAwakenRecorded": 0,
+      "maxHp": 3,
+      "hp": 3,
+      "hand": 2,
+      "recorded": 0
+    },
+    "expected": {
+      "afterSkipMaxHp": 4,
+      "afterSkipRecorded": 3,
+      "afterSkipHand": 0,
+      "afterAwakenMaxHp": 3,
+      "afterAwakenHand": 2,
+      "afterAwakenRecorded": 0,
+      "maxHp": 3,
+      "hp": 3,
+      "hand": 2,
+      "recorded": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2308
+  }
+]

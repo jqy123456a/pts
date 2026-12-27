@@ -1,0 +1,306 @@
+{
+  "id": "pts_lab_02",
+  "name": "砚潮",
+  "text": "摸牌阶段开始时，你可以放弃此阶段的正常摸牌，改为亮出牌堆顶至多四张牌。你须选择其中两张花色不同的牌获得。若不存在合法牌对，改为获得其中点数最小的一张，同点由你选。其余牌由你任意排序放回牌堆顶。若实际获得的两张牌点数之和恰好为 13，你可以指定一名其他角色摸一张，须在回置完毕后摸。拒绝替换时照常摸牌。取牌走引擎原有补堆逻辑，最终没有牌则结束。",
+  "references": [
+    {
+      "id": "stdzhengjing",
+      "name": "整经",
+      "text": "摸牌阶段开始时，你可以展示你的所有手牌和牌堆顶等量张牌（至多三张），你将其中一种花色的牌交给一名其他角色，然后你获得其余牌。",
+      "events": [
+        "player.phaseDrawBegin"
+      ],
+      "flags": [],
+      "targets": [
+        "摸牌阶段"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/sixiang.js",
+      "line": 1625,
+      "code": "skill = {\n    audio: \"zhengjing\",\n    trigger: { player: \"phaseDrawBegin\" },\n    filter(event, player) {\n      return player.countCards(\"h\");\n    },\n    async content(event, trigger, player) {\n      const hs = player.getCards(\"h\");\n      const top = get.cards(Math.min(3, hs.length), true);\n      const cards2 = hs.concat(top);\n      await player.showCards(cards2, get.translation(player) + \"发动了【整经】\").set(\"customButton\", (button) => {\n        if (!get.owner(button.link)) {\n          button.node.gaintag.innerHTML = \"牌堆顶\";\n        }\n      }).set(\"delay_time\", Math.min(4, cards2.length * 1.5));\n      if (game.hasPlayer((target) => target != player)) {\n        const map = Object.groupBy(cards2, (i) => get.suit(i, player));\n        const list = get.addNewRowList(cards2, \"suit\", player);\n        const result = await player.chooseButtonTarget({\n          createDialog: [\n            [\n              [[`整经：选择一名其他角色令其获得其中一种花色的牌`], \"addNewRow\"],\n              [\n                (dialog) => {\n                  dialog.classList.add(\"fullheight\");\n                  dialog.forcebutton = false;\n                  dialog._scrollset = false;\n                },\n                \"handle\"\n              ],\n              list.map((item) => [Array.isArray(item) ? item : [item], \"addNewRow\"])\n            ]\n          ],\n          forced: true,\n          filterTarget: lib.filter.notMe,\n          filterButton(button) {\n            return button.links.length > 0;\n          },\n          ai1(button) {\n            const player2 = get.player();\n            if (!game.hasPlayer((current) => player2 != current && get.attitude(player2, current) > 0)) {\n              return button.links.length;\n            }\n            return 1 / button.links.length;\n          },\n          ai2(target) {\n            const att = get.attitude(get.player(), target);\n            if (att > 0) {\n              return att / (1 + target.countCards(\"h\"));\n            } else {\n              return att / 100;\n            }\n          }\n        }).forResult();\n        if (result?.links?.length && result.targets?.length) {\n          const suit = result.links[0];\n          const target = result.targets[0];\n          cards2.removeArray(map[suit]);\n          player.line(target);\n          await target.gain(map[suit]).set(\"giver\", player).set(\n            \"given\",\n            map[suit].filter((i) => hs.includes(i))\n          ).set(\"animate\", (event2) => {\n            const player2 = event2.player;\n            const giver = event2.giver;\n            const cards3 = event2.cards;\n            const given = event2.given;\n            const top2 = cards3.removeArray(given);\n            if (given.length) {\n              giver.$give(given, player2);\n            }\n            if (top2.length) {\n              player2.$gain2(top2, true);\n            }\n            return 500;\n          });\n        }\n      }\n      await player.gain(cards2, \"gain2\");\n    }\n  };"
+    },
+    {
+      "id": "xinxingluan",
+      "name": "兴乱",
+      "text": "每回合限一次。当你于出牌阶段内使用牌结算结束后，你可选择一项：①观看牌堆中的两张点数为6的牌并获得其中一张（没有则改为摸六张牌）；②令一名其他角色弃置一张点数为6的牌或交给你一张牌；③获得场上的一张点数为6的牌。",
+      "events": [
+        "player.useCardAfter"
+      ],
+      "flags": [
+        "cost"
+      ],
+      "targets": [
+        "摸牌"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/sp2.js",
+      "line": 9511,
+      "code": "skill = {\n    audio: \"xinfu_xingluan\",\n    usable: 1,\n    trigger: { player: \"useCardAfter\" },\n    filter(event, player) {\n      return player.isPhaseUsing();\n    },\n    async cost(event, trigger, player) {\n      const choiceList = [\"观看牌堆中两张点数为6的牌并获得其中一张\", \"令一名其他角色弃置一张点数为6的牌或交给你一张牌\", \"获得场上一张点数为6的牌\"];\n      const choices = [\"选项一\"];\n      if (game.hasPlayer((current) => current !== player && current.countCards(\"he\") > 0)) {\n        choices.push(\"选项二\");\n      } else {\n        choiceList[1] = `<span style=\"opacity:0.5\">${choiceList[1]}</span>`;\n      }\n      if (game.hasPlayer((current) => current.hasCard((card) => get.number(card) === 6 && lib.filter.canBeGained(card, current, player), \"ej\"))) {\n        choices.push(\"选项三\");\n      } else {\n        choiceList[2] = `<span style=\"opacity:0.5\">${choiceList[2]}</span>`;\n      }\n      const result = await player.chooseControl({\n        controls: [...choices, \"cancel2\"],\n        choiceList,\n        prompt: get.prompt(event.skill),\n        ai: () => {\n          if (game.hasPlayer((current) => {\n            if (current === player) {\n              return false;\n            }\n            const att = -get.sgn(get.attitude(player, current) - 0.1);\n            return current.hasCard((card) => get.number(card) === 6 && lib.filter.canBeGained(card, current, player) && get.sgn(get.useful(card, current)) === att, \"ej\");\n          })) {\n            return \"选项三\";\n          }\n          if (game.hasPlayer((target) => {\n            if (target === player) {\n              return false;\n            }\n            const att = get.attitude(player, target);\n            return att < 0 && target.countCards(\"he\") > 0 && !target.hasCard((card) => get.value(card, target) <= 0, \"he\");\n          })) {\n            return \"选项二\";\n          }\n          return \"选项一\";\n        }\n      }).forResult();\n      if (result.control === \"cancel2\") {\n        return;\n      }\n      const results = { bool: true, cost_data: { index: choices.indexOf(result.control) } };\n      if (results.cost_data.index === 1) {\n        const { targets } = await player.chooseTarget({\n          prompt: \"令一名其他角色弃置一张点数为6的牌，否则交给你一张牌\",\n          forced: true,\n          filterTarget: (_card, player2, current) => current !== player2 && current.countCards(\"he\") > 0,\n          ai: (target) => {\n            const att = get.attitude(player, target);\n            if (att >= 0) {\n              return 0;\n            }\n            if (!target.hasCard((card) => get.value(card, target) <= 0, \"he\")) {\n              return -att / Math.sqrt(target.countCards(\"he\"));\n            }\n            return 0;\n          }\n        }).forResult();\n        results.targets = targets;\n      } else if (results.cost_data.index === 2) {\n        const { targets } = await player.chooseTarget({\n          prompt: \"获得一名角色装备区或判定区内点数为6的牌\",\n          forced: true,\n          filterTarget: (_card, player2, current) => current.hasCard((card) => get.number(card) === 6 && lib.filter.canBeGained(card, current, player2), \"ej\"),\n          ai: (target) => {\n            const att = -get.sgn(get.attitude(player, target) - 0.1);\n            const cards2 = target.getCards(\"ej\", (card) => get.number(card) === 6 && lib.filter.canBeGained(card, target, player));\n            let max = 0;\n            for (const card of cards2) {\n              const num = get.useful(card, target) * att;\n              if (num > max) {\n                max = num;\n              }\n              return max;\n            }\n          }\n        }).forResult();\n        results.targets = targets;\n      }\n      event.result = results;\n    },\n    async content(event, trigger, player) {\n      const { index } = event.cost_data;\n      if (index === 2) {\n        const target = event.targets[0];\n        await player.gainPlayerCard({\n          target,\n          position: \"ej\",\n          forced: true,\n          filterButton: (button) => get.number(button.link) === 6\n        });\n        return;\n      }\n      if (index === 1) {\n        const target = event.targets[0];\n        const discardResult = await target.chooseToDiscard({\n          position: \"he\",\n          prompt: `弃置一张点数为6的牌，否则交给${get.translation(player)}一张牌`,\n          filterCard: (card) => get.number(card) === 6,\n          ai: (card) => 8 - get.value(card)\n        }).forResult();\n        if (discardResult.bool) {\n          return;\n        }\n        const giveResult = await target.chooseCard({\n          position: \"he\",\n          forced: true,\n          prompt: `交给${get.translation(player)}一张牌`\n        }).forResult();\n        if (giveResult.bool) {\n          await target.give(giveResult.cards, player, \"giveAuto\");\n        }\n        return;\n      }\n      const cards2 = [];\n      for (let i = 0; i < 2; i++) {\n        const card = get.cardPile2((card2) => !cards2.includes(card2) && get.number(card2) === 6);\n        if (!card) {\n          break;\n        }\n        cards2.push(card);\n      }\n      if (!cards2.length) {\n        await player.draw(6);\n        return;\n      }\n      let gainCards = cards2;\n      if (cards2.length > 1) {\n        const buttonResult = await player.chooseButton({\n          createDialog: [\"兴乱：选择获得其中一张\", cards2],\n          forced: true,\n          ai: (button) => get.value(button.link, player)\n        }).forResult();\n        if (!buttonResult.bool) {\n          return;\n        }\n        gainCards = buttonResult.links;\n      }\n      await player.gain({ cards: gainCards, animate: \"gain2\" });\n    }\n  };"
+    },
+    {
+      "id": "sibian",
+      "name": "思辩",
+      "text": "摸牌阶段，你可以放弃摸牌，改为亮出牌堆顶的四张牌，然后获得其中所有点数最大与点数最小的牌，且可以将剩余的牌交给手牌数最少的角色。",
+      "events": [
+        "player.phaseDrawBegin1"
+      ],
+      "flags": [],
+      "targets": [
+        "摸牌阶段"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/sp2.js",
+      "line": 14495,
+      "code": "skill = {\n    audio: 2,\n    trigger: { player: \"phaseDrawBegin1\" },\n    filter(event, player) {\n      return !event.numFixed;\n    },\n    async content(event, trigger, player) {\n      trigger.changeToZero();\n      const cards2 = get.cards(4);\n      await game.cardsGotoOrdering(cards2);\n      await player.showCards(cards2);\n      cards2.sort((a, b) => b.number - a.number);\n      const gains = [];\n      const remainingCards = [];\n      const extremeNumbers = [cards2[0].number, cards2[3].number];\n      for (const card of cards2) {\n        if (extremeNumbers.includes(card.number)) {\n          gains.push(card);\n        } else {\n          remainingCards.push(card);\n        }\n      }\n      await player.gain({\n        cards: gains,\n        animate: \"gain2\"\n      });\n      if (!remainingCards.length) {\n        return;\n      }\n      const result = await player.chooseTarget({\n        prompt: `是否令一名手牌数最少的角色获得${get.translation(remainingCards)}`,\n        filterTarget: (_card, _player, target2) => target2.isMinHandcard(),\n        ai: (target2) => get.attitude(_status.event.player, target2)\n      }).forResult();\n      if (!result.bool) {\n        return;\n      }\n      const target = result.targets[0];\n      player.line(target);\n      player.addExpose(0.2);\n      await target.gain({\n        cards: remainingCards,\n        animate: \"gain2\"\n      });\n    }\n  };"
+    },
+    {
+      "id": "mubing_rewrite",
+      "name": "募兵·改",
+      "text": "出牌阶段开始时，你可以亮出牌堆顶的四张牌。你可弃置任意张手牌，并可获得任意张点数之和不大于你弃置的牌点数之和的牌。然后你可将以此法得到的牌以任意方式交给其他角色。",
+      "events": [],
+      "flags": [
+        "mark"
+      ],
+      "targets": [],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/sp2.js",
+      "line": 12756,
+      "code": "skill = {\n    mark: true,\n    intro: {\n      content: \"出牌阶段开始时，你可以亮出牌堆顶的四张牌。你可弃置任意张手牌，并可获得任意张点数之和不大于你弃置的牌点数之和的牌。然后你可将以此法得到的牌以任意方式交给其他角色。\"\n    },\n    ai: {\n      combo: \"mubing\"\n    }\n  };"
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "player.countCards",
+      "signature": "countCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5325
+    },
+    {
+      "method": "player.getCards",
+      "signature": "getCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5251
+    },
+    {
+      "method": "get.cards",
+      "signature": "cards(num, putBack)",
+      "file": "noname/get/index.js",
+      "line": 3478
+    },
+    {
+      "method": "player.showCards",
+      "signature": "showCards(cards, str, flashAnimation = false, isFlash)",
+      "file": "noname/library/element/player.js",
+      "line": 7121
+    },
+    {
+      "method": "get.translation",
+      "signature": "translation(str, arg)",
+      "file": "noname/get/index.js",
+      "line": 3874
+    },
+    {
+      "method": "get.owner",
+      "signature": "owner(card, method)",
+      "file": "noname/get/index.js",
+      "line": 4430
+    },
+    {
+      "method": "game.hasPlayer",
+      "signature": "hasPlayer(func, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9665
+    },
+    {
+      "method": "get.suit",
+      "signature": "suit(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3290
+    },
+    {
+      "method": "get.addNewRowList",
+      "signature": "addNewRowList(cards, type = \"suit\", player = false)",
+      "file": "noname/get/index.js",
+      "line": 58
+    },
+    {
+      "method": "player.chooseButtonTarget",
+      "signature": "chooseButtonTarget(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6593
+    },
+    {
+      "method": "get.player",
+      "signature": "player()",
+      "file": "noname/get/index.js",
+      "line": 3696
+    },
+    {
+      "method": "get.attitude",
+      "signature": "attitude(from, to)",
+      "file": "noname/get/index.js",
+      "line": 6248
+    },
+    {
+      "method": "player.line",
+      "signature": "line(target, config)",
+      "file": "noname/library/element/player.js",
+      "line": 4824
+    },
+    {
+      "method": "player.gain",
+      "signature": "gain(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8268
+    },
+    {
+      "method": "player.isPhaseUsing",
+      "signature": "isPhaseUsing(notmeisok)",
+      "file": "noname/library/element/player.js",
+      "line": 3299
+    },
+    {
+      "method": "get.number",
+      "signature": "number(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3355
+    },
+    {
+      "method": "player.chooseControl",
+      "signature": "chooseControl(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6676
+    },
+    {
+      "method": "get.prompt",
+      "signature": "prompt(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1466
+    },
+    {
+      "method": "get.sgn",
+      "signature": "sgn(num)",
+      "file": "noname/get/index.js",
+      "line": 1396
+    },
+    {
+      "method": "get.useful",
+      "signature": "useful(card, player)",
+      "file": "noname/get/index.js",
+      "line": 6332
+    },
+    {
+      "method": "player.hasCard",
+      "signature": "hasCard(pattern, position)",
+      "file": "noname/library/element/player.js",
+      "line": 13705
+    },
+    {
+      "method": "get.value",
+      "signature": "value(card, player, method)",
+      "file": "noname/get/index.js",
+      "line": 6350
+    },
+    {
+      "method": "player.chooseTarget",
+      "signature": "chooseTarget(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6501
+    },
+    {
+      "method": "player.gainPlayerCard",
+      "signature": "gainPlayerCard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7017
+    },
+    {
+      "method": "player.chooseToDiscard",
+      "signature": "chooseToDiscard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 5858
+    },
+    {
+      "method": "player.chooseCard",
+      "signature": "chooseCard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6343
+    },
+    {
+      "method": "player.give",
+      "signature": "give(cards, target, visible)",
+      "file": "noname/library/element/player.js",
+      "line": 8505
+    },
+    {
+      "method": "get.cardPile2",
+      "signature": "cardPile2(pattern, start)",
+      "file": "noname/get/index.js",
+      "line": 4725
+    },
+    {
+      "method": "player.draw",
+      "signature": "draw(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7613
+    },
+    {
+      "method": "player.chooseButton",
+      "signature": "chooseButton(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6220
+    },
+    {
+      "method": "event.changeToZero",
+      "signature": "changeToZero()",
+      "file": "noname/library/element/gameEvent.js",
+      "line": 902
+    },
+    {
+      "method": "game.cardsGotoOrdering",
+      "signature": "cardsGotoOrdering(cards)",
+      "file": "noname/game/index.js",
+      "line": 1336
+    },
+    {
+      "method": "player.addExpose",
+      "signature": "addExpose(num)",
+      "file": "noname/library/element/player.js",
+      "line": 9233
+    }
+  ],
+  "notes": [
+    {
+      "topic": "强制触发",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"
+    },
+    {
+      "topic": "选牌结果传递",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+    },
+    {
+      "topic": "剩余实体牌",
+      "source": "实体牌去向对照",
+      "text": "分别记录亮出的全集、满足条件的子集、实际移动的子集。‘其余’可能排除满足条件的整个子集，也可能只排除已选择的牌，以描述为准。filterInD() 只判断区域，不能替代集合差。用原实体引用排除后再检查位置，分别验证没有匹配、部分匹配、全部匹配和取消时的去向。"
+    },
+    {
+      "topic": "注册字段",
+      "source": "noname/game/index.js · finishSkill",
+      "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+    },
+    {
+      "topic": "牌源",
+      "source": "noname/get/index.js · cardPile / cardPile2",
+      "text": "get.cardPile(predicate) 默认先摸牌堆再弃牌堆；get.cardPile2(predicate) 只查摸牌堆。未限定来源的检索可用前者，明确从牌堆获得用后者。可选集合要与检索范围一致，可读取 ui.cardPile 和 ui.discardPile 的 childNodes。lib.inpile 是牌名目录，不代表当前有实体牌。多次查找须排除已选实体及按要求去重。"
+    }
+  ]
+}

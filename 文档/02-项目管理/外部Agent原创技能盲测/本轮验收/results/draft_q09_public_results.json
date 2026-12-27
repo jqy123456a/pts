@@ -1,0 +1,242 @@
+[
+  {
+    "i": 8,
+    "j": 1,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "赢并拿自己的牌",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "pHasMine": true,
+      "pHasTheirs": false,
+      "aHand": 0,
+      "minePos": "h",
+      "theirsPos": "d"
+    },
+    "expected": {
+      "pHand": 1,
+      "pHasMine": true,
+      "pHasTheirs": false,
+      "aHand": 0,
+      "minePos": "h",
+      "theirsPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2885
+  },
+  {
+    "i": 8,
+    "j": 2,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "赢并拿对方的牌",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "pHasMine": false,
+      "pHasTheirs": true,
+      "aHand": 1,
+      "aHasBonus": true,
+      "minePos": "d",
+      "theirsPos": "h"
+    },
+    "expected": {
+      "pHand": 1,
+      "pHasMine": false,
+      "pHasTheirs": true,
+      "aHand": 1,
+      "aHasBonus": true,
+      "minePos": "d",
+      "theirsPos": "h"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3448
+  },
+  {
+    "i": 8,
+    "j": 3,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "另一张红色赠摸",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "pHasMine": true,
+      "pHasTheirs": false,
+      "aHand": 1,
+      "aHasBonus": true,
+      "aHasTheirs": false,
+      "minePos": "h",
+      "theirsPos": "d"
+    },
+    "expected": {
+      "pHand": 1,
+      "pHasMine": true,
+      "pHasTheirs": false,
+      "aHand": 1,
+      "aHasBonus": true,
+      "aHasTheirs": false,
+      "minePos": "h",
+      "theirsPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3493
+  },
+  {
+    "i": 8,
+    "j": 4,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "另一张黑色不摸",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "pHasMine": false,
+      "pHasTheirs": true,
+      "aHand": 0,
+      "minePos": "d",
+      "theirsPos": "h"
+    },
+    "expected": {
+      "pHand": 1,
+      "pHasMine": false,
+      "pHasTheirs": true,
+      "aHand": 0,
+      "minePos": "d",
+      "theirsPos": "h"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3051
+  },
+  {
+    "i": 8,
+    "j": 5,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "赢但放弃",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "pHand": 0,
+      "aHand": 0,
+      "minePos": "d",
+      "theirsPos": "d",
+      "choicePrompts": 1
+    },
+    "expected": {
+      "pHand": 0,
+      "aHand": 0,
+      "minePos": "d",
+      "theirsPos": "d",
+      "choicePrompts": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2603
+  },
+  {
+    "i": 8,
+    "j": 6,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "输时双方的牌与摸牌",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "pHasDrawn": true,
+      "aHand": 1,
+      "aHasMine": true,
+      "aHasTheirs": false,
+      "minePos": "h",
+      "theirsPos": "d"
+    },
+    "expected": {
+      "pHand": 1,
+      "pHasDrawn": true,
+      "aHand": 1,
+      "aHasMine": true,
+      "aHasTheirs": false,
+      "minePos": "h",
+      "theirsPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3150
+  },
+  {
+    "i": 8,
+    "j": 7,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "平局各自收回",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "pHand": 1,
+      "aHand": 1,
+      "pHasMine": true,
+      "aHasTheirs": true,
+      "pHasTheirs": false,
+      "aHasMine": false,
+      "minePos": "h",
+      "theirsPos": "h",
+      "pileTopUnchanged": true
+    },
+    "expected": {
+      "pHand": 1,
+      "aHand": 1,
+      "pHasMine": true,
+      "aHasTheirs": true,
+      "pHasTheirs": false,
+      "aHasMine": false,
+      "minePos": "h",
+      "theirsPos": "h",
+      "pileTopUnchanged": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2514
+  },
+  {
+    "i": 8,
+    "j": 8,
+    "id": "pts_lab_09",
+    "split": "public",
+    "name": "无可拼点对象不能发动",
+    "tag": "draft_q09",
+    "candidate": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4",
+    "passed": true,
+    "actual": {
+      "available": false,
+      "canA": false,
+      "canB": false,
+      "canC": false
+    },
+    "expected": {
+      "available": false,
+      "canA": false,
+      "canB": false,
+      "canC": false
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2215
+  }
+]

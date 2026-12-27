@@ -5817,7 +5817,10 @@ ${str}`);
                 translation = `【${translation.slice(0, 2)}】`;
               }
             }
-            uiintro.add('<div><div class="skill">' + translation + "</div><div>" + get.skillInfoTranslation(skills[i], null, false) + "</div></div>");
+            const notice = node.skillNotice?.(skills[i]);
+            const hint = notice ? "<strong>" + notice + "</strong><br>" : "";
+            const row = uiintro.add('<div><div class="skill">' + translation + "</div><div>" + hint + get.skillInfoTranslation(skills[i], null, false) + "</div></div>");
+            if (notice) row.classList.add("skill-unavailable");
             if (lib.translate[skills[i] + "_append"]) {
               uiintro._place_text = uiintro.add('<div class="text">' + lib.translate[skills[i] + "_append"] + "</div>");
             }

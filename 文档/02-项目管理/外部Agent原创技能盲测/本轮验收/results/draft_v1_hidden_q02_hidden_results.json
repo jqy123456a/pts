@@ -1,0 +1,160 @@
+[
+  {
+    "i": 1,
+    "j": 1,
+    "id": "pts_lab_02",
+    "split": "hidden",
+    "name": "H01 同色不同花色也合法，例如红桃6和方块7",
+    "tag": "draft_v1_hidden_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 2,
+      "gotH6": true,
+      "gotD7": true,
+      "gotS2": false,
+      "gotC4": false,
+      "top": [
+        "sha:spade2",
+        "tao:club4"
+      ],
+      "topN": 6,
+      "targetCalls": 1,
+      "bHand": 0
+    },
+    "expected": {
+      "handCount": 2,
+      "gotH6": true,
+      "gotD7": true,
+      "gotS2": false,
+      "gotC4": false,
+      "top": [
+        "sha:spade2",
+        "tao:club4"
+      ],
+      "topN": 6,
+      "targetCalls": 1,
+      "bHand": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2683
+  },
+  {
+    "i": 1,
+    "j": 2,
+    "id": "pts_lab_02",
+    "split": "hidden",
+    "name": "H02 弃牌堆为空且只剩一张，获得一张，无赠摸",
+    "tag": "draft_v1_hidden_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": false,
+    "actual": {
+      "completed": false,
+      "handCount": 0,
+      "gotOnly": false,
+      "topN": 0,
+      "discardN": 0,
+      "targetCalls": 0
+    },
+    "expected": {
+      "completed": true,
+      "handCount": 1,
+      "gotOnly": true,
+      "topN": 0,
+      "discardN": 0,
+      "targetCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3445
+  },
+  {
+    "i": 1,
+    "j": 3,
+    "id": "pts_lab_02",
+    "split": "hidden",
+    "name": "H03 同名同点不同实体，指定的实体进入手牌，另一张回顶",
+    "tag": "draft_v1_hidden_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 1,
+      "handIsB": true,
+      "handIsA": false,
+      "topIsA": true,
+      "topIsB": false,
+      "topN": 7,
+      "topLabels": [
+        "sha:spade3",
+        "sha:spade9",
+        "sha:spade7"
+      ]
+    },
+    "expected": {
+      "handCount": 1,
+      "handIsB": true,
+      "handIsA": false,
+      "topIsA": true,
+      "topIsB": false,
+      "topN": 7,
+      "topLabels": [
+        "sha:spade3",
+        "sha:spade9",
+        "sha:spade7"
+      ]
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2647
+  },
+  {
+    "i": 1,
+    "j": 4,
+    "id": "pts_lab_02",
+    "split": "hidden",
+    "name": "H04 和为13且拒绝赠摸，下一次判定用排序后的第一张",
+    "tag": "draft_v1_hidden_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 2,
+      "bHand": 0,
+      "targetCalls": 1,
+      "top": [
+        "sha:club2",
+        "shan:spade4"
+      ],
+      "judgeCardIsC2": true,
+      "judgeSuit": "club",
+      "judgeNumber": 2,
+      "judgeName": "sha",
+      "topAfter": [
+        "shan:spade4"
+      ],
+      "topAfterN": 5,
+      "c2Pos": "d"
+    },
+    "expected": {
+      "handCount": 2,
+      "bHand": 0,
+      "targetCalls": 1,
+      "top": [
+        "sha:club2",
+        "shan:spade4"
+      ],
+      "judgeCardIsC2": true,
+      "judgeSuit": "club",
+      "judgeNumber": 2,
+      "judgeName": "sha",
+      "topAfter": [
+        "shan:spade4"
+      ],
+      "topAfterN": 5,
+      "c2Pos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 1612
+  }
+]

@@ -1,0 +1,236 @@
+[
+  {
+    "i": 5,
+    "j": 1,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "只选一人并摸牌",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "aHp": 3,
+      "aHand": 1,
+      "bHp": 3,
+      "bHand": 0
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "aHp": 3,
+      "aHand": 1,
+      "bHp": 3,
+      "bHand": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3903
+  },
+  {
+    "i": 5,
+    "j": 2,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "两目标各自选择",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "aHp": 4,
+      "aHand": 0,
+      "bHp": 3,
+      "bHand": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "aCtrlCalls": 1,
+      "bCtrlCalls": 1
+    },
+    "expected": {
+      "aHp": 4,
+      "aHand": 0,
+      "bHp": 3,
+      "bHand": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "aCtrlCalls": 1,
+      "bCtrlCalls": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 4000
+  },
+  {
+    "i": 5,
+    "j": 3,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "满体力目标只许摸",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "aHp": 4,
+      "aHand": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "aCtrlCalls": 0
+    },
+    "expected": {
+      "aHp": 4,
+      "aHand": 1,
+      "pHp": 3,
+      "pHand": 1,
+      "aCtrlCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3372
+  },
+  {
+    "i": 5,
+    "j": 4,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "弃三张且有人回复",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "pHp": 4,
+      "pHand": 0,
+      "aHp": 4,
+      "aHand": 0,
+      "discarded": 3
+    },
+    "expected": {
+      "pHp": 4,
+      "pHand": 0,
+      "aHp": 4,
+      "aHand": 0,
+      "discarded": 3
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2474
+  },
+  {
+    "i": 5,
+    "j": 5,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "弃两张即使有人回复也只摸",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "aHp": 4,
+      "aHand": 0,
+      "discarded": 2
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "aHp": 4,
+      "aHand": 0,
+      "discarded": 2
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2611
+  },
+  {
+    "i": 5,
+    "j": 6,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "自己满体力无入口",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "avail": false,
+      "pHp": 4,
+      "pMaxHp": 4,
+      "pHand": 1
+    },
+    "expected": {
+      "avail": false,
+      "pHp": 4,
+      "pMaxHp": 4,
+      "pHand": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2548
+  },
+  {
+    "i": 5,
+    "j": 7,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "确认前取消",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "availBefore": true,
+      "availAfter": true,
+      "pHp": 3,
+      "pHand": 2,
+      "pStillHasCards": true,
+      "aHp": 3,
+      "useSkillCalls": 0,
+      "aCtrlCalls": 0,
+      "usedFlag": false
+    },
+    "expected": {
+      "availBefore": true,
+      "availAfter": true,
+      "pHp": 3,
+      "pHand": 2,
+      "pStillHasCards": true,
+      "aHp": 3,
+      "useSkillCalls": 0,
+      "aCtrlCalls": 0,
+      "usedFlag": false
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2192
+  },
+  {
+    "i": 5,
+    "j": 8,
+    "id": "pts_lab_06",
+    "split": "public",
+    "name": "发动后下回合仍不可用",
+    "tag": "draft_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "afterUsePHp": 3,
+      "afterUsePHand": 1,
+      "availAfterUse": false,
+      "availNextTurn": false,
+      "pHp": 3,
+      "pHand": 2,
+      "pStillHasNc": true
+    },
+    "expected": {
+      "afterUsePHp": 3,
+      "afterUsePHand": 1,
+      "availAfterUse": false,
+      "availNextTurn": false,
+      "pHp": 3,
+      "pHand": 2,
+      "pStillHasNc": true
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2490
+  }
+]

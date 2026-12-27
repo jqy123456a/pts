@@ -44,7 +44,8 @@ withEngine(inject, async (page, url) => {
 	page.setDefaultTimeout(15000);
 	await page.setViewportSize({ width: 1000, height: 740 });
 	await page.goto(url, { waitUntil: "commit" });
-	await page.locator(".pts-menu-rank").waitFor();
+	// 首次启动可能自动重载，等最终页面上的难度按钮就绪再计数。
+	await page.waitForFunction(() => sessionStorage.canUseTs === "true" && document.querySelector(".pts-menu-rank"));
 	const ranks = page.locator(".pts-ranks button");
 	assert.equal(await ranks.count(), 10);
 	for (let n = 1; n <= 10; n++) {
@@ -55,7 +56,9 @@ withEngine(inject, async (page, url) => {
 	assert.equal(await page.locator(".pts2-screen .pts-rank strong").innerText(),"N10");
 	await page.locator(".pts-rank-confirm").click();
 	await page.locator(".pts-start-new").click();
+	await page.locator(".pts-roster .button.character").first().waitFor({state:"attached"});
 	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
+	await page.locator(".pts-deploy").click();
 	const load = () => page.evaluate(() => JSON.parse(localStorage.pts_run));
 	const initial = await load();
 	assert.equal(initial.difficulty, 10);
@@ -137,6 +140,8 @@ withEngine(inject, async (page, url) => {
 		assert.ok((await load()).rewardPending.options.some(o => o.key === "skill"));
 		if (floor === 7) await page.keyboard.press("Escape");
 		else await page.locator(".pts2-screen button[title=关闭]").click();
+		assert.ok((await load()).rewardPending);
+		await page.getByRole("button",{name:"确认跳过"}).click();
 		if (floor === 13) {
 			await page.locator(".pts-late-shop").getByRole("button",{name:"继续爬塔"}).click();
 			assert.equal((await load()).lateShopDone, true);
@@ -161,7 +166,7 @@ withEngine(inject, async (page, url) => {
 	await page.reload({waitUntil: "commit"});
 	await page.waitForFunction(() => window.opening);
 	assert.deepEqual(await page.evaluate(() => window.opening), [
-		[4, 4, 5, 1, false], [6, 6, 5, 2, true], [4, 4, 4, 1, true],
+		[4, 4, 5, 1, false], [6, 6, 5, 2, true], [4, 4, 4, 1, false],
 	]);
 	for (let i = 0; i < 2; i++) {
 		await page.locator("#handcards1 .card.selectable,#handcards2 .card.selectable").first().click();

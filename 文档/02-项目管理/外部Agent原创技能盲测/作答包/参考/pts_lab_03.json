@@ -1,0 +1,342 @@
+{
+  "id": "pts_lab_03",
+  "name": "锁渡",
+  "text": "每个实际回合限成功发动一次。一名其他角色即将受到有来源且来源不是你的至少 2 点伤害时，若你有可弃置的黑色手牌，你可以弃一张，将此伤害减少 1 点，随后你失去 1 点体力。若弃的是梅花且你仍在场，你摸一张。先完成你的失去体力和可能的摸牌，再继续原伤害。仅对尚未被取消的伤害生效。代价支付成功即计次，拒绝不计。来源与受伤者可以是同一人。",
+  "references": [
+    {
+      "id": "xinyaoming",
+      "name": "邀名",
+      "text": "每回合每个选项限一次，当你造成或受到伤害后，你可以选择一项：1. 弃置一名其他角色的一张手牌；2. 令一名其他角色摸一张牌；3.令一名角色弃置至多两张牌，然后摸等量的牌。",
+      "events": [
+        "player.damageEnd",
+        "source.damageSource"
+      ],
+      "flags": [
+        "cost",
+        "subSkill"
+      ],
+      "targets": [
+        "摸牌",
+        "弃牌"
+      ],
+      "helpers": [],
+      "subs": [
+        "xinyaoming_used"
+      ],
+      "dependencies": [
+        {
+          "id": "zhiheng",
+          "pack": "standard"
+        }
+      ],
+      "file": "character/yijiang.js",
+      "line": 1533,
+      "code": "skill = {\n    audio: 2,\n    trigger: {\n      player: \"damageEnd\",\n      source: \"damageSource\"\n    },\n    filter(event, player) {\n      const storage = player.getStorage(\"xinyaoming_used\");\n      const items = [\"摸牌\", \"弃牌\", \"制衡\"].filter((control) => !storage.includes(control));\n      if (items.length === 0) {\n        return false;\n      }\n      return game.hasPlayer((target) => {\n        return items.some((control) => {\n          switch (control) {\n            case \"摸牌\":\n              return target !== player;\n            case \"弃牌\":\n              return target !== player && target.countCards(\"h\") > 0;\n            case \"制衡\":\n              return true;\n            default:\n              return false;\n          }\n        });\n      });\n    },\n    async cost(event, trigger, player) {\n      if (player === game.me) {\n        availableControlsPrompt(player);\n      } else {\n        player.send(availableControlsPrompt, player);\n      }\n      event.result = await player.chooseTarget({\n        prompt: get.prompt2(\"xinyaoming\"),\n        filterTarget(card, player2, target) {\n          const storage = player2.getStorage(\"xinyaoming_used\");\n          if (!storage.includes(\"制衡\")) {\n            return true;\n          }\n          if (target === player2) {\n            return false;\n          }\n          return !storage.includes(\"摸牌\") || target.countCards(\"h\") > 0;\n        },\n        ai(target) {\n          const player2 = get.player();\n          const storage = player2.getStorage(\"xinyaoming_used\");\n          if (get.attitude(player2, target) > 0 && !storage.includes(\"摸牌\") && target !== player2) {\n            return get.effect(target, { name: \"draw\" }, player2, player2);\n          }\n          if (get.attitude(player2, target) < 0 && !storage.includes(\"弃牌\") && target !== player2 && target.countCards(\"h\") > 0) {\n            return get.effect(target, { name: \"guohe_copy2\" }, player2, player2);\n          }\n          if (get.attitude(player2, target) > 0 && !storage.includes(\"制衡\")) {\n            return get.effect(target, { name: \"kaihua\" }, player2, player2);\n          }\n          return 0;\n        }\n      }).forResult();\n      return;\n      function availableControlsPrompt(player2) {\n        const storage = player2.getStorage(\"xinyaoming_used\");\n        const controls = [\"摸牌\", \"弃牌\", \"制衡\"].filter((control) => !storage.includes(control));\n        for (const target of game.filterPlayer()) {\n          const prompt = controls.filter((control) => {\n            switch (control) {\n              case \"摸牌\":\n                return target !== player2;\n              case \"弃牌\":\n                return target !== player2 && target.countCards(\"h\") > 0;\n              case \"制衡\":\n                return true;\n              default:\n                return false;\n            }\n          }).join(\"<br/>\");\n          target.prompt(prompt);\n        }\n      }\n    },\n    logTarget: \"targets\",\n    async content(event, trigger, player) {\n      const target = event.targets[0];\n      const storage = player.getStorage(\"xinyaoming_used\");\n      const controls = [\"摸牌\", \"弃牌\", \"制衡\"].filter((control) => !storage.includes(control)).filter((control) => {\n        switch (control) {\n          case \"摸牌\":\n            return target !== player;\n          case \"弃牌\":\n            return target !== player && target.countCards(\"h\") > 0;\n          case \"制衡\":\n            return true;\n          default:\n            return false;\n        }\n      });\n      let result;\n      if (controls.length > 1) {\n        const targetName = get.translation(target);\n        const controlMap = {\n          摸牌: `令${targetName}摸一张牌`,\n          弃牌: `弃置${targetName}一张手牌`,\n          制衡: `令${targetName}弃置至多两张牌，然后其摸等量的牌`\n        };\n        const choiceList = [\"摸牌\", \"弃牌\", \"制衡\"].map((control) => controls.includes(control) ? controlMap[control] : `<span style=\"opacity:0.5\">${controlMap[control]}</span>`);\n        result = await player.chooseControl({\n          controls,\n          choiceList,\n          ai() {\n            const { player: player2, target: target2, controls: controls2 } = get.event();\n            const map = {\n              摸牌: get.effect(target2, { name: \"draw\" }, player2, player2),\n              弃牌: get.effect(target2, { name: \"guohe_copy2\" }, player2, player2),\n              制衡: get.effect(target2, { name: \"kaihua\" }, player2, player2)\n            };\n            return controls2.toSorted((a, b) => map[b] - map[a])[0];\n          }\n        }).set(\"target\", target).forResult();\n      } else {\n        result = { control: controls[0] };\n      }\n      player.addTempSkill(\"xinyaoming_used\");\n      player.markAuto(\"xinyaoming_used\", [result.control]);\n      switch (result.control) {\n        case \"摸牌\":\n          await target.draw();\n          break;\n        case \"弃牌\":\n          await player.discardPlayerCard({\n            target,\n            position: \"h\",\n            forced: true\n          });\n          break;\n        case \"制衡\":\n          result = await target.chooseToDiscard({\n            prompt: \"邀名：弃置至多两张牌，然后摸等量的牌\",\n            selectCard: [1, 2],\n            position: \"he\",\n            forced: true,\n            ai(card) {\n              return lib.skill.zhiheng.check(card);\n            }\n          }).forResult();\n          if (result.bool && result.cards?.length) {\n            await target.draw(result.cards.length);\n          }\n          break;\n      }\n    },\n    subSkill: {\n      used: {\n        charlotte: true,\n        onremove: true\n      }\n    }\n  };"
+    },
+    {
+      "id": "rehuaiyi",
+      "name": "怀异",
+      "text": "出牌阶段限一次，你可以展示所有手牌，若这些牌的颜色：全部相同，你摸一张牌，并将此技能于本阶段内改为“限两次”，然后终止此技能的结算流程；不全部相同，则你选择一种颜色并弃置该颜色的所有手牌，然后你可以获得至多X名其他角色的各一张牌（X为你以此法弃置的手牌数）。若你以此法得到的牌不少于两张，则你失去1点体力。",
+      "events": [],
+      "flags": [
+        "enable",
+        "subSkill"
+      ],
+      "targets": [
+        "颜色",
+        "摸牌",
+        "弃牌"
+      ],
+      "helpers": [],
+      "subs": [
+        "rehuaiyi_rewrite"
+      ],
+      "dependencies": [],
+      "file": "character/refresh.js",
+      "line": 8554,
+      "code": "skill = {\n    audio: 2,\n    enable: \"phaseUse\",\n    usable(skill, player) {\n      return 1 + (player.hasSkill(skill + \"_rewrite\", null, null, false) ? 1 : 0);\n    },\n    delay: false,\n    filter(event, player) {\n      return player.countCards(\"h\");\n    },\n    async content(event, trigger, player) {\n      await player.showHandcards();\n      const hs = player.getCards(\"h\"), color = get.color(hs[0], player);\n      if (hs.length === 1 || !hs.some((card, index) => {\n        return index > 0 && get.color(card) !== color;\n      })) {\n        await player.draw();\n        player.addTempSkill(event.name + \"_rewrite\", \"phaseUseEnd\");\n      } else {\n        const list = [], bannedList = [], indexs = Object.keys(lib.color);\n        player.getCards(\"h\").forEach((card) => {\n          const color2 = get.color(card, player);\n          list.add(color2);\n          if (!lib.filter.cardDiscardable(card, player, \"rehuaiyi\")) {\n            bannedList.add(color2);\n          }\n        });\n        list.removeArray(bannedList);\n        list.sort((a, b) => indexs.indexOf(a) - indexs.indexOf(b));\n        let result;\n        if (!list.length) {\n          return;\n        } else if (list.length === 1) {\n          result = { control: list[0] };\n        } else {\n          result = await player.chooseControl(list.map((i) => `${i}2`)).set(\"ai\", () => {\n            const player2 = get.player();\n            if (player2.countCards(\"h\", { color: \"red\" }) == 1 && player2.countCards(\"h\", { color: \"black\" }) > 1) {\n              return 1;\n            }\n            return 0;\n          }).set(\"prompt\", \"请选择弃置一种颜色的所有手牌\").forResult();\n        }\n        const control = result.control.slice(0, -1);\n        const cards2 = player.getCards(\"h\", { color: control }), num = cards2.length;\n        await player.discard(cards2);\n        const { targets } = await player.chooseTarget(`请选择至多${get.cnNumber(num)}名有牌的其他角色，获得这些角色的各一张牌。`, [1, num], (card, player2, target) => {\n          return target != player2 && target.countGainableCards(player2, \"he\");\n        }).set(\"ai\", (target) => {\n          return -get.attitude(get.player(), target) + 0.5;\n        }).forResult();\n        if (!targets || !targets.length) {\n          return;\n        }\n        player.line(targets, \"green\");\n        for (const target of targets.sortBySeat()) {\n          if (target.isIn() && target.countGainableCards(player, \"he\")) {\n            await player.gainPlayerCard(target, \"he\", true);\n          }\n        }\n        if (player.getHistory(\"gain\", (evt) => evt.getParent(2) == event).reduce((sum, evt) => sum + evt.cards.length, 0) > 1) {\n          await player.loseHp();\n        }\n      }\n    },\n    ai: {\n      order(item, player) {\n        if (player.countCards(\"h\", { color: \"red\" }) == 0) {\n          return 10;\n        }\n        if (player.countCards(\"h\", { color: \"black\" }) == 0) {\n          return 10;\n        }\n        return 1;\n      },\n      result: {\n        player: 1\n      }\n    },\n    subSkill: { rewrite: { charlotte: true } }\n  };"
+    },
+    {
+      "id": "tianze",
+      "name": "天则",
+      "text": "①其他角色于其出牌阶段内使用的第一张黑色手牌结算结束后，你可以弃置一张黑色牌，并对其造成1点伤害。②其他角色的判定生效后，若结果为黑色，则你摸一张牌。",
+      "events": [
+        "global.useCardAfter",
+        "global.judgeEnd"
+      ],
+      "flags": [
+        "cost",
+        "subSkill",
+        "forced"
+      ],
+      "targets": [
+        "颜色",
+        "摸牌",
+        "弃牌"
+      ],
+      "helpers": [],
+      "subs": [
+        "tianze_block",
+        "tianze_draw"
+      ],
+      "dependencies": [],
+      "file": "character/sp2.js",
+      "line": 8917,
+      "code": "skill = {\n    audio: 2,\n    trigger: { global: \"useCardAfter\" },\n    filter(event, player) {\n      if (player === event.player || !event.player.isIn() || player.hasSkill(\"tianze_block\")) {\n        return false;\n      }\n      let evt = event.getParent(\"phaseUse\");\n      if (!evt || evt.player !== event.player) {\n        return false;\n      }\n      return get.color(event.card) === \"black\" && event.player.hasHistory(\"lose\", (event2) => {\n        return event2 && event2.hs.length && (event2.relatedEvent || event2.getParent()) === event;\n      }) && event.player.getHistory(\"useCard\", (event2) => {\n        return event2.getParent(\"phaseUse\") === evt && get.color(event2.card) === \"black\";\n      }).indexOf(event) === 0 && player.hasCard((card) => {\n        if (_status.connectMode && get.position(card) == \"h\") {\n          return true;\n        }\n        return get.color(card, player) == \"black\";\n      }, \"he\");\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseToDiscard(\n        \"he\",\n        \"chooseonly\",\n        function(card, player2) {\n          return get.color(card, player2) == \"black\";\n        },\n        get.prompt(event.skill, trigger.player),\n        \"弃置一张黑色牌并对其造成1点伤害\"\n      ).set(\"ai\", function(card) {\n        if (!_status.event.goon) {\n          return 0;\n        }\n        return 8 - get.value(card);\n      }).set(\"goon\", get.damageEffect(trigger.player, player, player) > 0).set(\"logSkill\", [event.skill, trigger.player]).forResult();\n    },\n    popup: false,\n    async content(event, trigger, player) {\n      await player.discard(event.cards);\n      player.addTempSkill(\"tianze_block\");\n      if (get.mode() != \"identity\" || player.identity != \"nei\") {\n        player.addExpose(0.2);\n      }\n      await trigger.player.damage();\n      await game.delayx();\n    },\n    group: \"tianze_draw\",\n    subSkill: {\n      block: { charlotte: true },\n      draw: {\n        audio: \"tianze\",\n        trigger: { global: \"judgeEnd\" },\n        forced: true,\n        locked: false,\n        filter(event, player) {\n          return event.player != player && event.result && event.result.color == \"black\";\n        },\n        async content(event, trigger, player) {\n          await player.draw();\n        }\n      }\n    }\n  };"
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "player.getStorage",
+      "signature": "getStorage(name2, defaultValue = [])",
+      "file": "noname/library/element/player.js",
+      "line": 10083
+    },
+    {
+      "method": "game.hasPlayer",
+      "signature": "hasPlayer(func, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9665
+    },
+    {
+      "method": "player.countCards",
+      "signature": "countCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5325
+    },
+    {
+      "method": "player.send",
+      "signature": "send(...args)",
+      "file": "noname/library/element/player.js",
+      "line": 4111
+    },
+    {
+      "method": "player.chooseTarget",
+      "signature": "chooseTarget(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6501
+    },
+    {
+      "method": "get.prompt2",
+      "signature": "prompt2(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1485
+    },
+    {
+      "method": "get.player",
+      "signature": "player()",
+      "file": "noname/get/index.js",
+      "line": 3696
+    },
+    {
+      "method": "get.attitude",
+      "signature": "attitude(from, to)",
+      "file": "noname/get/index.js",
+      "line": 6248
+    },
+    {
+      "method": "get.effect",
+      "signature": "effect(target, card, player, player2, linking)",
+      "file": "noname/get/index.js",
+      "line": 6825
+    },
+    {
+      "method": "game.filterPlayer",
+      "signature": "filterPlayer(func, list, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9724
+    },
+    {
+      "method": "player.prompt",
+      "signature": "prompt(str, nature)",
+      "file": "noname/library/element/player.js",
+      "line": 9868
+    },
+    {
+      "method": "get.translation",
+      "signature": "translation(str, arg)",
+      "file": "noname/get/index.js",
+      "line": 3874
+    },
+    {
+      "method": "player.chooseControl",
+      "signature": "chooseControl(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6676
+    },
+    {
+      "method": "get.event",
+      "signature": "event()",
+      "file": "noname/get/index.js",
+      "line": 3693
+    },
+    {
+      "method": "player.addTempSkill",
+      "signature": "addTempSkill(skill, expire, checkConflict)",
+      "file": "noname/library/element/player.js",
+      "line": 11583
+    },
+    {
+      "method": "player.markAuto",
+      "signature": "markAuto(name2, info)",
+      "file": "noname/library/element/player.js",
+      "line": 10003
+    },
+    {
+      "method": "player.draw",
+      "signature": "draw(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7613
+    },
+    {
+      "method": "player.discardPlayerCard",
+      "signature": "discardPlayerCard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6934
+    },
+    {
+      "method": "player.chooseToDiscard",
+      "signature": "chooseToDiscard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 5858
+    },
+    {
+      "method": "player.hasSkill",
+      "signature": "hasSkill(skill, arg2, arg3, arg4)",
+      "file": "noname/library/element/player.js",
+      "line": 13272
+    },
+    {
+      "method": "player.showHandcards",
+      "signature": "showHandcards(str)",
+      "file": "noname/library/element/player.js",
+      "line": 7105
+    },
+    {
+      "method": "player.getCards",
+      "signature": "getCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5251
+    },
+    {
+      "method": "get.color",
+      "signature": "color(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3320
+    },
+    {
+      "method": "player.discard",
+      "signature": "discard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7792
+    },
+    {
+      "method": "get.cnNumber",
+      "signature": "cnNumber(num, ordinal)",
+      "file": "noname/get/index.js",
+      "line": 4027
+    },
+    {
+      "method": "player.countGainableCards",
+      "signature": "countGainableCards(player, position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5370
+    },
+    {
+      "method": "player.line",
+      "signature": "line(target, config)",
+      "file": "noname/library/element/player.js",
+      "line": 4824
+    },
+    {
+      "method": "player.isIn",
+      "signature": "isIn()",
+      "file": "noname/library/element/player.js",
+      "line": 12890
+    },
+    {
+      "method": "player.gainPlayerCard",
+      "signature": "gainPlayerCard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7017
+    },
+    {
+      "method": "player.getHistory",
+      "signature": "getHistory(key, filter, last)",
+      "file": "noname/library/element/player.js",
+      "line": 11885
+    },
+    {
+      "method": "player.loseHp",
+      "signature": "loseHp(num)",
+      "file": "noname/library/element/player.js",
+      "line": 8820
+    },
+    {
+      "method": "event.getParent",
+      "signature": "getParent(level = 1, forced, includeSelf)",
+      "file": "noname/library/element/gameEvent.js",
+      "line": 124
+    },
+    {
+      "method": "player.hasCard",
+      "signature": "hasCard(pattern, position)",
+      "file": "noname/library/element/player.js",
+      "line": 13705
+    },
+    {
+      "method": "get.position",
+      "signature": "position(card, ordering)",
+      "file": "noname/get/index.js",
+      "line": 3737
+    },
+    {
+      "method": "get.prompt",
+      "signature": "prompt(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1466
+    },
+    {
+      "method": "get.value",
+      "signature": "value(card, player, method)",
+      "file": "noname/get/index.js",
+      "line": 6350
+    },
+    {
+      "method": "get.damageEffect",
+      "signature": "damageEffect(target, player, viewer, nature)",
+      "file": "noname/get/index.js",
+      "line": 7047
+    },
+    {
+      "method": "get.mode",
+      "signature": "mode()",
+      "file": "noname/get/index.js",
+      "line": 1945
+    },
+    {
+      "method": "player.addExpose",
+      "signature": "addExpose(num)",
+      "file": "noname/library/element/player.js",
+      "line": 9233
+    },
+    {
+      "method": "game.delayx",
+      "signature": "delayx(time = 1, time2 = 0)",
+      "file": "noname/game/index.js",
+      "line": 6882
+    }
+  ],
+  "notes": [
+    {
+      "topic": "选牌结果传递",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+    },
+    {
+      "topic": "注册字段",
+      "source": "noname/game/index.js · finishSkill",
+      "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+    }
+  ]
+}

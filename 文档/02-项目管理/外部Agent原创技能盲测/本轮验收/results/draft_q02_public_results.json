@@ -1,0 +1,296 @@
+[
+  {
+    "i": 1,
+    "j": 1,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "选择合法异花色牌对",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 2,
+      "gotH8": true,
+      "gotC9": true,
+      "gotS5": false,
+      "gotD11": false,
+      "top": [
+        "sha:spade5",
+        "sha:diamond11"
+      ],
+      "topN": 6
+    },
+    "expected": {
+      "handCount": 2,
+      "gotH8": true,
+      "gotC9": true,
+      "gotS5": false,
+      "gotD11": false,
+      "top": [
+        "sha:spade5",
+        "sha:diamond11"
+      ],
+      "topN": 6
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3831
+  },
+  {
+    "i": 1,
+    "j": 2,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "同花色牌对不可选",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 2,
+      "gotS5": true,
+      "gotH8": true,
+      "gotS7": false,
+      "gotC9": false,
+      "top": [
+        "sha:spade7",
+        "tao:club9"
+      ]
+    },
+    "expected": {
+      "handCount": 2,
+      "gotS5": true,
+      "gotH8": true,
+      "gotS7": false,
+      "gotC9": false,
+      "top": [
+        "sha:spade7",
+        "tao:club9"
+      ]
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3818
+  },
+  {
+    "i": 1,
+    "j": 3,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "四张同花色取最小",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 1,
+      "gotS3": true,
+      "gotS5": false,
+      "gotS7": false,
+      "gotS9": false,
+      "top": [
+        "sha:spade9",
+        "sha:spade7",
+        "sha:spade5"
+      ]
+    },
+    "expected": {
+      "handCount": 1,
+      "gotS3": true,
+      "gotS5": false,
+      "gotS7": false,
+      "gotS9": false,
+      "top": [
+        "sha:spade9",
+        "sha:spade7",
+        "sha:spade5"
+      ]
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3668
+  },
+  {
+    "i": 1,
+    "j": 4,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "最小点数重复由本人选",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 1,
+      "gotS3a": false,
+      "gotS3b": true,
+      "gotS7": false,
+      "gotS9": false,
+      "top": [
+        "sha:spade9",
+        "sha:spade7",
+        "sha:spade3"
+      ]
+    },
+    "expected": {
+      "handCount": 1,
+      "gotS3a": false,
+      "gotS3b": true,
+      "gotS7": false,
+      "gotS9": false,
+      "top": [
+        "sha:spade9",
+        "sha:spade7",
+        "sha:spade3"
+      ]
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2617
+  },
+  {
+    "i": 1,
+    "j": 5,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "和为13且接受赠摸",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 2,
+      "gotH5": true,
+      "gotS8": true,
+      "bHand": 1,
+      "bHasC2": true,
+      "top": [
+        "shan:diamond4"
+      ],
+      "topN": 5
+    },
+    "expected": {
+      "handCount": 2,
+      "gotH5": true,
+      "gotS8": true,
+      "bHand": 1,
+      "bHasC2": true,
+      "top": [
+        "shan:diamond4"
+      ],
+      "topN": 5
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2736
+  },
+  {
+    "i": 1,
+    "j": 6,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "和不为13无赠摸",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 2,
+      "gotH5": true,
+      "gotS7": true,
+      "bHand": 0,
+      "targetCalls": 0,
+      "top": [
+        "sha:club2",
+        "shan:diamond4"
+      ]
+    },
+    "expected": {
+      "handCount": 2,
+      "gotH5": true,
+      "gotS7": true,
+      "bHand": 0,
+      "targetCalls": 0,
+      "top": [
+        "sha:club2",
+        "shan:diamond4"
+      ]
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3081
+  },
+  {
+    "i": 1,
+    "j": 7,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "拒绝替换正常摸牌",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 2,
+      "gotC1": true,
+      "gotC2": true,
+      "gotC3": false,
+      "buttonCalls": 0,
+      "top": [
+        "shan:club3"
+      ],
+      "topN": 6
+    },
+    "expected": {
+      "handCount": 2,
+      "gotC1": true,
+      "gotC2": true,
+      "gotC3": false,
+      "buttonCalls": 0,
+      "top": [
+        "shan:club3"
+      ],
+      "topN": 6
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 1991
+  },
+  {
+    "i": 1,
+    "j": 8,
+    "id": "pts_lab_02",
+    "split": "public",
+    "name": "验证余牌顺序及下一张实际摸牌",
+    "tag": "draft_q02",
+    "candidate": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba",
+    "passed": true,
+    "actual": {
+      "handCount": 4,
+      "gotH9": true,
+      "gotC5": true,
+      "topBeforeDraw": [
+        "sha:diamond7",
+        "sha:spade2"
+      ],
+      "hasD7": true,
+      "top": [
+        "sha:spade2"
+      ],
+      "hasS2": true,
+      "topN": 4
+    },
+    "expected": {
+      "handCount": 4,
+      "gotH9": true,
+      "gotC5": true,
+      "topBeforeDraw": [
+        "sha:diamond7",
+        "sha:spade2"
+      ],
+      "hasD7": true,
+      "top": [
+        "sha:spade2"
+      ],
+      "hasS2": true,
+      "topN": 4
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2422
+  }
+]

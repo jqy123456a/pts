@@ -1,0 +1,178 @@
+[
+  {
+    "i": 2,
+    "j": 1,
+    "id": "pts_lab_03",
+    "split": "hidden",
+    "name": "H01 一名其他角色对自己造成两点伤害，允许发动",
+    "tag": "draft_v1_hidden_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d",
+      "chooseCardCalls": 1
+    },
+    "expected": {
+      "aHp": 2,
+      "pHp": 2,
+      "pHand": 0,
+      "cardPos": "d",
+      "chooseCardCalls": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2713
+  },
+  {
+    "i": 2,
+    "j": 2,
+    "id": "pts_lab_03",
+    "split": "hidden",
+    "name": "H02 同回合不同角色先后受伤，仅第一次成功",
+    "tag": "draft_v1_hidden_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "bHp": 1,
+      "pHp": 2,
+      "pHand": 1,
+      "chooseCardCalls": 1,
+      "clubStillInHand": true,
+      "spPos": "d"
+    },
+    "expected": {
+      "aHp": 2,
+      "bHp": 1,
+      "pHp": 2,
+      "pHand": 1,
+      "chooseCardCalls": 1,
+      "clubStillInHand": true,
+      "spPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2704
+  },
+  {
+    "i": 2,
+    "j": 3,
+    "id": "pts_lab_03",
+    "split": "hidden",
+    "name": "H03 己方一点体力支付代价进入濒死，救回仍在场则按梅花摸一",
+    "tag": "draft_v1_hidden_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "aHp": 2,
+      "pHp": 1,
+      "pHand": 1,
+      "dyingSeen": 1,
+      "gotDrawn": true,
+      "clubPos": "d",
+      "pAlive": true,
+      "top": "shan:spade1"
+    },
+    "expected": {
+      "aHp": 2,
+      "pHp": 1,
+      "pHand": 1,
+      "dyingSeen": 1,
+      "gotDrawn": true,
+      "clubPos": "d",
+      "pAlive": true,
+      "top": "shan:spade1"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2917
+  },
+  {
+    "i": 2,
+    "j": 4,
+    "id": "pts_lab_03",
+    "split": "hidden",
+    "name": "H04 进入相同角色的额外回合重新计次，自己失去体力不触发受伤技",
+    "tag": "draft_v1_hidden_q03",
+    "candidate": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b",
+    "passed": true,
+    "actual": {
+      "afterLoseHp": {
+        "pHp": 3,
+        "aHp": 4,
+        "calls": 0,
+        "damageHistory": 0
+      },
+      "snaps": [
+        {
+          "turn": 1,
+          "aHp": 3,
+          "pHp": 2,
+          "pHand": 1,
+          "calls": 1
+        },
+        {
+          "turn": 2,
+          "aHp": 2,
+          "pHp": 1,
+          "pHand": 0,
+          "calls": 2
+        }
+      ],
+      "afterTurn1": {
+        "aHp": 3,
+        "pHp": 2,
+        "pHand": 1,
+        "calls": 1
+      },
+      "afterTurn2": {
+        "aHp": 2,
+        "pHp": 1,
+        "pHand": 0,
+        "calls": 2
+      }
+    },
+    "expected": {
+      "afterLoseHp": {
+        "pHp": 3,
+        "aHp": 4,
+        "calls": 0,
+        "damageHistory": 0
+      },
+      "snaps": [
+        {
+          "turn": 1,
+          "aHp": 3,
+          "pHp": 2,
+          "pHand": 1,
+          "calls": 1
+        },
+        {
+          "turn": 2,
+          "aHp": 2,
+          "pHp": 1,
+          "pHand": 0,
+          "calls": 2
+        }
+      ],
+      "afterTurn1": {
+        "aHp": 3,
+        "pHp": 2,
+        "pHand": 1,
+        "calls": 1
+      },
+      "afterTurn2": {
+        "aHp": 2,
+        "pHp": 1,
+        "pHand": 0,
+        "calls": 2
+      }
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 1614
+  }
+]

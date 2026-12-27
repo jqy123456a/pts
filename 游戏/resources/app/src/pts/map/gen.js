@@ -234,5 +234,35 @@ function _generate(seed, bal) {
 			for (const b of outgoing(a)) streak.set(b, Math.max(streak.get(b) || 0, count(a)));
 		}
 	}
-	return { layers: layers, edges: Array.from(walked) };
+	// 只补边，不移动节点。先从终点反推每个节点起最长的普通/精英连战。
+	const exitsOf = (l, a) => layers[l + 1].filter(b => walked.has(edgeKey(l, a.c, b.c)));
+	const tail = new Map();
+	for (let l = L - 2; l >= 0; l--) {
+		for (const a of layers[l]) {
+			const longest = Math.max(0, ...exitsOf(l, a).map(b => tail.get(b) || 0));
+			tail.set(a, combat(a) ? longest + 1 : 0);
+		}
+	}
+	// 顺向更新最长前缀，计入刚补的边。连接两段战斗时总长不得超过四场。
+	streak.clear();
+	for (let l = 0; l <= L - 3; l++) {
+		for (const a of layers[l]) {
+			const out = exitsOf(l, a);
+			const count = combat(a) ? (streak.get(a) || 0) + 1 : 0;
+			// 补边可能让下游节点首次达到三连战，沿用原来的补给出口保护。
+			if (out.length === 1 && (out[0].type === "elite" || (count >= 3 && combat(out[0])) ||
+				(l === L - 3 && out[0].type === "rest"))) {
+				const legal = layers[l + 1].filter(b => b.type !== out[0].type &&
+					Math.abs(a.col - b.col) <= slope && (!combat(b) || count + tail.get(b) <= 4));
+				const alt = out[0].type === "rest" ? legal.find(b => b.type !== "elite") || legal[0]
+					: legal.find(b => !combat(b)) || legal.find(b => b.type === "battle");
+				if (alt) {
+					walked.add(edgeKey(l, a.c, alt.c));
+					out.push(alt);
+				}
+			}
+			for (const b of out) streak.set(b, Math.max(streak.get(b) || 0, count));
+		}
+	}
+	return { layers, edges: Array.from(walked) };
 }

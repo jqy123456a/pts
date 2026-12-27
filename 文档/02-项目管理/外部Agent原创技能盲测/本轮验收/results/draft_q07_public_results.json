@@ -1,0 +1,220 @@
+[
+  {
+    "i": 6,
+    "j": 1,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "两种花色不觉醒",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "recorded": 2,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "expected": {
+      "recorded": 2,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2685
+  },
+  {
+    "i": 6,
+    "j": 2,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "重复花色只记一次",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "recorded": 2,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "expected": {
+      "recorded": 2,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2717
+  },
+  {
+    "i": 6,
+    "j": 3,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "三种花色在下次准备阶段觉醒",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "recordedBeforePrep": 3,
+      "recorded": 0,
+      "maxHp": 3,
+      "hp": 3,
+      "hand": 2
+    },
+    "expected": {
+      "recordedBeforePrep": 3,
+      "recorded": 0,
+      "maxHp": 3,
+      "hp": 3,
+      "hand": 2
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2545
+  },
+  {
+    "i": 6,
+    "j": 4,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "非基本牌不记",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "recordedAfterResponses": 0,
+      "recorded": 0,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "expected": {
+      "recordedAfterResponses": 0,
+      "recorded": 0,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2277
+  },
+  {
+    "i": 6,
+    "j": 5,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "自己回合打出不记",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "recordedAfterResponses": 0,
+      "recorded": 0,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "expected": {
+      "recordedAfterResponses": 0,
+      "recorded": 0,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2252
+  },
+  {
+    "i": 6,
+    "j": 6,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "使用基本牌不记",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "recordedAfterUses": 0,
+      "recorded": 0,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0,
+      "aHp": 7
+    },
+    "expected": {
+      "recordedAfterUses": 0,
+      "recorded": 0,
+      "maxHp": 4,
+      "hp": 3,
+      "hand": 0,
+      "aHp": 7
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2653
+  },
+  {
+    "i": 6,
+    "j": 7,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "觉醒后黑色基本牌补一",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "handBefore": 3,
+      "handAfter": 3,
+      "maxHp": 3,
+      "hp": 3,
+      "drewTop": true,
+      "recorded": 0
+    },
+    "expected": {
+      "handBefore": 3,
+      "handAfter": 3,
+      "maxHp": 3,
+      "hp": 3,
+      "drewTop": true,
+      "recorded": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2815
+  },
+  {
+    "i": 6,
+    "j": 8,
+    "id": "pts_lab_07",
+    "split": "public",
+    "name": "觉醒后红色基本牌不补",
+    "tag": "draft_q07",
+    "candidate": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19",
+    "passed": true,
+    "actual": {
+      "handBefore": 3,
+      "handAfter": 2,
+      "maxHp": 3,
+      "hp": 3,
+      "drewTop": false,
+      "recorded": 0
+    },
+    "expected": {
+      "handBefore": 3,
+      "handAfter": 2,
+      "maxHp": 3,
+      "hp": 3,
+      "drewTop": false,
+      "recorded": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2650
+  }
+]

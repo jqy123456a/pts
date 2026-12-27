@@ -1,0 +1,253 @@
+{
+  "id": "pts_lab_05",
+  "name": "悬契",
+  "text": "你的结束阶段开始时，若你没有未结清的契牌，你可以把一张手牌正面置于自己的武将牌上，称为契，并指定一名其他角色。到该角色下一次实际进入出牌阶段开始时，其可以交给你一张与契花色相同的手牌。若交付成功，其获得契。若拒绝或不能交付，你收回契并摸一张。指定角色先离场则你只收回契。你先离场或失去此技能则将契置入弃牌堆。每份契只结算一次，清除关系和标记。",
+  "references": [
+    {
+      "id": "bifa",
+      "name": "笔伐",
+      "text": "结束阶段开始时，你可以将一张手牌移出游戏并指定一名其他角色。该角色的准备阶段开始时，其观看你移出游戏的牌并选择一项：交给你一张与此牌类型相同的手牌并获得此牌；或将此牌置入弃牌堆，然后失去1点体力。",
+      "events": [
+        "player.phaseJieshuBegin"
+      ],
+      "flags": [],
+      "targets": [
+        "结束阶段"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [
+        {
+          "id": "bifa2",
+          "pack": "sp"
+        }
+      ],
+      "file": "character/sp.js",
+      "line": 42293,
+      "code": "skill = {\n    trigger: { player: \"phaseJieshuBegin\" },\n    direct: true,\n    audio: 2,\n    filter(event2, player2) {\n      return player2.countCards(\"h\") > 0;\n    },\n    async content(event2, trigger2, player2) {\n      const result = await player2.chooseCardTarget({\n        filterCard: true,\n        filterTarget(card2, player3, target2) {\n          return player3 != target2 && !target2.getExpansions(\"bifa2\").length;\n        },\n        ai1(card2) {\n          return 7 - get.value(card2);\n        },\n        ai2(target2) {\n          var num = target2.hasSkillTag(\"maixie\") ? 2 : 0;\n          return -get.attitude(_status.event.player, target2) - num;\n        },\n        prompt: get.prompt2(\"bifa\")\n      }).forResult();\n      if (result.bool) {\n        event2.forceDie = true;\n        const target2 = result.targets[0];\n        event2.target = target2;\n        player2.logSkill(\"bifa\", result.targets[0]);\n        event2.card = result.cards[0];\n        target2.storage.bifa2 = [result.cards[0], player2];\n        if (!_status.connectMode && player2.isUnderControl(true)) {\n          player2.$giveAuto(result.cards[0], target2, false);\n        } else {\n          player2.$give(1, target2, false);\n        }\n        const expandNext = target2.addToExpansion(result.cards[0]);\n        expandNext.gaintag.add(\"bifa2\");\n        await expandNext;\n        if (target2.getExpansions(\"bifa2\").includes(event2.card)) {\n          target2.addSkill(\"bifa2\");\n        } else {\n          delete target2.storage.bifa2;\n        }\n      } else {\n        event2.finish();\n      }\n    },\n    ai: {\n      threaten: 1.7,\n      expose: 0.3\n    }\n  };"
+    },
+    {
+      "id": "biaozhao",
+      "name": "表召",
+      "text": "结束阶段，你可以将一张牌置于武将牌上，称为“表”。当有一张与“表”花色点数均相同的牌进入弃牌堆后，你将“表”置入弃牌堆并失去1点体力，若此牌是其他角色因弃置而进入弃牌堆的，则改为该角色获得“表”。准备阶段，若你的武将牌上有“表”，则你将“表”置入弃牌堆。然后你选择一名角色，该角色回复1点体力且将手牌摸至与全场手牌数最多的人相同（最多摸五张）。",
+      "events": [
+        "player.phaseJieshuBegin"
+      ],
+      "flags": [],
+      "targets": [
+        "结束阶段"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [
+        {
+          "id": "biaozhao2",
+          "pack": "sp2"
+        },
+        {
+          "id": "biaozhao3",
+          "pack": "sp2"
+        }
+      ],
+      "file": "character/sp2.js",
+      "line": 13771,
+      "code": "skill = {\n    audio: 2,\n    intro: {\n      content: \"expansion\",\n      markcount: \"expansion\"\n    },\n    onremove(player, skill) {\n      const cards2 = player.getExpansions(skill);\n      if (cards2.length) {\n        player.loseToDiscardpile({ cards: cards2 });\n      }\n    },\n    trigger: {\n      player: \"phaseJieshuBegin\"\n    },\n    direct: true,\n    filter(event, player) {\n      return player.countCards(\"he\") > 0 && !player.getExpansions(\"biaozhao\").length;\n    },\n    async content(event, trigger, player) {\n      const result = await player.chooseCard({\n        position: \"he\",\n        prompt: get.prompt(\"biaozhao\"),\n        prompt2: \"将一张牌置于武将牌上作为“表”\",\n        ai: (card) => 6 - get.value(card)\n      }).forResult();\n      if (!result.bool) {\n        return;\n      }\n      player.logSkill(\"biaozhao\");\n      await player.addToExpansion({\n        cards: result.cards,\n        source: player,\n        animate: \"give\",\n        gaintag: [\"biaozhao\"]\n      });\n    },\n    ai: {\n      notemp: true\n    },\n    group: [\"biaozhao2\", \"biaozhao3\"]\n  };"
+    },
+    {
+      "id": "chengye",
+      "name": "承业",
+      "text": "锁定技。①其他角色使用的非转化牌结算结束后，或其他角色的装备牌和延时锦囊牌进入弃牌堆后，或有延时锦囊牌因其他角色执行判定阶段的流程而进入弃牌堆后，若你的六经有空缺的位置可以置入此牌，则你将此牌置于你武将牌上，填补六经的对应位置。②出牌阶段开始时，若你的六经没有空缺的位置，则你获得所有六经。",
+      "events": [
+        "global.useCardAfter",
+        "global.loseAfter",
+        "global.cardsDiscardAfter",
+        "global.loseAsyncAfter",
+        "global.equipAfter",
+        "player.phaseUseBegin"
+      ],
+      "flags": [
+        "forced",
+        "mark",
+        "subSkill"
+      ],
+      "targets": [],
+      "helpers": [],
+      "subs": [
+        "chengye_gain"
+      ],
+      "dependencies": [],
+      "file": "character/mobile.js",
+      "line": 20271,
+      "code": "skill = {\n    audio: 3,\n    liujing_filter: [\n      function(card) {\n        return get.type(card, null, false) == \"trick\" && get.is.damageCard(card);\n      },\n      (card) => get.type(card, null, false) == \"basic\",\n      (card) => get.name(card, false) == \"wuxie\",\n      (card) => get.name(card, false) == \"wuzhong\",\n      (card) => get.name(card, false) == \"lebu\",\n      (card) => get.type(card, null, false) == \"equip\"\n    ],\n    getLiujing(player, index) {\n      var filter = lib.skill.chengye.liujing_filter[index], expansion = player.getExpansions(\"chengye\");\n      for (var i of expansion) {\n        if (filter(i)) {\n          return i;\n        }\n      }\n      return false;\n    },\n    trigger: {\n      global: [\"useCardAfter\", \"loseAfter\", \"cardsDiscardAfter\", \"loseAsyncAfter\", \"equipAfter\"]\n    },\n    forced: true,\n    filter(event, player) {\n      if (player == event.player) {\n        return false;\n      }\n      if (event.name == \"useCard\") {\n        if (!event.card.isCard) {\n          return false;\n        }\n        var cards2 = event.cards.filterInD();\n        if (!cards2.length) {\n          return false;\n        }\n      } else if (event.name != \"cardsDiscard\") {\n        var cards2 = event.getd(null, \"cards2\").filter(function(card) {\n          if (get.position(card, true) != \"d\") {\n            return false;\n          }\n          var type = get.type(card, null, false);\n          return type == \"delay\" || type == \"equip\";\n        });\n        cards2.removeArray(event.getd(player, \"cards2\"));\n        if (!cards2.length) {\n          return false;\n        }\n      } else {\n        var evtx = event.getParent();\n        if (evtx.name != \"orderingDiscard\") {\n          return false;\n        }\n        var evt2 = evtx.relatedEvent || evtx.getParent();\n        if (evt2.name != \"phaseJudge\" || evt2.player == player) {\n          return;\n        }\n        var cards2 = event.cards.filter(function(card) {\n          if (get.position(card, true) != \"d\") {\n            return false;\n          }\n          var type = get.type(card, null, false);\n          return type == \"delay\";\n        });\n        if (!cards2.length) {\n          return false;\n        }\n      }\n      for (var i = 0; i < 6; i++) {\n        if (lib.skill.chengye.getLiujing(player, i)) {\n          continue;\n        }\n        for (var j of cards2) {\n          if (lib.skill.chengye.liujing_filter[i](j)) {\n            return true;\n          }\n        }\n      }\n      return false;\n    },\n    async content(event, trigger, player) {\n      var cards2, cards22 = [];\n      if (trigger.name == \"useCard\") {\n        cards2 = trigger.cards.filterInD();\n      } else if (trigger.name != \"cardsDiscard\") {\n        cards2 = trigger.getd().filter(function(card) {\n          if (card.original == \"j\" || get.position(card, true) != \"d\") {\n            return false;\n          }\n          var type = get.type(card, null, false);\n          return type == \"delay\" || type == \"equip\";\n        });\n        cards2.removeArray(trigger.getd(player));\n      } else {\n        cards2 = trigger.cards.filter(function(card) {\n          if (get.position(card, true) != \"d\") {\n            return false;\n          }\n          var type = get.type(card, null, false);\n          return type == \"delay\";\n        });\n      }\n      for (var i = 0; i < 6; i++) {\n        if (lib.skill.chengye.getLiujing(player, i)) {\n          continue;\n        }\n        for (var j of cards2) {\n          if (lib.skill.chengye.liujing_filter[i](j)) {\n            cards2.remove(j);\n            cards22.push(j);\n            break;\n          }\n        }\n        if (!cards2.length) {\n          break;\n        }\n      }\n      const next = player.addToExpansion(cards22, \"gain2\");\n      next.gaintag.add(\"chengye\");\n      await next;\n    },\n    onremove(player, skill) {\n      var cards2 = player.getExpansions(skill);\n      if (cards2.length) {\n        player.loseToDiscardpile(cards2);\n      }\n    },\n    mark: true,\n    marktext: \"经\",\n    intro: {\n      name: \"六经\",\n      markcount: \"expansion\",\n      content: \"expansion\",\n      mark(dialog, storage, player) {\n        let list1 = [], list2 = [];\n        var list = [\"《诗经》\", \"《尚书》\", \"《仪礼》\", \"《易经》\", \"《乐经》\", \"《春秋》\"];\n        var desc = [\"伤害类锦囊牌\", \"基本牌\", \"无懈可击\", \"无中生有\", \"乐不思蜀\", \"装备牌\"];\n        const addNewRow = lib.element.dialog.addNewRow.bind(dialog);\n        dialog.css({ width: \"60%\" });\n        for (var i = 0; i < 6; i++) {\n          var card = lib.skill.chengye.getLiujing(player, i);\n          (i <= 2 ? list1 : list2).addArray([\n            { item: list[i] + '<div class=\"text center\">' + desc[i] + \"</div>\", ratio: 6 },\n            { item: card ? [card] : [], ratio: 6 }\n          ]);\n        }\n        addNewRow(...list1);\n        addNewRow(...list2);\n      }\n    },\n    group: \"chengye_gain\",\n    subSkill: {\n      gain: {\n        audio: \"chengye\",\n        trigger: { player: \"phaseUseBegin\" },\n        filter(event, player) {\n          return player.getExpansions(\"chengye\").length >= 6;\n        },\n        forced: true,\n        async content(event, trigger, player) {\n          await player.gain(player.getExpansions(\"chengye\"), \"gain2\");\n        }\n      }\n    }\n  };"
+    },
+    {
+      "id": "rebiaozhao",
+      "name": "表召",
+      "text": "结束阶段，你可以将一张牌置于武将牌上，称为「表」。当有一张与「表」点数相同的牌进入弃牌堆后，你将「表」置入弃牌堆并失去1点体力。准备阶段，若你的武将牌上有「表」，则你移去「表」并选择一名角色，该角色回复1点体力并摸三张牌。",
+      "events": [
+        "player.phaseJieshuBegin"
+      ],
+      "flags": [],
+      "targets": [
+        "结束阶段"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [
+        {
+          "id": "rebiaozhao2",
+          "pack": "mobile"
+        },
+        {
+          "id": "rebiaozhao3",
+          "pack": "mobile"
+        }
+      ],
+      "file": "character/mobile.js",
+      "line": 29426,
+      "code": "skill = {\n    audio: \"biaozhao\",\n    // intro: {\n    // \tcontent: \"expansion\",\n    // \tmarkcount: \"expansion\",\n    // },\n    trigger: {\n      player: \"phaseJieshuBegin\"\n    },\n    direct: true,\n    filter(event, player) {\n      return player.countCards(\"he\") > 0 && !player.getExpansions(\"rebiaozhao\").length;\n    },\n    async content(event, trigger, player) {\n      const result = await player.chooseCard(\"he\", get.prompt(\"rebiaozhao\"), \"将一张牌置于武将牌上作为“表”\").set(\"ai\", function(card) {\n        return 6 - get.value(card);\n      }).forResult();\n      if (result.bool) {\n        player.logSkill(\"rebiaozhao\");\n        const addExpansionEvent = player.addToExpansion(player, result.cards);\n        addExpansionEvent.gaintag.add(\"rebiaozhao\");\n        await addExpansionEvent;\n      }\n    },\n    intro: {\n      markcount: \"expansion\",\n      mark(dialog, content, player) {\n        var content = player.getExpansions(\"rebiaozhao\");\n        if (content && content.length) {\n          if (player == game.me || player.isUnderControl()) {\n            dialog.addAuto(content);\n          } else {\n            return \"共有\" + get.cnNumber(content.length) + \"张表\";\n          }\n        }\n      },\n      content(content, player) {\n        var content = player.getExpansions(\"rebiaozhao\");\n        if (content && content.length) {\n          if (player == game.me || player.isUnderControl()) {\n            return get.translation(content);\n          }\n          return \"共有\" + get.cnNumber(content.length) + \"张表\";\n        }\n      }\n    },\n    ai: {\n      notemp: true\n    },\n    group: [\"rebiaozhao2\", \"rebiaozhao3\"]\n  };"
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "get.value",
+      "signature": "value(card, player, method)",
+      "file": "noname/get/index.js",
+      "line": 6350
+    },
+    {
+      "method": "get.attitude",
+      "signature": "attitude(from, to)",
+      "file": "noname/get/index.js",
+      "line": 6248
+    },
+    {
+      "method": "get.prompt2",
+      "signature": "prompt2(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1485
+    },
+    {
+      "method": "player.getExpansions",
+      "signature": "getExpansions(tag)",
+      "file": "noname/library/element/player.js",
+      "line": 10049
+    },
+    {
+      "method": "player.loseToDiscardpile",
+      "signature": "loseToDiscardpile(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7947
+    },
+    {
+      "method": "player.countCards",
+      "signature": "countCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5325
+    },
+    {
+      "method": "player.chooseCard",
+      "signature": "chooseCard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6343
+    },
+    {
+      "method": "get.prompt",
+      "signature": "prompt(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1466
+    },
+    {
+      "method": "player.logSkill",
+      "signature": "logSkill(name2, targets, nature, logv, args)",
+      "file": "noname/library/element/player.js",
+      "line": 9714
+    },
+    {
+      "method": "player.addToExpansion",
+      "signature": "addToExpansion(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8389
+    },
+    {
+      "method": "get.type",
+      "signature": "type(obj, method, player)",
+      "file": "noname/get/index.js",
+      "line": 3218
+    },
+    {
+      "method": "get.name",
+      "signature": "name(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3275
+    },
+    {
+      "method": "get.position",
+      "signature": "position(card, ordering)",
+      "file": "noname/get/index.js",
+      "line": 3737
+    },
+    {
+      "method": "event.getParent",
+      "signature": "getParent(level = 1, forced, includeSelf)",
+      "file": "noname/library/element/gameEvent.js",
+      "line": 124
+    },
+    {
+      "method": "player.gain",
+      "signature": "gain(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8268
+    },
+    {
+      "method": "player.isUnderControl",
+      "signature": "isUnderControl(self, me)",
+      "file": "noname/library/element/player.js",
+      "line": 12905
+    },
+    {
+      "method": "get.cnNumber",
+      "signature": "cnNumber(num, ordinal)",
+      "file": "noname/get/index.js",
+      "line": 4027
+    },
+    {
+      "method": "get.translation",
+      "signature": "translation(str, arg)",
+      "file": "noname/get/index.js",
+      "line": 3874
+    }
+  ],
+  "notes": [
+    {
+      "topic": "强制触发",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"
+    },
+    {
+      "topic": "选牌结果传递",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+    },
+    {
+      "topic": "注册字段",
+      "source": "noname/game/index.js · finishSkill",
+      "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+    },
+    {
+      "topic": "牌源",
+      "source": "noname/get/index.js · cardPile / cardPile2",
+      "text": "get.cardPile(predicate) 默认先摸牌堆再弃牌堆；get.cardPile2(predicate) 只查摸牌堆。未限定来源的检索可用前者，明确从牌堆获得用后者。可选集合要与检索范围一致，可读取 ui.cardPile 和 ui.discardPile 的 childNodes。lib.inpile 是牌名目录，不代表当前有实体牌。多次查找须排除已选实体及按要求去重。"
+    },
+    {
+      "topic": "注册与调用检查",
+      "source": "noname/library/index.js · cardEnabled 和 game.checkMod",
+      "text": "区分回调名称和可调用方法。实体牌启用限制走 game.checkMod，虚拟牌走当前选牌事件的 filterCard。若通过 chooseButton 返回 backup，需核对实际选中的实体牌，不能只验证入口。不要把 mod 字段当成 lib.filter 下的同名函数。"
+    },
+    {
+      "topic": "实体牌标签",
+      "source": "noname/library/element/player.js · addGaintag / getAllHistory",
+      "text": "区分实体牌原名、附加名和虚拟牌名。player.addGaintag(cards,tag) 在牌上加标签，重赋要清理旧值。结算后牌可能已离手，查 player.getAllHistory('lose', loss=>loss.getParent()===对应事件) 中 loss.gaintag_map[card.cardid]，不要只查现存标签。区分单牌和多实体牌，关联技能共用解析规则。"
+    }
+  ]
+}

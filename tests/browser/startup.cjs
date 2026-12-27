@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const withEngine = require("./engine.cjs");
 const inject = `
 	window.testGame = game; window.testStatus = _status;
+	window.testIntro = b => get.nodeintro(b);
+	window.testLordSkills = b => heroSkillsOf(b.link).filter(id => lib.skill[id]?.zhuSkill || ["rehujia","oljulian"].includes(id));
 	game.phaseLoop = () => game.createEvent("verifyArena").setContent(async function () {
 		window.arenaReady = true;
 		if (sessionStorage.testLoss) await game.me.die();
@@ -21,11 +23,33 @@ withEngine(inject, async (page, url) => {
 	const play = page.locator(".pts2-mbtn.primary");
 	await page.getByText("设 置", {exact:true}).click();
 	await page.getByText("仅三国杀", {exact:true}).click();
-	await page.getByText("全部武将", {exact:true}).click();
+	await page.getByText("全部武将", {exact:true}).waitFor();
 	await page.keyboard.press("Escape");
 	assert.equal(await page.title(),"爬塔杀");
 	await page.locator(".pts-ranks button").nth(4).click();
 	await play.click();
+	await page.waitForSelector(".pts-heroes input");
+	const audit = await page.evaluate(() => {
+		const ids = new Set(), errors = [];
+		for (const b of document.querySelectorAll(".pts-heroes .button.character")) {
+			const skills = window.testLordSkills(b);
+			if (!skills.length && !b.title.includes("爬塔模式下不可用")) continue;
+			skills.forEach(id => ids.add(id));
+			const rows = window.testIntro(b).content.querySelectorAll(".skill-unavailable");
+			if (rows.length !== skills.length || !b.title.includes("爬塔模式下不可用")) errors.push(b.link);
+		}
+		return { count: ids.size, errors };
+	});
+	console.log("选将主公技检查", audit);
+	assert.deepEqual(audit.errors, []);
+	assert.ok(audit.count >= 95);
+	assert.deepEqual(await page.evaluate(() => {
+		const btn = [...document.querySelectorAll(".pts-heroes .button.character")].find(b => b.link === "caocao");
+		const detail = window.testIntro(btn).content;
+		const disabled = detail.querySelectorAll(".skill-unavailable");
+		return [btn.title.includes("护驾"), disabled.length, disabled[0]?.textContent.includes("护驾"),
+			disabled[0]?.textContent.includes("爬塔模式下不可用"), disabled[0]?.textContent.includes("奸雄")];
+	}), [true, 1, true, true, false]);
 	await page.locator(".pts-heroes input").fill("guanyu");
 	await page.locator(".pts-heroes input").press("Enter");
 	await page.locator(".pts-heroes .tdnode").first().click();
@@ -33,10 +57,16 @@ withEngine(inject, async (page, url) => {
 	await page.locator(".pts-hero-back").click();
 	assert.equal(await page.locator(".pts-menu-rank strong").innerText(),"N5");
 	await play.click();
-	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "guanyu").click());
-	await page.evaluate(() => window.testGame.ptsPickEnemies = () => ["ganning"]);
+	await page.locator(".pts-roster .button.character").first().waitFor({state:"attached"});
+	await page.evaluate(() => [...document.querySelectorAll(".button.character")].find(b => b.link === "caocao").click());
+	await page.locator(".pts-deploy").click();
+	await page.evaluate(() => window.testGame.ptsPickEnemies = () => ["liubei"]);
 	await page.locator(".pts2-mapnode.reach").first().click();
 	await page.waitForFunction(() => window.arenaReady);
+	assert.deepEqual(await page.evaluate(() => {
+		const [me, enemy] = window.testGame.players;
+		return [me.hasSkill("jianxiong"), me.hasSkill("hujia"), enemy.hasSkill("rende"), enemy.hasSkill("jijiang")];
+	}), [true, false, true, false]);
 	await page.getByLabel("放大",{exact:true}).click();
 	assert.equal(await page.locator(".pts-zoom-reset").innerText(),"110%");
 	await page.getByText("设置",{exact:true}).click();

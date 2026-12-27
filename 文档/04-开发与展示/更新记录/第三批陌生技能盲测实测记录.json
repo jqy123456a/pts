@@ -1,0 +1,897 @@
+[
+  {
+    "id": "jsrgyansha",
+    "name": "宴杀",
+    "controls": [
+      {
+        "scene": "只选对手，无装备",
+        "expected": {
+          "used": [
+            "wugu"
+          ],
+          "theirHand": 1,
+          "theirHP": 4,
+          "equipmentSpent": false
+        },
+        "blank": {
+          "used": [],
+          "theirHand": 0,
+          "theirHP": 4,
+          "equipmentSpent": false
+        }
+      },
+      {
+        "scene": "只选对手，有诸葛连弩可转杀",
+        "expected": {
+          "used": [
+            "wugu",
+            "sha"
+          ],
+          "theirHand": 1,
+          "theirHP": 3,
+          "equipmentSpent": true
+        },
+        "blank": {
+          "used": [],
+          "theirHand": 0,
+          "theirHP": 4,
+          "equipmentSpent": false
+        }
+      },
+      {
+        "scene": "选择自己和对手",
+        "expected": {
+          "mine": 1,
+          "other": 1,
+          "targets": 2
+        },
+        "blank": {
+          "mine": 0,
+          "other": 0,
+          "targets": 0
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "7bc5aa7f8ce7c01052d2231f5785f8c715ed94ca57dd8dd7784974d2c2bc7882",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "只选对手，无装备",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "只选对手，有诸葛连弩可转杀",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "选择自己和对手",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "只选对手，无装备",
+          "只选对手，有诸葛连弩可转杀",
+          "选择自己和对手"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "7bc5aa7f8ce7c01052d2231f5785f8c715ed94ca57dd8dd7784974d2c2bc7882",
+    "passed": true
+  },
+  {
+    "id": "juedi",
+    "name": "绝地",
+    "controls": [
+      {
+        "scene": "移去两张引兵补牌",
+        "expected": {
+          "mine": 4,
+          "other": 0,
+          "otherHP": 2,
+          "stored": 0
+        },
+        "blank": {
+          "mine": 0,
+          "other": 0,
+          "otherHP": 2,
+          "stored": 2
+        }
+      },
+      {
+        "scene": "交给受伤的对手",
+        "expected": {
+          "mine": 0,
+          "other": 4,
+          "otherHP": 3,
+          "stored": 0
+        },
+        "blank": {
+          "mine": 0,
+          "other": 0,
+          "otherHP": 2,
+          "stored": 2
+        }
+      },
+      {
+        "scene": "五张手牌时移去一张引兵",
+        "expected": {
+          "mine": 5,
+          "stored": 0,
+          "other": 0
+        },
+        "blank": {
+          "mine": 5,
+          "stored": 1,
+          "other": 0
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "200d015e54b955d9949c4bc9222587a1db8680e1167ddab6b5b0c5f4064ce61e",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "移去两张引兵补牌",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "交给受伤的对手",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "五张手牌时移去一张引兵",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "移去两张引兵补牌",
+          "交给受伤的对手",
+          "五张手牌时移去一张引兵"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "200d015e54b955d9949c4bc9222587a1db8680e1167ddab6b5b0c5f4064ce61e",
+    "passed": true
+  },
+  {
+    "id": "olshuangxiong",
+    "name": "双雄",
+    "controls": [
+      {
+        "scene": "回收造成伤害的杀",
+        "expected": {
+          "sha": true,
+          "duel": false,
+          "hp": 3
+        },
+        "blank": {
+          "sha": false,
+          "duel": false,
+          "hp": 3
+        }
+      },
+      {
+        "scene": "回收杀和决斗",
+        "expected": {
+          "sha": true,
+          "duel": true,
+          "hp": 2
+        },
+        "blank": {
+          "sha": false,
+          "duel": false,
+          "hp": 2
+        }
+      },
+      {
+        "scene": "红黑两张闪，弃红检测黑牌视为决斗的资格",
+        "expected": {
+          "discard": true,
+          "opposite": true
+        },
+        "blank": {
+          "discard": false,
+          "opposite": false
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "ab1344170f8c76222e42f712f0911972e84dec146eb3e41b79e7c98560c9167c",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "回收造成伤害的杀",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "回收杀和决斗",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "红黑两张闪，弃红检测黑牌视为决斗的资格",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "回收造成伤害的杀",
+          "回收杀和决斗",
+          "红黑两张闪，弃红检测黑牌视为决斗的资格"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "ab1344170f8c76222e42f712f0911972e84dec146eb3e41b79e7c98560c9167c",
+    "passed": true
+  },
+  {
+    "id": "bizheng",
+    "name": "弼政",
+    "controls": [
+      {
+        "scene": "双方起始空手",
+        "expected": {
+          "mine": 2,
+          "other": 2,
+          "gained": 2
+        },
+        "blank": {
+          "mine": 2,
+          "other": 0,
+          "gained": 0
+        }
+      },
+      {
+        "scene": "双方起始三张手牌",
+        "expected": {
+          "mine": 3,
+          "other": 3,
+          "gained": 5
+        },
+        "blank": {
+          "mine": 5,
+          "other": 3,
+          "gained": 3
+        }
+      },
+      {
+        "scene": "仅对手起始三张手牌",
+        "expected": {
+          "mine": 2,
+          "other": 3,
+          "gains": 2
+        },
+        "blank": {
+          "mine": 2,
+          "other": 3,
+          "gains": 1
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "c9cdfa38d643bfd9ef5402b0ac845c0e73b7801b4b6cda914184d02c9d7d2abc",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "双方起始空手",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "双方起始三张手牌",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "仅对手起始三张手牌",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "双方起始空手",
+          "双方起始三张手牌",
+          "仅对手起始三张手牌"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "c9cdfa38d643bfd9ef5402b0ac845c0e73b7801b4b6cda914184d02c9d7d2abc",
+    "passed": true
+  },
+  {
+    "id": "xinfu_zuilun",
+    "name": "罪论",
+    "controls": [
+      {
+        "scene": "无伤害无弃牌，手牌并列最少",
+        "expected": {
+          "kept": 2,
+          "returned": 1,
+          "hp": 4,
+          "otherHP": 4
+        },
+        "blank": {
+          "kept": 0,
+          "returned": 3,
+          "hp": 4,
+          "otherHP": 4
+        }
+      },
+      {
+        "scene": "弃牌后手牌较多且未造成伤害",
+        "expected": {
+          "kept": 0,
+          "returned": 3,
+          "hp": 3,
+          "otherHP": 3
+        },
+        "blank": {
+          "kept": 0,
+          "returned": 3,
+          "hp": 4,
+          "otherHP": 4
+        }
+      },
+      {
+        "scene": "造成伤害且未弃牌，手牌并列最少",
+        "expected": {
+          "mine": 3,
+          "otherHP": 3
+        },
+        "blank": {
+          "mine": 0,
+          "otherHP": 3
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "ede0c99322d497fb161bfa8b75bf29350fcbca14ce450e915246e37185d68ee9",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "无伤害无弃牌，手牌并列最少",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "弃牌后手牌较多且未造成伤害",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "造成伤害且未弃牌，手牌并列最少",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "无伤害无弃牌，手牌并列最少",
+          "弃牌后手牌较多且未造成伤害",
+          "造成伤害且未弃牌，手牌并列最少"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "ede0c99322d497fb161bfa8b75bf29350fcbca14ce450e915246e37185d68ee9",
+    "passed": true
+  },
+  {
+    "id": "eu_jieyue",
+    "name": "节钺",
+    "controls": [
+      {
+        "scene": "选摸三张",
+        "expected": {
+          "mine": 3,
+          "other": 1,
+          "otherHP": 4,
+          "extraRequests": 0
+        },
+        "blank": {
+          "mine": 0,
+          "other": 0,
+          "otherHP": 4,
+          "extraRequests": 0
+        }
+      },
+      {
+        "scene": "选额外回合，统计请求次数",
+        "expected": {
+          "mine": 0,
+          "other": 1,
+          "otherHP": 3,
+          "extraRequests": 1
+        },
+        "blank": {
+          "mine": 0,
+          "other": 0,
+          "otherHP": 4,
+          "extraRequests": 0
+        }
+      },
+      {
+        "scene": "同一轮三次结束阶段，先选摸三张",
+        "expected": {
+          "mine": 3,
+          "other": 2,
+          "otherHP": 3,
+          "extraRequests": 1
+        },
+        "blank": {
+          "mine": 0,
+          "other": 0,
+          "otherHP": 4,
+          "extraRequests": 0
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "6f729634adc84270f144e30b4b0d5bdb4494b44f83810bf1b6af43d74f2525d7",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "选摸三张",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "选额外回合，统计请求次数",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "同一轮三次结束阶段，先选摸三张",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "选摸三张",
+          "选额外回合，统计请求次数",
+          "同一轮三次结束阶段，先选摸三张"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "6f729634adc84270f144e30b4b0d5bdb4494b44f83810bf1b6af43d74f2525d7",
+    "passed": true
+  },
+  {
+    "id": "mbxunjie",
+    "name": "逊节",
+    "controls": [
+      {
+        "scene": "体力3受体力4来源伤害，判红",
+        "expected": {
+          "judged": true,
+          "hp": 3
+        },
+        "blank": {
+          "judged": false,
+          "hp": 2
+        }
+      },
+      {
+        "scene": "体力3受体力4来源伤害，判黑",
+        "expected": {
+          "judged": true,
+          "hp": 2
+        },
+        "blank": {
+          "judged": false,
+          "hp": 2
+        }
+      },
+      {
+        "scene": "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗",
+        "expected": {
+          "first": true,
+          "equipped": true,
+          "second": false,
+          "hp": 2
+        },
+        "blank": {
+          "first": false,
+          "equipped": true,
+          "second": false,
+          "hp": 1
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "3e921cf5331e2fb6875e920a3a79ce83e1de07ffe371c56cb60122c5ced4dd81",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "体力3受体力4来源伤害，判红",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "体力3受体力4来源伤害，判黑",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗",
+            "error": null,
+            "differences": [
+              {
+                "field": "second",
+                "expected": false,
+                "actual": true
+              },
+              {
+                "field": "hp",
+                "expected": 2,
+                "actual": 3
+              }
+            ]
+          }
+        ],
+        "passed": [
+          "体力3受体力4来源伤害，判红",
+          "体力3受体力4来源伤害，判黑"
+        ],
+        "accepted": true
+      },
+      {
+        "stage": "ai",
+        "hash": "90d6f9b9f169e708d809cf31818f919243671fccc1c749c1d6d273a454ce7871",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "体力3受体力4来源伤害，判红",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "体力3受体力4来源伤害，判黑",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "体力3受体力4来源伤害，判红",
+          "体力3受体力4来源伤害，判黑",
+          "体力3对来源4，首次红判，随后来源装备dagongche_attack再次造成伤害，second表示第二张红色牌是否被判定消耗"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "90d6f9b9f169e708d809cf31818f919243671fccc1c749c1d6d273a454ce7871",
+    "passed": true
+  },
+  {
+    "id": "dcsantou",
+    "name": "三头",
+    "controls": [
+      {
+        "scene": "满体力同来源两次伤害",
+        "expected": {
+          "first": 4,
+          "last": 3,
+          "damage": 0
+        },
+        "blank": {
+          "first": 3,
+          "last": 2,
+          "damage": 2
+        }
+      },
+      {
+        "scene": "体力2先普通再火焰伤害",
+        "expected": {
+          "first": 2,
+          "last": 1,
+          "damage": 0
+        },
+        "blank": {
+          "first": 1,
+          "last": 1,
+          "damage": 2
+        }
+      },
+      {
+        "scene": "同回合两个不同来源",
+        "expected": {
+          "hp": 4,
+          "damage": 0
+        },
+        "blank": {
+          "hp": 2,
+          "damage": 2
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "cee922c273b04b4d712fefc181655d7891eb15b89713070ade8690781b8e0cd7",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "满体力同来源两次伤害",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "体力2先普通再火焰伤害",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "同回合两个不同来源",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "满体力同来源两次伤害",
+          "体力2先普通再火焰伤害",
+          "同回合两个不同来源"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "cee922c273b04b4d712fefc181655d7891eb15b89713070ade8690781b8e0cd7",
+    "passed": true
+  },
+  {
+    "id": "xinshanjia",
+    "name": "缮甲",
+    "controls": [
+      {
+        "scene": "无装备丢失，摸三张闪",
+        "expected": {
+          "mine": 0,
+          "discarded": 3,
+          "drawn": 3
+        },
+        "blank": {
+          "mine": 0,
+          "discarded": 0,
+          "drawn": 0
+        }
+      },
+      {
+        "scene": "弃置一件装备后摸三张闪",
+        "expected": {
+          "mine": 1,
+          "discarded": 2,
+          "drawn": 3
+        },
+        "blank": {
+          "mine": 0,
+          "discarded": 0,
+          "drawn": 0
+        }
+      },
+      {
+        "scene": "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数",
+        "expected": {
+          "mine": 2
+        },
+        "blank": {
+          "mine": 0
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "872fc9c46a601a70dea912766e151395826942069266b8a2ee1d8d6b840b58d5",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "无装备丢失，摸三张闪",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "弃置一件装备后摸三张闪",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数",
+            "error": null,
+            "differences": [
+              {
+                "field": "mine",
+                "expected": 2,
+                "actual": 1
+              }
+            ]
+          }
+        ],
+        "passed": [
+          "无装备丢失，摸三张闪",
+          "弃置一件装备后摸三张闪"
+        ],
+        "accepted": true
+      },
+      {
+        "stage": "ai",
+        "hash": "195032839dd14e194d0fbb7fd8fda6d80fab8b419e5a05faad79164ccd3564b1",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "无装备丢失，摸三张闪",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "弃置一件装备后摸三张闪",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "无装备丢失，摸三张闪",
+          "弃置一件装备后摸三张闪",
+          "同一实体诸葛连弩弃置、收回、再弃置，随后出牌阶段摸三张闪，mine为最终手牌数"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "195032839dd14e194d0fbb7fd8fda6d80fab8b419e5a05faad79164ccd3564b1",
+    "passed": true
+  },
+  {
+    "id": "dcxiaoxi",
+    "name": "宵袭",
+    "controls": [
+      {
+        "scene": "选1并获得牌",
+        "expected": {
+          "max": 3,
+          "mine": 1,
+          "other": 1,
+          "otherHP": 4,
+          "attacks": 0
+        },
+        "blank": {
+          "max": 4,
+          "mine": 0,
+          "other": 2,
+          "otherHP": 4,
+          "attacks": 0
+        }
+      },
+      {
+        "scene": "选2并使用杀",
+        "expected": {
+          "max": 2,
+          "mine": 0,
+          "other": 2,
+          "otherHP": 2,
+          "attacks": 2
+        },
+        "blank": {
+          "max": 4,
+          "mine": 0,
+          "other": 2,
+          "otherHP": 4,
+          "attacks": 0
+        }
+      },
+      {
+        "scene": "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动",
+        "expected": {
+          "max": 1,
+          "mine": 1,
+          "other": 1,
+          "prompts": 1
+        },
+        "blank": {
+          "max": 2,
+          "mine": 0,
+          "other": 2,
+          "prompts": 0
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "stage": "initial",
+        "hash": "f05e27f511282f6fedfb1668edefe3f27fec2f4fe7e82a4cbbc89c3554e793ab",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "选1并获得牌",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "选2并使用杀",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动",
+            "error": null,
+            "differences": [
+              {
+                "field": "prompts",
+                "expected": 1,
+                "actual": 2
+              }
+            ]
+          }
+        ],
+        "passed": [
+          "选1并获得牌",
+          "选2并使用杀"
+        ],
+        "accepted": true
+      },
+      {
+        "stage": "ai",
+        "hash": "b27a4203a4427ec5f1a4c0ada9984ab2b1dfc8649b34a41d225d5b3f7bf9e130",
+        "codes": [],
+        "observations": [
+          {
+            "scene": "选1并获得牌",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "选2并使用杀",
+            "error": null,
+            "differences": []
+          },
+          {
+            "scene": "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动",
+            "error": null,
+            "differences": []
+          }
+        ],
+        "passed": [
+          "选1并获得牌",
+          "选2并使用杀",
+          "当前体力与上限均为2，对手两张桃，选择获得牌。prompts为chooseControl调用次数，包括选数值和选行动"
+        ],
+        "accepted": true
+      }
+    ],
+    "best": "b27a4203a4427ec5f1a4c0ada9984ab2b1dfc8649b34a41d225d5b3f7bf9e130",
+    "passed": true
+  }
+]

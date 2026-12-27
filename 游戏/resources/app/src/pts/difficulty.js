@@ -8,16 +8,18 @@ export function rankOf(value) {
 
 export function playerOpening(count) {
 	const guards = Math.max(0, Math.min(count - 1, BAL.support.maxGuards));
-	return { hand: BAL.openingHand + guards * BAL.support.hand, armor: guards * BAL.support.armor };
+	return { hand: BAL.openingHand + guards * BAL.support.hand, armor: guards * BAL.support.armor,
+		drawTurns: BAL.support.drawTurns[guards] };
 }
 
 // 地图生成与敌将抽取分开。读档后仍沿用同一对增援层。
-export function enemyCount(type, floor, seed) {
+export function enemyCount(type, floor, seed, rank) {
 	if (type === "boss") return 3;
 	if (type !== "battle" && type !== "elite") return 0;
 	let x = seed >>> 0;
 	let n = 1;
-	for (const [lo, hi] of rules.reinforcements) {
+	for (const [i, window] of rules.reinforcements.entries()) {
+		const [lo, hi] = i === 0 && type === "battle" && rankOf(rank) === 1 ? rules.firstNormalN1 : window;
 		x = (Math.imul(1664525, x) + 1013904223) >>> 0;
 		if (floor >= lo + x % (hi - lo + 1)) n++;
 	}
@@ -36,7 +38,8 @@ export function enemyStats(rank, type, leader) {
 		hp,
 		hand: BAL.openingHand + hand,
 		extraSha: leader && active.has(special ? "specialSha" : "normalSha"),
-		wushuang: active.has("allWushuang") || (special && leader && active.has("specialWushuang")),
+		wushuang: (active.has("leaderAndBossWushuang") && (leader || type === "boss")) ||
+			(special && leader && active.has("specialWushuang")),
 	};
 }
 

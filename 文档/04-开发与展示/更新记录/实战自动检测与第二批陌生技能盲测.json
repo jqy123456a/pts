@@ -1,0 +1,669 @@
+{
+  "local": [
+    {
+      "expected": {
+        "recipientCards": 2,
+        "receivedJudgment": true
+      },
+      "blank": {
+        "recipientCards": 0,
+        "receivedJudgment": false
+      },
+      "attempts": [
+        {
+          "scenario": "准备阶段红色判定，两次指定对手",
+          "hash": "31d772083c6aaea73ac52c8022c828a4186ec954759daaea578948caafc680ea",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "recipientCards": 2,
+            "receivedJudgment": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "hp": 3,
+        "targetHp": 3,
+        "drawn": 1
+      },
+      "blank": {
+        "hp": 4,
+        "targetHp": 4,
+        "drawn": 0
+      },
+      "attempts": [
+        {
+          "scenario": "准备阶段选择对手失去体力，回合结束",
+          "hash": "9d9e38d3aca51a641bb412cce5939308420e68b8a7d5ef33563778ac84fc4529",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "hp": 3,
+            "targetHp": 3,
+            "drawn": 1
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "returned": 2,
+        "given": 0,
+        "transferCount": 1,
+        "thirdHp": 3
+      },
+      "blank": {
+        "returned": 2,
+        "given": 0,
+        "transferCount": 0,
+        "thirdHp": 3
+      },
+      "attempts": [
+        {
+          "scenario": "摸牌阶段交两张牌，对方选返还",
+          "hash": "76cfffa812b1bea72f88b78c5c935516cf124c6afe0b38a902ad99c55f69dd45",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "returned": 2,
+            "given": 0,
+            "transferCount": 1,
+            "thirdHp": 3
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "count": 3,
+        "matches": [
+          true,
+          true,
+          true
+        ]
+      },
+      "blank": {
+        "count": 1,
+        "matches": [
+          false,
+          false,
+          false
+        ]
+      },
+      "attempts": [
+        {
+          "scenario": "结束阶段弃红桃7杀，弃牌堆预放三张匹配牌",
+          "hash": "9c0905c37e47c8c1df53bec0d391822bdc37feb007ea50eaed001dd70adf42d4",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "count": 3,
+            "matches": [
+              true,
+              true,
+              true
+            ]
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "placed": true,
+        "discarded": true,
+        "hp": 3
+      },
+      "blank": {
+        "placed": false,
+        "discarded": false,
+        "hp": 3
+      },
+      "attempts": [
+        {
+          "scenario": "结束阶段寄存一张锦囊后被杀命中",
+          "hash": "59d546fc494f4d3b32911df4c55a79d8c8ae8335ec2fc5c5d6e694764de150b9",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "placed": true,
+            "discarded": true,
+            "hp": 3
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "max": 3,
+        "enemy": 4,
+        "hands": [
+          0,
+          0
+        ]
+      },
+      "blank": {
+        "max": 4,
+        "enemy": 4,
+        "hands": [
+          0,
+          1
+        ]
+      },
+      "attempts": [
+        {
+          "scenario": "结束阶段摸低点牌拼点失败",
+          "hash": "ce2fff376bb0a8fc96325e76f842e6da9950e7eb6ca56d677a3581a49309837d",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "max": 3,
+            "enemy": 4,
+            "hands": [
+              0,
+              0
+            ]
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "firstMax": 2,
+        "secondMax": 3,
+        "hp": 2
+      },
+      "blank": {
+        "firstMax": 2,
+        "secondMax": 2,
+        "hp": 2
+      },
+      "attempts": [
+        {
+          "scenario": "初始只有一个满血随从，使用 player.addSubPlayer({name:\"zhugeliang\",skill:\"nshuanxian\",hp:2,maxHp:2})，返回的随从ID记在 player.storage.nshuanxian_left。观测 player.storage[该ID].maxHp。两次受伤，首次伤害事件有 nshuanxian 标记。",
+          "hash": "7b4d0ba46cf40b80fe58376950576786ead084b35efc92e0134a0b23bad0d45a",
+          "differences": [
+            {
+              "field": "secondMax",
+              "expected": 3,
+              "actual": 2
+            }
+          ],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "firstMax": 2,
+            "secondMax": 2,
+            "hp": 2
+          },
+          "passed": false
+        }
+      ],
+      "passed": false
+    },
+    {
+      "expected": {
+        "hp": 3,
+        "sourceHp": 3,
+        "used": [
+          "sha"
+        ]
+      },
+      "blank": {
+        "hp": 3,
+        "sourceHp": 4,
+        "used": []
+      },
+      "attempts": [
+        {
+          "scenario": "回合外受伤判红色",
+          "hash": "bdb5c925ca31a6774868ba158b723735f18a2a21a98ceed087d10437bbf9f864",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "hp": 3,
+            "sourceHp": 3,
+            "used": [
+              "sha"
+            ]
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "atStart": 2,
+        "after": 4,
+        "enemy": 4
+      },
+      "blank": {
+        "atStart": 0,
+        "after": 0,
+        "enemy": 4
+      },
+      "attempts": [
+        {
+          "scenario": "出牌阶段开始和受伤后均选获得标记",
+          "hash": "717f59138cd60d41b7b1d5b98ae436f9f414091a489719bb60ebfdf8844612cd",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "atStart": 2,
+            "after": 4,
+            "enemy": 4
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "targetHp": 3,
+        "targetHand": 1
+      },
+      "blank": {
+        "targetHp": 3,
+        "targetHand": 0
+      },
+      "attempts": [
+        {
+          "scenario": "出牌阶段对唯一对手用杀造成1伤害，阶段自然结束，指定对手，牌堆顶是闪，记录对手手牌数",
+          "hash": "a55399b907d1fba367d1b6f15e6e4f8af7a1af253489bca09bffb4ab8f4a9bb7",
+          "differences": [
+            {
+              "field": "targetHand",
+              "expected": 1,
+              "actual": 0
+            }
+          ],
+          "error": null,
+          "codes": [
+            "SKIP_COST"
+          ],
+          "actual": {
+            "targetHp": 3,
+            "targetHand": 0
+          },
+          "passed": false
+        },
+        {
+          "scenario": "出牌阶段对唯一对手用杀造成1伤害，阶段自然结束，指定对手，牌堆顶是闪，记录对手手牌数",
+          "hash": "c2111dcfcd9aa3964381f8b79960c6ee71ce423ec7cd37e9a4796ca6d18a0672",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "targetHp": 3,
+            "targetHand": 1
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "replay": [
+    {
+      "expected": {
+        "recipientCards": 2,
+        "receivedJudgment": true
+      },
+      "blank": {
+        "recipientCards": 0,
+        "receivedJudgment": false
+      },
+      "attempts": [
+        {
+          "scenario": "准备阶段红色判定，两次指定对手",
+          "hash": "31d772083c6aaea73ac52c8022c828a4186ec954759daaea578948caafc680ea",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "recipientCards": 2,
+            "receivedJudgment": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "hp": 3,
+        "targetHp": 3,
+        "drawn": 1
+      },
+      "blank": {
+        "hp": 4,
+        "targetHp": 4,
+        "drawn": 0
+      },
+      "attempts": [
+        {
+          "scenario": "准备阶段选择对手失去体力，回合结束",
+          "hash": "9d9e38d3aca51a641bb412cce5939308420e68b8a7d5ef33563778ac84fc4529",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "hp": 3,
+            "targetHp": 3,
+            "drawn": 1
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "returned": 2,
+        "given": 0,
+        "transferCount": 1,
+        "thirdHp": 3
+      },
+      "blank": {
+        "returned": 2,
+        "given": 0,
+        "transferCount": 0,
+        "thirdHp": 3
+      },
+      "attempts": [
+        {
+          "scenario": "摸牌阶段交两张牌，对方选返还",
+          "hash": "76cfffa812b1bea72f88b78c5c935516cf124c6afe0b38a902ad99c55f69dd45",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "returned": 2,
+            "given": 0,
+            "transferCount": 1,
+            "thirdHp": 3
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "count": 3,
+        "matches": [
+          true,
+          true,
+          true
+        ]
+      },
+      "blank": {
+        "count": 1,
+        "matches": [
+          false,
+          false,
+          false
+        ]
+      },
+      "attempts": [
+        {
+          "scenario": "结束阶段弃红桃7杀，弃牌堆预放三张匹配牌",
+          "hash": "9c0905c37e47c8c1df53bec0d391822bdc37feb007ea50eaed001dd70adf42d4",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "count": 3,
+            "matches": [
+              true,
+              true,
+              true
+            ]
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "placed": true,
+        "discarded": true,
+        "hp": 3
+      },
+      "blank": {
+        "placed": false,
+        "discarded": false,
+        "hp": 3
+      },
+      "attempts": [
+        {
+          "scenario": "结束阶段寄存一张锦囊后被杀命中",
+          "hash": "59d546fc494f4d3b32911df4c55a79d8c8ae8335ec2fc5c5d6e694764de150b9",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "placed": true,
+            "discarded": true,
+            "hp": 3
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "max": 3,
+        "enemy": 4,
+        "hands": [
+          0,
+          0
+        ]
+      },
+      "blank": {
+        "max": 4,
+        "enemy": 4,
+        "hands": [
+          0,
+          1
+        ]
+      },
+      "attempts": [
+        {
+          "scenario": "结束阶段摸低点牌拼点失败",
+          "hash": "ce2fff376bb0a8fc96325e76f842e6da9950e7eb6ca56d677a3581a49309837d",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "max": 3,
+            "enemy": 4,
+            "hands": [
+              0,
+              0
+            ]
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "firstMax": 2,
+        "secondMax": 3,
+        "hp": 2
+      },
+      "blank": {
+        "firstMax": 2,
+        "secondMax": 2,
+        "hp": 2
+      },
+      "attempts": [
+        {
+          "scenario": "初始只有一个满血随从，使用 player.addSubPlayer({name:\"zhugeliang\",skill:\"nshuanxian\",hp:2,maxHp:2})，返回的随从ID记在 player.storage.nshuanxian_left。观测 player.storage[该ID].maxHp。两次受伤，首次伤害事件有 nshuanxian 标记。",
+          "hash": "7b4d0ba46cf40b80fe58376950576786ead084b35efc92e0134a0b23bad0d45a",
+          "differences": [
+            {
+              "field": "secondMax",
+              "expected": 3,
+              "actual": 2
+            }
+          ],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "firstMax": 2,
+            "secondMax": 2,
+            "hp": 2
+          },
+          "passed": false
+        },
+        {
+          "scenario": "初始只有一个满血随从，使用 player.addSubPlayer({name:\"zhugeliang\",skill:\"nshuanxian\",hp:2,maxHp:2})，返回的随从ID记在 player.storage.nshuanxian_left。观测 player.storage[该ID].maxHp。两次受伤，首次伤害事件有 nshuanxian 标记。",
+          "hash": "66ecbbfa08f2aa1b0be783c7a4d5f21765bd993529e869d6aa38763cd030428f",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "firstMax": 2,
+            "secondMax": 3,
+            "hp": 2
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "hp": 3,
+        "sourceHp": 3,
+        "used": [
+          "sha"
+        ]
+      },
+      "blank": {
+        "hp": 3,
+        "sourceHp": 4,
+        "used": []
+      },
+      "attempts": [
+        {
+          "scenario": "回合外受伤判红色",
+          "hash": "bdb5c925ca31a6774868ba158b723735f18a2a21a98ceed087d10437bbf9f864",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "hp": 3,
+            "sourceHp": 3,
+            "used": [
+              "sha"
+            ]
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "atStart": 2,
+        "after": 4,
+        "enemy": 4
+      },
+      "blank": {
+        "atStart": 0,
+        "after": 0,
+        "enemy": 4
+      },
+      "attempts": [
+        {
+          "scenario": "出牌阶段开始和受伤后均选获得标记",
+          "hash": "717f59138cd60d41b7b1d5b98ae436f9f414091a489719bb60ebfdf8844612cd",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "atStart": 2,
+            "after": 4,
+            "enemy": 4
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "expected": {
+        "targetHp": 3,
+        "targetHand": 1
+      },
+      "blank": {
+        "targetHp": 3,
+        "targetHand": 0
+      },
+      "attempts": [
+        {
+          "scenario": "出牌阶段对唯一对手用杀造成1伤害，阶段自然结束，指定对手，牌堆顶是闪，记录对手手牌数",
+          "hash": "a55399b907d1fba367d1b6f15e6e4f8af7a1af253489bca09bffb4ab8f4a9bb7",
+          "differences": [
+            {
+              "field": "targetHand",
+              "expected": 1,
+              "actual": 0
+            }
+          ],
+          "error": null,
+          "codes": [
+            "SKIP_COST"
+          ],
+          "actual": {
+            "targetHp": 3,
+            "targetHand": 0
+          },
+          "passed": false
+        },
+        {
+          "scenario": "出牌阶段对唯一对手用杀造成1伤害，阶段自然结束，指定对手，牌堆顶是闪，记录对手手牌数",
+          "hash": "4ada1bafb909fe48c754565fe079b1ffda4582d87269da8cb15092a21762ba1c",
+          "differences": [],
+          "error": null,
+          "codes": [],
+          "actual": {
+            "targetHp": 3,
+            "targetHand": 1
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

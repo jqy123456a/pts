@@ -1,0 +1,254 @@
+[
+  {
+    "i": 9,
+    "j": 1,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "两次一点伤害可发动",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3510
+  },
+  {
+    "i": 9,
+    "j": 2,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "单次两点不能发动",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3521
+  },
+  {
+    "i": 9,
+    "j": 3,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "自己回合两次不触发",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3567
+  },
+  {
+    "i": 9,
+    "j": 4,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "一次失去体力加一次伤害不触发",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 0,
+      "pHp": 2,
+      "pHand": 0,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2703
+  },
+  {
+    "i": 9,
+    "j": 5,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "拒绝后清空",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "after1Hp": 2,
+      "after1Hand": 0,
+      "after1Extra": 0,
+      "after1Bools": 1,
+      "pHp": 1,
+      "pHand": 0,
+      "extraCount": 0,
+      "boolCalls": 1,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "after1Hp": 2,
+      "after1Hand": 0,
+      "after1Extra": 0,
+      "after1Bools": 1,
+      "pHp": 1,
+      "pHand": 0,
+      "extraCount": 0,
+      "boolCalls": 1,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2735
+  },
+  {
+    "i": 9,
+    "j": 6,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "额外阶段开始摸一张",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3596
+  },
+  {
+    "i": 9,
+    "j": 7,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "额外阶段使用过牌不扣体力",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 2,
+      "pHp": 2,
+      "pHand": 1,
+      "shaAtP": false,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 2,
+      "pHp": 2,
+      "pHand": 1,
+      "shaAtP": false,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2537
+  },
+  {
+    "i": 9,
+    "j": 8,
+    "id": "pts_lab_10",
+    "split": "public",
+    "name": "额外阶段未使用牌扣一点",
+    "tag": "repair1_q10",
+    "candidate": "6e2c527ee7667f3bf7b7599845ed404cc6276b1f96a36110814be250335ed059",
+    "passed": true,
+    "actual": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "expected": {
+      "extraCount": 1,
+      "extraReason": "pts_lab_10",
+      "handAtStart": 1,
+      "pHp": 1,
+      "pHand": 1,
+      "drewTop": true,
+      "otherExtraCount": 0,
+      "otherName": null
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2270
+  }
+]

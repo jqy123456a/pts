@@ -1,0 +1,2346 @@
+{
+  "draft": [
+    {
+      "i": 0,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        3,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        3,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        4,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        2,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        2,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        3,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        2,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        4,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        2,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 0,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        3,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        3,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        3,
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        2,
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        2,
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        6,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        5,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        2,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        2,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        2,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        4
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        2,
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        4,
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        0,
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        2,
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        4,
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    }
+  ],
+  "empty": [
+    {
+      "i": 0,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 1,
+      "passed": false,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        5,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": [
+        "phaseLimit"
+      ]
+    },
+    {
+      "i": 4,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": [
+        "phaseLimit"
+      ]
+    },
+    {
+      "i": 5,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": [
+        "phaseLimit"
+      ]
+    },
+    {
+      "i": 6,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": [
+        "noActiveUse"
+      ]
+    },
+    {
+      "i": 7,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": [
+        "noActiveUse"
+      ]
+    },
+    {
+      "i": 8,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": [
+        "noActiveUse"
+      ]
+    },
+    {
+      "i": 9,
+      "j": 1,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 4,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": []
+    }
+  ],
+  "mutant": [
+    {
+      "i": 0,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 1,
+      "passed": false,
+      "actual": [
+        3,
+        1,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 2,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        5,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 3,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 4,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 6,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 7,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 9,
+      "j": 1,
+      "passed": false,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 10,
+      "j": 0,
+      "passed": false,
+      "actual": [
+        1,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 4,
+      "passed": false,
+      "actual": [
+        2
+      ],
+      "problems": []
+    }
+  ],
+  "repaired": [
+    {
+      "i": 1,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        3,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        3,
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        2,
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        3,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        2,
+        2,
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 1,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 5,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 8,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 0,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 1,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 2,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 3,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 4,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 5,
+      "passed": true,
+      "actual": [
+        0
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 6,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 7,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 8,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 9,
+      "passed": true,
+      "actual": [
+        1
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 10,
+      "passed": true,
+      "actual": [
+        3
+      ],
+      "problems": []
+    },
+    {
+      "i": 11,
+      "j": 11,
+      "passed": true,
+      "actual": [
+        2
+      ],
+      "problems": []
+    }
+  ],
+  "feedback": [
+    {
+      "id": "origskill1",
+      "job": "origskill1-44f0f8f1-5c89-457e-ad5e-5d6ec515dbdf",
+      "feedback": {
+        "hash": "22721c9515c3be70d8f9651548e43d073f8ac5796cf6a6ba910710e0999b1766",
+        "scenario": {
+          "source": "O",
+          "nature": "X",
+          "turn": "Q",
+          "hp": 5,
+          "n": 2
+        },
+        "order": "体力、自己摸牌数、来源摸牌数",
+        "expected": [
+          3,
+          2,
+          1
+        ],
+        "actual": [
+          3,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "origskill11",
+      "job": "origskill11-00e140d9-c56c-473c-a241-0441a692c69a",
+      "feedback": {
+        "hash": "e5f6975b5985e07d3ffbe8e8f7b85dad216dd4199f758ef0f9035bcba8766508",
+        "scenario": {
+          "events": "HDCS"
+        },
+        "order": "最后手牌数",
+        "expected": [
+          3
+        ],
+        "actual": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "origskill5",
+      "job": "origskill5-ca3629f7-2e00-4b24-a369-f14ab9be2acb",
+      "feedback": {
+        "hash": "964d1621095b29a7c8e8cc27569a867fc807746bf9df7b16dc18be2c90832438",
+        "scenario": {
+          "suit": "H",
+          "number": 7,
+          "who": "Q",
+          "hp": 4,
+          "other": 4,
+          "hand": 1,
+          "otherHand": 0,
+          "cancel": 0
+        },
+        "order": "合法性、自己摸牌数、对方摸牌数、对方回复量",
+        "expected": [
+          1,
+          1,
+          2,
+          0
+        ],
+        "actual": [
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "id": "origskill8",
+      "job": "origskill8-ac188cf5-22fc-41e2-ac76-d922a910f6cb",
+      "feedback": {
+        "hash": "64866ce97e60305be93decee0c246dc7530a3f43e85a53df4e3ecfd028498ceb",
+        "scenario": {
+          "name": "W",
+          "suit": "C",
+          "number": 8,
+          "turn": "Q",
+          "hp": 3,
+          "need": "shan"
+        },
+        "order": "是否成功转化并响应",
+        "expected": [
+          1
+        ],
+        "actual": [
+          0
+        ]
+      }
+    }
+  ]
+}

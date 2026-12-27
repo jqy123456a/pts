@@ -1,6 +1,9 @@
 /* 三个界面的渲染器:地图 / 卡牌选择(奖励·商店共用) / 事件弹窗。纯 DOM,不依赖 noname。 */
 
+import { landscape, mapIcon } from "./landscape.js";
 import { T, NODE_META, NODE_ORDER, ensureStyle, el, btn, titleBlock, statCard, svgIcon, toInk } from "./kit.js";
+import { beforeBoss } from "../supply.js";
+import { BAL } from "../balance.js";
 import { rankOf } from "../difficulty.js";
 
 const ROW_H = 112;
@@ -11,17 +14,6 @@ const SIZE = { normal: 54, boss: 72 };
 function sizeOf(type) {
 	return type === "boss" ? SIZE.boss : SIZE.normal;
 }
-
-/* 舆图底纹:两道远山。纯形状,不引外部图片。 */
-function decoSvg() {
-	return (
-		'<svg viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-		'<path fill="#3C4440" fill-opacity=".05" d="M0 900V720C120 664 200 718 300 682 400 646 470 706 570 670 670 634 730 696 830 660 930 624 1000 686 1100 650 1200 614 1290 676 1440 640V900Z"/>' +
-		'<path fill="#3C4440" fill-opacity=".035" d="M0 900V812C140 776 220 820 340 794 460 768 520 810 640 784 760 758 820 800 940 774 1060 748 1140 790 1260 764 1340 748 1400 772 1440 756V900Z"/>' +
-		"</svg>"
-	);
-}
-
 
 /* ---------------- 地图 ---------------- */
 
@@ -46,6 +38,7 @@ export function renderMap(host, state, edges, handlers) {
 	ensureStyle();
 	handlers = handlers || {};
 	const old = host.querySelector(".pts2-root");
+	const previous = old?.querySelector(".pts2-scroll")?.scrollTop;
 	if (old) {
 		old.remove();
 	}
@@ -54,7 +47,8 @@ export function renderMap(host, state, edges, handlers) {
 
 	/* 同时带 pts-root，兼容 battle.js 的 clearPtsUI() */
 	const root = el("div", "pts2-root pts2-root--paper pts-root");
-	root.appendChild(el("div", "pts2-deco")).innerHTML = decoSvg();
+	root.dataset.floor = state.cur?.l ?? -1;
+	root.appendChild(el("div", "pts2-deco")).innerHTML = landscape();
 
 	const hud = el("div", "pts2-hud");
 	hud.innerHTML = mapHud(state);
@@ -69,12 +63,12 @@ export function renderMap(host, state, edges, handlers) {
 			const m = NODE_META[k];
 			return (
 				'<span class="pts2-chip" style="color:' + m.color + '">' +
-				'<i>' + svgIcon(k) + "</i>" +
+				'<i>' + mapIcon(k) + "</i>" +
 				"<b style=\"color:#3F453F\">" + m.label + "</b>" +
 				"<u>" + m.hint + "</u></span>"
 			);
 		}).join("") +
-		'<span class="lb" style="color:#A29882;letter-spacing:1px">· 点线为路,亮者可达</span>';
+		'<span class="lb" style="color:#A29882;letter-spacing:1px">· 金线可行 · 墨线已过</span>';
 	root.appendChild(legend);
 
 	const scroll = el("div", "pts2-scroll");
@@ -108,7 +102,7 @@ export function renderMap(host, state, edges, handlers) {
 		}
 	}
 
-	/* 连线:未通的是灰点线,可走的是墨绿点线并在流动,走过的压成金色实线 */
+	// 先画未走路线，再叠加来路和可选路径，交叉处保持金线连续。
 	const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 	svg.setAttribute("class", "pts2-edge");
 	svg.setAttribute("width", VB_W);
@@ -117,11 +111,7 @@ export function renderMap(host, state, edges, handlers) {
 	svg.setAttribute("preserveAspectRatio", "none");
 	svg.style.width = "100%";
 	svg.style.height = H + "px";
-	let defs =
-		"<defs><filter id='pts2-glow' x='-60%' y='-60%' width='220%' height='220%'>" +
-		"<feGaussianBlur stdDeviation='2.4' result='b'/>" +
-		"<feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>";
-	let paths = "";
+	const strokes = { future: "", past: "", next: "" };
 	for (const e of edges) {
 		const p = e.split(",").map(Number);
 		const a = px(p[0], p[1]);
@@ -130,25 +120,16 @@ export function renderMap(host, state, edges, handlers) {
 			continue;
 		}
 		const key = p[0] + "," + p[1] + "," + p[2];
-		/* 直线:参考图就是直的点线,斜向的贝塞尔在宽画布上会甩出大弧,显脏 */
+		const kind = walked[key] ? "past" : open[key] ? "next" : "future";
 		const d = "M" + a.x + " " + a.y + "L" + b.x + " " + b.y;
-		if (walked[key]) {
-			paths +=
-				"<path d='" + d + "' fill='none' stroke='#B08A3E' stroke-width='2.1' stroke-linecap='round' opacity='.8' filter='url(#pts2-glow)'/>";
-		} else if (open[key]) {
-			paths +=
-				"<path d='" + d + "' fill='none' stroke='#4B7B5E' stroke-width='2.6' stroke-linecap='round' stroke-dasharray='1 9' style='animation:pts2-dash 1.2s linear infinite'/>";
-		} else {
-			paths +=
-				"<path d='" + d + "' fill='none' stroke='#46402F' stroke-opacity='.30' stroke-width='2.2' stroke-linecap='round' stroke-dasharray='1 9'/>";
-		}
+		strokes[kind] += '<path class="' + kind + '" data-route="' + key + '" d="' + d + '"/>';
 	}
-	svg.innerHTML = defs + paths;
+	svg.innerHTML = strokes.future + strokes.past + strokes.next;
 	canvas.appendChild(svg);
 
 	for (let l = 0; l < L; l++) {
 		const tag = el("div", "pts2-layer");
-		tag.style.left = "20px";
+		if (state.cur?.l === l) tag.classList.add("here");
 		tag.style.top = PAD_Y + (L - 1 - l) * ROW_H + ROW_H / 2 - 8 + "px";
 		tag.textContent = "第" + (l + 1) + "层";
 		canvas.appendChild(tag);
@@ -157,19 +138,31 @@ export function renderMap(host, state, edges, handlers) {
 	/* 悬浮提示:每个节点说清「是什么 + 干什么」 */
 	const tip = el("div", "pts2-tip");
 	canvas.appendChild(tip);
-	const showTip = (meta, node, p, s) => {
+	let highlighted;
+	const showTip = (meta, node, p, s, route) => {
+		highlighted?.classList.remove("hover");
+		highlighted = route;
+		route?.classList.add("hover");
 		tip.innerHTML = "<b>" + meta.label + "</b><u>" + meta.hint + "</u>";
-		tip.style.left = pctCol(node.col);
-		tip.style.top = p.y - s / 2 - 10 + "px";
+		const half = tip.offsetWidth / 2 + 4;
+		tip.style.left = "clamp(" + half + "px," + pctCol(node.col) + ",calc(100% - " + half + "px))";
+		const top = p.y - s / 2 - 15;
+		tip.style.top = (top - tip.offsetHeight < scroll.scrollTop ? p.y + s / 2 + 15 + tip.offsetHeight : top) + "px";
 		tip.style.opacity = 1;
 	};
 	const hideTip = () => {
 		tip.style.opacity = 0;
+		highlighted?.classList.remove("hover");
+		highlighted = null;
 	};
 
 	for (let l = 0; l < L; l++) {
 		for (const node of state.layers[l]) {
-			const meta = NODE_META[node.type] || NODE_META.battle;
+			const meta = { ...(NODE_META[node.type] || NODE_META.battle) };
+			if (node.type === "rest") meta.hint = "回复" + BAL.rest.heal + "点，满血" +
+				(beforeBoss(l) ? "首领战起手+" + BAL.rest.bossOpening : "获" + BAL.rest.fullGold + "金币");
+			if (node.type === "elite" && beforeBoss(l)) meta.hint = "胜利后先回复" + BAL.lastEliteHeal + "点再领奖";
+			if (node.type === "boss" && state.bossCamp) meta.hint = "篝火补给 · 起手+" + BAL.rest.bossOpening;
 			const p = px(l, node.c);
 			if (!p) {
 				continue;
@@ -187,13 +180,14 @@ export function renderMap(host, state, edges, handlers) {
 			box.style.marginLeft = -s / 2 + "px";
 			box.style.top = p.y - s / 2 + "px";
 			box.style.color = meta.color;
-			box.title = meta.label + " · " + meta.hint;
+			box.dataset.kind = node.type;
+			box.setAttribute("aria-label", "第" + (l+1) + "层 " + meta.label + " · " + meta.hint);
 
 			box.classList.add(isCur ? "cur" : reachable ? "reach" : "locked");
 
 			const bd = el("div", "bd");
 			const ic = el("div", "ic2");
-			ic.innerHTML = svgIcon(node.type);
+			ic.innerHTML = mapIcon(node.type);
 			bd.appendChild(ic);
 			box.appendChild(bd);
 
@@ -202,9 +196,21 @@ export function renderMap(host, state, edges, handlers) {
 				pin.textContent = "你在此";
 				box.appendChild(pin);
 			}
-			box.onmouseenter = () => showTip(meta, node, p, s);
+			const route = reachable && state.cur
+				? svg.querySelector('[data-route="' + [state.cur.l,state.cur.c,node.c].join(",") + '"]') : null;
+			box.onmouseenter = () => showTip(meta, node, p, s, route);
 			box.onmouseleave = hideTip;
 			if (reachable) {
+				box.tabIndex = 0;
+				box.setAttribute("role","button");
+				box.onfocus = () => { if (box.matches(":focus-visible")) box.onmouseenter(); };
+				box.onblur = hideTip;
+				box.onkeydown = e => {
+					if (!document.querySelector(".pts2-screen") && (e.key === "Enter" || e.key === " ")) {
+						e.preventDefault();
+						if (!e.repeat) box.click();
+					}
+				};
 				box.onclick = () => {
 					hideTip();
 					handlers.onNode && handlers.onNode(l, node.c, node);
@@ -219,13 +225,20 @@ export function renderMap(host, state, edges, handlers) {
 	const here = state.cur ? state.cur.l : 0;
 	const next = state.cur ? Math.min(L - 1, here + 1) : 0;
 	const center = PAD_Y + (L - 1 - (here + next) / 2) * ROW_H + ROW_H / 2;
-	function focusRoute() {
-		if (scroll.clientHeight) scroll.scrollTop = Math.max(0, center - scroll.clientHeight / 2);
-	}
-	focusRoute();
+	const target = () => Math.max(0, center - scroll.clientHeight / 2);
+	const advance = old && Number(old.dataset.floor) + 1 === here && previous != null;
+	const animate = advance && Math.abs(previous-target()) <= ROW_H*1.5 &&
+		!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	scroll.scrollTop = animate ? previous : target();
+	if (animate) scroll.scrollTo({top:target(), behavior:"smooth"});
+	let height = scroll.clientHeight;
 	const observer = new ResizeObserver(() => {
 		if (!root.isConnected) observer.disconnect();
-		else focusRoute();
+		else if (height !== scroll.clientHeight) {
+			height = scroll.clientHeight;
+			hideTip();
+			scroll.scrollTop = target();
+		}
 	});
 	observer.observe(scroll);
 	return root;

@@ -1,3 +1,4 @@
+import { decorate, pairArt } from "./ui/progress.js";
 import { game, _status } from "noname";
 import { pileTuples } from "./battle.js";
 import { typeId, preparePairs, choosePair } from "./editing.js";
@@ -17,6 +18,7 @@ export function showEdit() {
 	preparePairs(state, pileTuples());
 	game.ptsSaveRun();
 	const screen = openScreen("学习转化技", () => pick(null));
+	decorate(screen,"pts-conversion");
 	const paper = el("div", "pts2-paper");
 	screen.body.append(paper);
 	paper.append(titleBlock("选择一项转化技", "仅在你的回合内可转化手牌。原牌照常使用或打出。"));
@@ -31,7 +33,7 @@ export function showEdit() {
 		const row = el("div", "pts2-foot");
 		const button = btn(pairLabel(pair), () => pick(pair));
 		button.classList.add("pts-pair");
-		button.style.cssText = "width:min(460px,100%);padding:16px 6px;font-size:18px;letter-spacing:1px";
+		button.replaceChildren(pairArt(pair));
 		row.append(button);
 		paper.append(row);
 	}

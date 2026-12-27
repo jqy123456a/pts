@@ -31,11 +31,13 @@ assert.ok(choosePair(state,null));
 assert.equal(state.conversions.length,1);
 assert.equal(serviceQuote(state).price,80);
 for (const type of ["battle","elite"]) {
-	const s = {hp:4,hpMax:4,skills:[],heroSkills:[],deck:original,rewardHistory:{withoutDeck:3},rewardPending:{type}};
+	const s = {hp:4,hpMax:4,skills:[],heroSkills:[],deck:["sha","shan","tao","jiu"],rewardHistory:{withoutDeck:3},rewardPending:{type}};
 	prepareReward(s,null,()=>.9999);
 	const reward = s.rewardPending.options.find(o=>o.key==="transform");
-	assert.ok(claimReward(s,reward));
-	assert.equal(s.deckEdit.key,"transform");
+	assert.equal(claimReward(s,reward),false);
+	assert.ok(claimReward(s,reward,null,reward.pairs[0]));
+	assert.deepEqual(s.conversions,[reward.pairs[0]]);
+	assert.ok(!s.deckEdit);
 	assert.equal(s.rewardHistory.withoutDeck,0);
 }
 for (const [id,key] of [["recruit","pay"],["refugee","give"],["hermit","gift"],["arsenal","upgrade"]]) {

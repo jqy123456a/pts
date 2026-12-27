@@ -1,0 +1,134 @@
+[
+  {
+    "i": 5,
+    "j": 1,
+    "id": "pts_lab_06",
+    "split": "hidden",
+    "name": "H01 四张中两张不可弃，X为2且两张受保护牌仍在",
+    "tag": "draft_v1_hidden_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 3,
+      "aHp": 4,
+      "discarded": 2,
+      "k1Kept": true,
+      "k2Kept": true,
+      "k1Pos": "h",
+      "k2Pos": "h"
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 3,
+      "aHp": 4,
+      "discarded": 2,
+      "k1Kept": true,
+      "k2Kept": true,
+      "k1Pos": "h",
+      "k2Pos": "h"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3982
+  },
+  {
+    "i": 5,
+    "j": 2,
+    "id": "pts_lab_06",
+    "split": "hidden",
+    "name": "H02 目标一结算时目标二离场，不补选且最终结算仍执行",
+    "tag": "draft_v1_hidden_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "pHp": 4,
+      "pHand": 0,
+      "aHp": 4,
+      "bDead": true,
+      "aCtrlCalls": 1,
+      "bCtrlCalls": 0,
+      "cCtrlCalls": 0,
+      "discarded": 3
+    },
+    "expected": {
+      "pHp": 4,
+      "pHand": 0,
+      "aHp": 4,
+      "bDead": true,
+      "aCtrlCalls": 1,
+      "bCtrlCalls": 0,
+      "cCtrlCalls": 0,
+      "discarded": 3
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3254
+  },
+  {
+    "i": 5,
+    "j": 3,
+    "id": "pts_lab_06",
+    "split": "hidden",
+    "name": "H03 额外出牌阶段不能重置限定技",
+    "tag": "draft_v1_hidden_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "usedAfterFirst": true,
+      "availBeforeExtra": false,
+      "availAfterExtra": false,
+      "handBeforeExtra": 2,
+      "pHand": 2,
+      "pHp": 3,
+      "useSkillCalls": 0
+    },
+    "expected": {
+      "usedAfterFirst": true,
+      "availBeforeExtra": false,
+      "availAfterExtra": false,
+      "handBeforeExtra": 2,
+      "pHand": 2,
+      "pHp": 3,
+      "useSkillCalls": 0
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 4018
+  },
+  {
+    "i": 5,
+    "j": 4,
+    "id": "pts_lab_06",
+    "split": "hidden",
+    "name": "H04 弃三张且两人均选摸牌，自己只摸一张，无回复",
+    "tag": "draft_v1_hidden_q06",
+    "candidate": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b",
+    "passed": true,
+    "actual": {
+      "pHp": 3,
+      "pHand": 1,
+      "aHp": 3,
+      "aHand": 1,
+      "bHp": 3,
+      "bHand": 1,
+      "aCtrlCalls": 1,
+      "bCtrlCalls": 1,
+      "discarded": 3
+    },
+    "expected": {
+      "pHp": 3,
+      "pHand": 1,
+      "aHp": 3,
+      "aHand": 1,
+      "bHp": 3,
+      "bHand": 1,
+      "aCtrlCalls": 1,
+      "bCtrlCalls": 1,
+      "discarded": 3
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2979
+  }
+]

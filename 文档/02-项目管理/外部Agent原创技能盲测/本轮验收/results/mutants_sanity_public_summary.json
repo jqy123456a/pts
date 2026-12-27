@@ -1,0 +1,48 @@
+{
+  "tag": "mutants_sanity",
+  "split": "public",
+  "passed": 61,
+  "total": 80,
+  "byQ": {
+    "0": {
+      "pass": 7,
+      "total": 8
+    },
+    "1": {
+      "pass": 7,
+      "total": 8
+    },
+    "2": {
+      "pass": 7,
+      "total": 8
+    },
+    "3": {
+      "pass": 7,
+      "total": 8
+    },
+    "4": {
+      "pass": 7,
+      "total": 8
+    },
+    "5": {
+      "pass": 7,
+      "total": 8
+    },
+    "6": {
+      "pass": 6,
+      "total": 8
+    },
+    "7": {
+      "pass": 5,
+      "total": 8
+    },
+    "8": {
+      "pass": 7,
+      "total": 8
+    },
+    "9": {
+      "pass": 1,
+      "total": 8
+    }
+  }
+}

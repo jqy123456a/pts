@@ -1,0 +1,12 @@
+{
+  "tag": "draft_q02",
+  "split": "public",
+  "passed": 8,
+  "total": 8,
+  "byQ": {
+    "1": {
+      "pass": 8,
+      "total": 8
+    }
+  }
+}

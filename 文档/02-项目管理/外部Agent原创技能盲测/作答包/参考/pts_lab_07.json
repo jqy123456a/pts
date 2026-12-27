@@ -1,0 +1,326 @@
+{
+  "id": "pts_lab_07",
+  "name": "霜简",
+  "text": "锁定技。觉醒前，每当你在自己的回合外实际打出一张基本牌，记录该牌的花色，每种花色整场只记一次。无花色不记，使用牌不算打出。你的准备阶段开始时，若已记录至少三种花色且体力上限大于 1，觉醒一次，清除记录，减一点体力上限并摸两张。觉醒后停止记录，改为每个实际回合第一次在回合外打出黑色基本牌后摸一张。请把觉醒和衍生效果作为该技能自包含的子技能实现。",
+  "references": [
+    {
+      "id": "mibei",
+      "name": "秘备",
+      "text": "使命技。①使命：当你使用的牌结算完成后，若你的“备”中包含的基本牌，锦囊牌，装备牌数量均大于1，则你从牌堆中获得这三种类型的牌各一张并获得技能谋立。②失败：结束阶段开始时，若你没有“备”，且你于本回合的准备阶段开始时也没有“备”，则你减1点体力上限。",
+      "events": [
+        "player.useCardAfter",
+        "player.phaseZhunbeiBegin",
+        "player.phaseJieshuBegin"
+      ],
+      "flags": [
+        "forced",
+        "subSkill"
+      ],
+      "targets": [
+        "准备阶段"
+      ],
+      "helpers": [],
+      "subs": [
+        "mibei_silent",
+        "mibei_mark",
+        "mibei_fail"
+      ],
+      "dependencies": [
+        {
+          "id": "xinmouli",
+          "pack": "shiji"
+        }
+      ],
+      "file": "character/shiji.js",
+      "line": 6671,
+      "code": "skill = {\n    audio: 2,\n    trigger: { player: \"useCardAfter\" },\n    dutySkill: true,\n    forced: true,\n    locked: false,\n    filter(event, player) {\n      if (!player.storage.xingqi || !player.storage.xingqi.length) {\n        return false;\n      }\n      const map = { basic: 0, trick: 0, equip: 0 };\n      for (const name of player.storage.xingqi) {\n        const type = get.type(name);\n        if (typeof map[type] === \"number\") {\n          map[type]++;\n        }\n      }\n      return Object.values(map).every((num) => num >= 2);\n    },\n    logAudio: () => 1,\n    skillAnimation: true,\n    animationColor: \"water\",\n    async content(event, trigger, player) {\n      player.awakenSkill(event.name);\n      game.log(player, \"成功完成使命\");\n      const types = [\"basic\", \"equip\", \"trick\"];\n      const cards2 = [];\n      for (const type of types) {\n        const card = get.cardPile2((card2) => get.type(card2) === type);\n        if (card) {\n          cards2.push(card);\n        }\n      }\n      if (cards2.length) {\n        await player.gain({\n          cards: cards2,\n          animate: \"gain2\"\n        });\n      }\n      player.addSkills(\"xinmouli\");\n    },\n    ai: {\n      combo: \"xingqi\"\n    },\n    group: [\"mibei_fail\", \"mibei_silent\"],\n    derivation: \"xinmouli\",\n    subSkill: {\n      silent: {\n        charlotte: true,\n        trigger: { player: \"phaseZhunbeiBegin\" },\n        silent: true,\n        lastDo: true,\n        filter(event, player) {\n          return !player.getStorage(\"xingqi\").length;\n        },\n        async content(event, trigger, player) {\n          player.addTempSkill(\"mibei_mark\");\n        }\n      },\n      mark: { charlotte: true },\n      fail: {\n        audio: \"mibei2.mp3\",\n        trigger: { player: \"phaseJieshuBegin\" },\n        filter(event, player) {\n          return !player.getStorage(\"xingqi\").length && player.hasSkill(\"mibei_mark\");\n        },\n        forced: true,\n        async content(event, trigger, player) {\n          game.log(player, \"使命失败\");\n          player.awakenSkill(\"mibei\");\n          await player.loseMaxHp();\n        }\n      }\n    }\n  };"
+    },
+    {
+      "id": "ao_shixin",
+      "name": "释心",
+      "text": "觉醒技，准备阶段，若你的「蝶」中包含至少三种花色，则你加1点体力上限并回复1点体力，失去〖窥魂〗并获得〖蝶归〗。",
+      "events": [
+        "player.phaseZhunbeiBegin"
+      ],
+      "flags": [
+        "juexingji",
+        "forced"
+      ],
+      "targets": [
+        "准备阶段",
+        "觉醒"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [
+        {
+          "id": "ao_diegui",
+          "pack": "key"
+        }
+      ],
+      "file": "character/key.js",
+      "line": 8917,
+      "code": "skill = {\n    derivation: \"ao_diegui\",\n    trigger: { player: \"phaseZhunbeiBegin\" },\n    juexingji: true,\n    forced: true,\n    skillAnimation: true,\n    animationColor: \"key\",\n    filter(event, player) {\n      let list = player.getExpansions(\"ao_diegui\");\n      let list2 = [];\n      for (let i = 0; i < list.length; i++) {\n        list2.add(get.suit(list[i], false));\n      }\n      return list2.length > 2;\n    },\n    async content(event, trigger, player) {\n      player.awakenSkill(event.name);\n      await player.changeSkills([\"ao_diegui\"], [\"ao_kuihun\"]);\n      await player.gainMaxHp();\n      await player.recover();\n    },\n    ai: { combo: \"ao_kuihun\" }\n  };"
+    },
+    {
+      "id": "shunshi",
+      "name": "顺世",
+      "text": "准备阶段开始时，或当你于回合外受到伤害后，你可将一张牌交给一名不为伤害来源的其他角色并获得如下效果直到你的回合结束：摸牌阶段的额定摸牌数+1，使用【杀】的次数上限+1，手牌上限+1。",
+      "events": [
+        "player.damageEnd",
+        "player.phaseZhunbeiBegin",
+        "player.phaseDrawBegin2"
+      ],
+      "flags": [
+        "cost",
+        "subSkill",
+        "forced",
+        "mod"
+      ],
+      "targets": [
+        "准备阶段",
+        "颜色"
+      ],
+      "helpers": [],
+      "subs": [
+        "shunshi_mark"
+      ],
+      "dependencies": [
+        {
+          "id": "yise",
+          "pack": "sp2"
+        }
+      ],
+      "file": "character/sp2.js",
+      "line": 9821,
+      "code": "skill = {\n    audio: 2,\n    trigger: { player: [\"damageEnd\", \"phaseZhunbeiBegin\"] },\n    filter(event, player) {\n      return (event.name != \"damage\" || player != _status.currentPhase) && player.countCards(\"he\") > 0 && game.hasPlayer((current) => current != player && current != event.source);\n    },\n    async cost(event, trigger, player) {\n      event.result = await player.chooseCardTarget({\n        prompt: get.prompt2(event.skill),\n        filterCard: true,\n        filterTarget(card, player2, target) {\n          return target != player2 && target != _status.event.source;\n        },\n        position: \"he\",\n        source: trigger.source,\n        ai1(card) {\n          const { player: player2, source } = get.event();\n          if (player2.hasSkill(\"yise\")) {\n            if (get.color(card, player2) == \"red\" && game.hasPlayer((current) => {\n              return current != player2 && current != source && current.isDamaged() && get.recoverEffect(current, player2, player2) > 0;\n            })) {\n              return 10 - get.value(card);\n            }\n            if (get.color(card, player2) == \"black\") {\n              return 4 - get.value(card);\n            }\n          }\n          return 8 - get.value(card);\n        },\n        ai2(target) {\n          const player2 = get.player(), card = ui.selected.cards[0];\n          if (player2.hasSkill(\"yise\")) {\n            if (get.color(card) == \"red\" && target.isDamaged()) {\n              return 2 * get.recoverEffect(target, player2, player2);\n            }\n            if (get.color(card) == \"black\") {\n              return -get.attitude(player2, target);\n            }\n          }\n          if (get.value(card, target) < 0) {\n            return -get.attitude(player2, target);\n          }\n          if (get.value(card, target) < 1) {\n            return 0.01 * -get.attitude(player2, target);\n          }\n          return Math.max(1, get.value(card, target) - get.value(card, player2)) * get.attitude(player2, target);\n        }\n      }).forResult();\n    },\n    async content(event, trigger, player) {\n      await player.give(event.cards, event.targets[0]);\n      player.addMark(event.name + \"_mark\", 1, false);\n      player.addTempSkill(event.name + \"_mark\", { player: \"phaseEnd\" });\n    },\n    subSkill: {\n      mark: {\n        charlotte: true,\n        onremove: true,\n        trigger: { player: \"phaseDrawBegin2\" },\n        filter(event, player) {\n          return !event.numFixed;\n        },\n        forced: true,\n        popup: false,\n        async content(event, trigger, player) {\n          trigger.num += player.countMark(event.name);\n        },\n        mod: {\n          maxHandcard(player, num) {\n            return num + player.countMark(\"shunshi_mark\");\n          },\n          cardUsable(card, player, num) {\n            if (card.name == \"sha\") {\n              return num + player.countMark(\"shunshi_mark\");\n            }\n          }\n        },\n        intro: { content: \"拥有#层“顺世”效果\" }\n      }\n    }\n  };"
+    },
+    {
+      "id": "qinxue",
+      "name": "勤学",
+      "text": "觉醒技。准备阶段或结束阶段开始时，若你的手牌数减体力值大于1，则你减1点体力上限，回复1点体力或摸两张牌，获得技能〖攻心〗。",
+      "events": [
+        "player.phaseZhunbeiBegin",
+        "player.phaseJieshuBegin"
+      ],
+      "flags": [
+        "juexingji",
+        "forced"
+      ],
+      "targets": [
+        "准备阶段",
+        "觉醒"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [
+        {
+          "id": "gongxin",
+          "pack": "extra"
+        }
+      ],
+      "file": "character/refresh.js",
+      "line": 15457,
+      "code": "skill = {\n    skillAnimation: true,\n    animationColor: \"wood\",\n    audio: 2,\n    juexingji: true,\n    derivation: \"gongxin\",\n    trigger: { player: [\"phaseZhunbeiBegin\", \"phaseJieshuBegin\"] },\n    forced: true,\n    filter(event, player) {\n      if (player.countCards(\"h\") >= player.hp + 2) {\n        return true;\n      }\n      return false;\n    },\n    async content(event, trigger, player) {\n      const { name } = event;\n      player.awakenSkill(name);\n      await player.loseMaxHp();\n      await player.chooseDrawRecover(2, true);\n      await player.addSkills(\"gongxin\");\n    }\n  };"
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "get.type",
+      "signature": "type(obj, method, player)",
+      "file": "noname/get/index.js",
+      "line": 3218
+    },
+    {
+      "method": "player.awakenSkill",
+      "signature": "awakenSkill(skill, nounmark)",
+      "file": "noname/library/element/player.js",
+      "line": 11190
+    },
+    {
+      "method": "game.log",
+      "signature": "log()",
+      "file": "noname/game/index.js",
+      "line": 8605
+    },
+    {
+      "method": "get.cardPile2",
+      "signature": "cardPile2(pattern, start)",
+      "file": "noname/get/index.js",
+      "line": 4725
+    },
+    {
+      "method": "player.gain",
+      "signature": "gain(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8268
+    },
+    {
+      "method": "player.addSkills",
+      "signature": "addSkills(skill, popup = true)",
+      "file": "noname/library/element/player.js",
+      "line": 10893
+    },
+    {
+      "method": "player.getStorage",
+      "signature": "getStorage(name2, defaultValue = [])",
+      "file": "noname/library/element/player.js",
+      "line": 10083
+    },
+    {
+      "method": "player.addTempSkill",
+      "signature": "addTempSkill(skill, expire, checkConflict)",
+      "file": "noname/library/element/player.js",
+      "line": 11583
+    },
+    {
+      "method": "player.hasSkill",
+      "signature": "hasSkill(skill, arg2, arg3, arg4)",
+      "file": "noname/library/element/player.js",
+      "line": 13272
+    },
+    {
+      "method": "player.loseMaxHp",
+      "signature": "loseMaxHp(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8841
+    },
+    {
+      "method": "player.getExpansions",
+      "signature": "getExpansions(tag)",
+      "file": "noname/library/element/player.js",
+      "line": 10049
+    },
+    {
+      "method": "get.suit",
+      "signature": "suit(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3290
+    },
+    {
+      "method": "player.changeSkills",
+      "signature": "changeSkills(addSkill = [], removeSkill = [], popup = true)",
+      "file": "noname/library/element/player.js",
+      "line": 10905
+    },
+    {
+      "method": "player.gainMaxHp",
+      "signature": "gainMaxHp(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8866
+    },
+    {
+      "method": "player.recover",
+      "signature": "recover(params)",
+      "file": "noname/library/element/player.js",
+      "line": 8729
+    },
+    {
+      "method": "player.countCards",
+      "signature": "countCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5325
+    },
+    {
+      "method": "game.hasPlayer",
+      "signature": "hasPlayer(func, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9665
+    },
+    {
+      "method": "player.chooseCardTarget",
+      "signature": "chooseCardTarget(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6557
+    },
+    {
+      "method": "get.prompt2",
+      "signature": "prompt2(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1485
+    },
+    {
+      "method": "get.event",
+      "signature": "event()",
+      "file": "noname/get/index.js",
+      "line": 3693
+    },
+    {
+      "method": "get.color",
+      "signature": "color(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3320
+    },
+    {
+      "method": "get.recoverEffect",
+      "signature": "recoverEffect(target, player, viewer)",
+      "file": "noname/get/index.js",
+      "line": 7092
+    },
+    {
+      "method": "get.value",
+      "signature": "value(card, player, method)",
+      "file": "noname/get/index.js",
+      "line": 6350
+    },
+    {
+      "method": "get.player",
+      "signature": "player()",
+      "file": "noname/get/index.js",
+      "line": 3696
+    },
+    {
+      "method": "player.isDamaged",
+      "signature": "isDamaged()",
+      "file": "noname/library/element/player.js",
+      "line": 12673
+    },
+    {
+      "method": "get.attitude",
+      "signature": "attitude(from, to)",
+      "file": "noname/get/index.js",
+      "line": 6248
+    },
+    {
+      "method": "player.give",
+      "signature": "give(cards, target, visible)",
+      "file": "noname/library/element/player.js",
+      "line": 8505
+    },
+    {
+      "method": "player.addMark",
+      "signature": "addMark(i, num, log)",
+      "file": "noname/library/element/player.js",
+      "line": 4619
+    },
+    {
+      "method": "player.countMark",
+      "signature": "countMark(i)",
+      "file": "noname/library/element/player.js",
+      "line": 4669
+    },
+    {
+      "method": "player.chooseDrawRecover",
+      "signature": "chooseDrawRecover(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6750
+    }
+  ],
+  "notes": [
+    {
+      "topic": "强制触发",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"
+    },
+    {
+      "topic": "注册字段",
+      "source": "noname/game/index.js · finishSkill",
+      "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+    },
+    {
+      "topic": "使用与打出",
+      "source": "noname/library/element/content.js · chooseToUse / chooseToRespond",
+      "text": "使用与打出是不同入口。只授予使用能力时不要自动开放 chooseToRespond。保留正常原牌路径，额外牌名要经当前事件的合法性过滤。选择是否可取消取决于‘可’和‘须’，chooseCard 的 selectCard 数量范围本身不能强制确认。"
+    }
+  ]
+}

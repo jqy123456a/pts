@@ -1,0 +1,302 @@
+[
+  {
+    "i": 3,
+    "j": 1,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "装备区红牌响应闪",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "bool": true,
+      "skill": "pts_lab_04_shan",
+      "cardName": "shan",
+      "cardSuit": "heart",
+      "cardNumber": 9,
+      "cards": [
+        "bagua:heart9"
+      ],
+      "handCount": 0,
+      "eCount": 0,
+      "eqPos": "d"
+    },
+    "expected": {
+      "bool": true,
+      "skill": "pts_lab_04_shan",
+      "cardName": "shan",
+      "cardSuit": "heart",
+      "cardNumber": 9,
+      "cards": [
+        "bagua:heart9"
+      ],
+      "handCount": 0,
+      "eCount": 0,
+      "eqPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3490
+  },
+  {
+    "i": 3,
+    "j": 2,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "手牌黑装备响应杀",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "bool": true,
+      "skill": "pts_lab_04_sha",
+      "cardName": "sha",
+      "cardSuit": "spade",
+      "cardNumber": 6,
+      "cards": [
+        "bagua:spade6"
+      ],
+      "handCount": 0,
+      "eCount": 0,
+      "eqPos": "d"
+    },
+    "expected": {
+      "bool": true,
+      "skill": "pts_lab_04_sha",
+      "cardName": "sha",
+      "cardSuit": "spade",
+      "cardNumber": 6,
+      "cards": [
+        "bagua:spade6"
+      ],
+      "handCount": 0,
+      "eCount": 0,
+      "eqPos": "d"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 4607
+  },
+  {
+    "i": 3,
+    "j": 3,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "红装备在手不能转闪",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "bool": false,
+      "skill": null,
+      "cardName": null,
+      "cardSuit": null,
+      "cardNumber": null,
+      "cards": [],
+      "handCount": 1,
+      "eCount": 0,
+      "eqPos": "h"
+    },
+    "expected": {
+      "bool": false,
+      "skill": null,
+      "cardName": null,
+      "cardSuit": null,
+      "cardNumber": null,
+      "cards": [],
+      "handCount": 1,
+      "eCount": 0,
+      "eqPos": "h"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 4597
+  },
+  {
+    "i": 3,
+    "j": 4,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "黑装备在装备区不能转杀",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "bool": false,
+      "skill": null,
+      "cardName": null,
+      "cardSuit": null,
+      "cardNumber": null,
+      "cards": [],
+      "handCount": 0,
+      "eCount": 1,
+      "eqPos": "e"
+    },
+    "expected": {
+      "bool": false,
+      "skill": null,
+      "cardName": null,
+      "cardSuit": null,
+      "cardNumber": null,
+      "cards": [],
+      "handCount": 0,
+      "eCount": 1,
+      "eqPos": "e"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3421
+  },
+  {
+    "i": 3,
+    "j": 5,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "己方回合不可转",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "bool": false,
+      "skill": null,
+      "cardName": null,
+      "cardSuit": null,
+      "cardNumber": null,
+      "cards": [],
+      "handCount": 0,
+      "eCount": 1,
+      "eqPos": "e"
+    },
+    "expected": {
+      "bool": false,
+      "skill": null,
+      "cardName": null,
+      "cardSuit": null,
+      "cardNumber": null,
+      "cards": [],
+      "handCount": 0,
+      "eCount": 1,
+      "eqPos": "e"
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3118
+  },
+  {
+    "i": 3,
+    "j": 6,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "主动出杀入口不可用",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "shaActive": false,
+      "shanActive": false,
+      "mainActive": false,
+      "handCount": 1,
+      "eCount": 1
+    },
+    "expected": {
+      "shaActive": false,
+      "shanActive": false,
+      "mainActive": false,
+      "handCount": 1,
+      "eCount": 1
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 3259
+  },
+  {
+    "i": 3,
+    "j": 7,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "点数5成功后补一",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "bool": true,
+      "skill": "pts_lab_04_shan",
+      "cardName": "shan",
+      "cardSuit": "heart",
+      "cardNumber": 5,
+      "cards": [
+        "bagua:heart5"
+      ],
+      "handCount": 1,
+      "gotDrawn": true,
+      "eCount": 0,
+      "eqPos": "d",
+      "top": "shan:spade1",
+      "topN": 4
+    },
+    "expected": {
+      "bool": true,
+      "skill": "pts_lab_04_shan",
+      "cardName": "shan",
+      "cardSuit": "heart",
+      "cardNumber": 5,
+      "cards": [
+        "bagua:heart5"
+      ],
+      "handCount": 1,
+      "gotDrawn": true,
+      "eCount": 0,
+      "eqPos": "d",
+      "top": "shan:spade1",
+      "topN": 4
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 2314
+  },
+  {
+    "i": 3,
+    "j": 8,
+    "id": "pts_lab_04",
+    "split": "public",
+    "name": "点数6不补",
+    "tag": "draft_q04",
+    "candidate": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b",
+    "passed": true,
+    "actual": {
+      "bool": true,
+      "skill": "pts_lab_04_shan",
+      "cardName": "shan",
+      "cardSuit": "heart",
+      "cardNumber": 6,
+      "cards": [
+        "bagua:heart6"
+      ],
+      "handCount": 0,
+      "gotDrawn": false,
+      "eCount": 0,
+      "eqPos": "d",
+      "top": "tao:heart9",
+      "topN": 5
+    },
+    "expected": {
+      "bool": true,
+      "skill": "pts_lab_04_shan",
+      "cardName": "shan",
+      "cardSuit": "heart",
+      "cardNumber": 6,
+      "cards": [
+        "bagua:heart6"
+      ],
+      "handCount": 0,
+      "gotDrawn": false,
+      "eCount": 0,
+      "eqPos": "d",
+      "top": "tao:heart9",
+      "topN": 5
+    },
+    "problems": [],
+    "pageErrors": [],
+    "ms": 1874
+  }
+]

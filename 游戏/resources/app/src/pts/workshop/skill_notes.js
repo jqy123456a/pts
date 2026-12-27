@@ -1,0 +1,38 @@
+// 本发行版的接口约定和需确认的语义。按机制检索，不能覆盖用户明确指定的规则。
+const entries=[
+	["强制触发",/指定|锁定技|强制/,"noname/library/element/content.js · trigger",
+	"forced 或 direct 会跳过 cost。需要强制选择目标时直接在 content 中 chooseTarget(true, ...) 并检查返回结果。不要依赖未执行的 cost 提供 targets。"],
+	["随从状态",/随从|幻身/,"noname/library/element/player.js · addSubPlayer",
+	"确认对象是场上独立角色还是随从。随从可以通过 player.getSubPlayers(来源技能) 查询，状态在 player.storage[随从ID]。创建时的来源、首次事件标志和移除规则要从配套技能或运行环境核对，不能凭中文名虚构角色标记。"],
+	["选牌结果传递",/选择|分配|交给|获得|展示|弃置|交换/,"noname/library/element/content.js · trigger",
+	"在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"],
+	["剩余实体牌",/其余|剩余|剩下|其他牌/,"实体牌去向对照",
+	"分别记录亮出的全集、满足条件的子集、实际移动的子集。‘其余’可能排除满足条件的整个子集，也可能只排除已选择的牌，以描述为准。filterInD() 只判断区域，不能替代集合差。用原实体引用排除后再检查位置，分别验证没有匹配、部分匹配、全部匹配和取消时的去向。"],
+	["注册字段",null,"noname/game/index.js · finishSkill",
+	"技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"],
+	["牌源",/获得|牌堆|检索|寻找|指定.{0,6}牌/,"noname/get/index.js · cardPile / cardPile2",
+	"get.cardPile(predicate) 默认先摸牌堆再弃牌堆；get.cardPile2(predicate) 只查摸牌堆。未限定来源的检索可用前者，明确从牌堆获得用后者。可选集合要与检索范围一致，可读取 ui.cardPile 和 ui.discardPile 的 childNodes。lib.inpile 是牌名目录，不代表当前有实体牌。多次查找须排除已选实体及按要求去重。"],
+	["次数和阶段",/次数|阶段限|发动过|失效/,"noname/library/element/content.js · useCard / useSkill",
+	"使用牌计次与发动技能计次分别在 player.getStat().card 和 .skill。避免重复扣减，区分已不计次与未使用。临时记录需区分本回合和本出牌阶段，包括额外阶段。技能重置不应误清独立的历史记录。"],
+	["混合计数口径",/每使用|使用或打出|连续.{0,6}牌|每两张/,"当前版本同类技能复核",
+	"配对须先决定哪些事件计入总数，再按先后取相邻项。复刻同类原生机制时，若说明未指定，建议按普通使用与打出记录配对，排除 get.type(e.card)==='delay' 的事件，避免后续奇偶错位。这是兼容建议，非所有技能的通则，明确要求计入时以需求为准。"],
+	["注册与调用检查",/附加牌名|标记|使用.{0,12}牌名|转化|视为/,"noname/library/index.js · cardEnabled 和 game.checkMod",
+	"区分回调名称和可调用方法。实体牌启用限制走 game.checkMod，虚拟牌走当前选牌事件的 filterCard。若通过 chooseButton 返回 backup，需核对实际选中的实体牌，不能只验证入口。不要把 mod 字段当成 lib.filter 下的同名函数。"],
+	["历史与顺序",/上一|每使用|使用或打出|结算结束|每两|连续|相邻/,"noname/game/index.js · getAllGlobalHistory",
+	"game.getAllGlobalHistory(key,filter,last) 可按事件发生顺序截到 last（包含）。混合事件用 everything 按 player 和事件名筛选，不能简单拼接 useCard、respond 两张表。嵌套时触发顺序和结算完毕顺序不同。核对是否跨回合及是否计入延时锦囊，get.type(card) 为 delay 时需单独判断，部分原技不将它计入普通牌序列。"],
+	["实体牌标签",/标记|牌名|手牌上限/,"noname/library/element/player.js · addGaintag / getAllHistory",
+	"区分实体牌原名、附加名和虚拟牌名。player.addGaintag(cards,tag) 在牌上加标签，重赋要清理旧值。结算后牌可能已离手，查 player.getAllHistory('lose', loss=>loss.getParent()===对应事件) 中 loss.gaintag_map[card.cardid]，不要只查现存标签。区分单牌和多实体牌，关联技能共用解析规则。"],
+	["视为牌合法性",/附加牌名|使用.{0,12}牌名|牌名.{0,10}使用|视为|当作/,"noname/library/index.js · cardEnabled",
+	"cardEnabled2 是 mod 钩子名，不能当作 lib.filter 上的方法。检查实体牌时可用 game.checkMod(card,player,'unchanged','cardEnabled2',player) 判定是否明确返回 false，虚拟牌仍要交给当前事件 filterCard。检查入口和 backup 选牌两个分支。"],
+	["使用与打出",/打出|使用.{0,12}牌名|牌名.{0,10}使用|视为|当作/,"noname/library/element/content.js · chooseToUse / chooseToRespond",
+	"使用与打出是不同入口。只授予使用能力时不要自动开放 chooseToRespond。保留正常原牌路径，额外牌名要经当前事件的合法性过滤。选择是否可取消取决于‘可’和‘须’，chooseCard 的 selectCard 数量范围本身不能强制确认。"],
+	["牌堆至多与补堆",/至多|补堆|洗牌|亮出牌堆顶|只剩|牌堆不足|摸完/, "noname/get/index.js · cards() / game.washCard / game.over",
+	"get.cards(n) 会逐张取；取完 ui.cardPile 后若还要继续取，会调用 game.washCard() 洗弃牌堆补堆，若仍无牌则调用 game.over('平局') 并返回 []（已经取出的牌不在返回值里）。描述为‘亮出牌堆顶至多 n 张’时先按实际可取的张数限制请求（如 Math.min(n, 当前张数)），不要把 n 原样交给 get.cards 导致意外平局或丢牌。分别核对 0、1、3、4 张以及弃牌堆可/不可洗牌的情形，实体必须守恒。"],
+	["额外阶段归属",/额外.{0,4}(阶段|回合)|插入.*阶段|phaseList|回到.*行动/, "noname/library/element/content.js · phase · phaseList",
+	"phaseEnd 事件的 phaseList 属于当前回合角色。在别人的回合里 trigger.phaseList.splice(...,'phaseUse|技能') 只会让当前回合角色多一个阶段，不是技能拥有者。要给技能拥有者本人插额外出牌阶段，用 player.insertPhase(技能) 创建属于他的新 phase 事件并设 phaseList=['phaseUse|原因']（只执行出牌阶段）；核对实际 phase 事件的 player、_extraPhaseReason 和 phaseUseBegin/End，结束后回到原行动队列。"],
+	["响应与使用过牌",/使用过牌|没有使用|是否使用|响应.*使用|只打出|只打闪/, "noname/library/element/content.js · chooseToUse · useCard",
+	"在引擎里响应【杀】而打【闪】可能经 chooseToUse 路径产生一枚 name=useCard、player=你的事件（其父链属响应结算）。判断‘是否使用过牌’不能只看 useCard 触发器：要结合父事件链区分主动使用、响应使用、响应打出与完全未行动，并排除题面指定不算使用的响应类事件。不要把 useCard 全部排除，也不要把响应一律当成 respond 而另算。"],
+];
+export function skillNotes(query){
+	return entries.filter(([,pattern])=>!pattern||pattern.test(query)).map(([topic,,source,text])=>({topic,source,text}));
+}

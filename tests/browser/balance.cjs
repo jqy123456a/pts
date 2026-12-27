@@ -15,6 +15,7 @@ const inject = `
 	if (${baseline}) {
 		BAL.support.hand = 0;
 		BAL.support.armor = 0;
+		BAL.support.drawTurns.fill(0);
 	}
 	const load = game.ptsLoadRun;
 	game.ptsLoadRun = function () {

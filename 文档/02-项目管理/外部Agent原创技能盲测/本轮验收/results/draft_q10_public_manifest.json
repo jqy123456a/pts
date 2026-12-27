@@ -1,0 +1,49 @@
+{
+  "tag": "draft_q10",
+  "src": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft",
+  "split": "public",
+  "driverSha256": "e9e3ca3512b5dfe59c896d3a257c71be9d72ea3e62dd60649a4ecc8a61b45ec2",
+  "casesSha256": "b1cc97807f4dad758aea19f93c225875a45703d15d4a549c57887306e57938b2",
+  "candidates": [
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_01.js",
+      "sha256": "3f4cb418fad1c3531b199d772580aab55304687874ded995cc6eb0d4c90fcec1"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_02.js",
+      "sha256": "f5d10ff21dd64eee8251842858617bdbd1d2466ba5438c7a6d9ea219ddb7d4ba"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_03.js",
+      "sha256": "fa68e712d444c9d0510943c4e9b7b30ad5d9ca09d4fb8cd7e0a7fc6264f0338b"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_04.js",
+      "sha256": "e9850e681c47488a32a7053dd591dd3ad948d65e093580e71bc07de6cb0ddb6b"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_05.js",
+      "sha256": "151f8b70386bb10339ca32602b4b14c21d52c5f0c2c3e328ca7bd32fa00cfb09"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_06.js",
+      "sha256": "fe28dca0566b203ee70126c36a01be2735f29bfc40075913dc61bd284c41ff9b"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_07.js",
+      "sha256": "1b014ec707d21a8af237625b751e116807671c4c36c54773fe28a58a99822a19"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_08.js",
+      "sha256": "90837fedd21cc650f95ec7d5c5624094388a7e1833669e5c28bcad2f48307621"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_09.js",
+      "sha256": "2429471d668ba1f67b31a65aebee178c3d55e50f309736e2329a0e0670600ba4"
+    },
+    {
+      "file": "C:\\Users\\31257\\Desktop\\homework\\爬塔杀\\ptsnew\\新建文件夹\\文档\\02-项目管理\\外部Agent原创技能盲测\\我的作答\\draft\\pts_lab_10.js",
+      "sha256": "103f46a030f10f052664a1114765ba1c2e5b7b125acd5627f22670892fb22b08"
+    }
+  ]
+}

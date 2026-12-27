@@ -1,0 +1,361 @@
+{
+  "id": "pts_lab_04",
+  "name": "沉璧",
+  "text": "仅在你的回合外，每个实际回合可分别成功转化一次【闪】和一次【杀】。你可以将装备区的一张红色装备当【闪】打出，将手牌中的一张黑色装备当【杀】打出。只允许响应打出，不允许主动使用。分别使用原牌花色点数和实体作为材料。若该实体点数不大于 5，响应结算后你摸一张。取消、非法选择、正常打出原生牌都不耗转化次数。",
+  "references": [
+    {
+      "id": "twodcspshichou",
+      "name": "誓仇",
+      "text": "出牌阶段，你可将一张牌当不计次数的【杀】使用。若此牌为红色，目标需弃置一张装备牌才可响应此【杀】；若此牌为黑色，目标需弃置一张黑色手牌才可响应此【杀】。每种颜色每回合各限一次，且必须指定同一个目标。",
+      "events": [
+        "player.useCardToBegin"
+      ],
+      "flags": [
+        "enable",
+        "viewAs",
+        "subSkill",
+        "forced"
+      ],
+      "targets": [
+        "视为",
+        "颜色"
+      ],
+      "helpers": [],
+      "subs": [
+        "twodcspshichou_used",
+        "twodcspshichou_directHit"
+      ],
+      "dependencies": [],
+      "file": "character/xianding.js",
+      "line": 29107,
+      "code": "skill = {\n    audio: \"ol_shichou\",\n    enable: \"phaseUse\",\n    viewAs: {\n      name: \"sha\"\n    },\n    position: \"hes\",\n    viewAsFilter(player) {\n      return player.countCards(\"hes\", (card) => {\n        return lib.skill.twodcspshichou.filterCard(card, player);\n      }) > 0;\n    },\n    filterCard(card, player) {\n      const color = player.getStorage(\"twodcspshichou_used\", [[], []])[0];\n      return !color.includes(get.color(card));\n    },\n    filterTarget(card, player, target) {\n      const targetsx = player.getStorage(\"twodcspshichou_used\", [[], []])[1];\n      if (targetsx.length > 0 && !targetsx.includes(target)) {\n        return false;\n      }\n      return lib.filter.filterTarget(card, player, target);\n    },\n    async precontent(event, trigger, player) {\n      const { result } = event;\n      event.getParent().addCount = false;\n      player.addTempSkill(\"twodcspshichou_used\");\n      const storage = player.getStorage(\"twodcspshichou_used\");\n      storage[0].add(get.color(result.card));\n    },\n    ai: {\n      order(item, player) {\n        return get.order({ name: \"sha\" }, player) + 0.1;\n      }\n    },\n    subSkill: {\n      used: {\n        init(player, skill) {\n          player.storage[skill] = [[], []];\n        },\n        onremove: true,\n        group: \"twodcspshichou_directHit\"\n      },\n      directHit: {\n        charlotte: true,\n        trigger: { player: \"useCardToBegin\" },\n        filter(event, trigger, player) {\n          if (!event.target?.isIn()) {\n            return false;\n          }\n          return event.card.name === \"sha\" && event.skill === \"twodcspshichou\";\n        },\n        forced: true,\n        popup: false,\n        async content(event, trigger, player) {\n          const { card, target } = trigger;\n          const storage = player.getStorage(\"twodcspshichou_used\");\n          storage[1].add(trigger.target);\n          let func;\n          let prompt;\n          if (get.color(card) === \"red\") {\n            prompt = \"弃置一张装备牌，否则无法响应此【杀】\";\n            func = function(card2) {\n              return get.type(card2) === \"equip\";\n            };\n          } else if (get.color(card) === \"black\") {\n            prompt = \"弃置一张黑色手牌，否则无法响应此【杀】\";\n            func = function(card2) {\n              return get.color(card2) === \"black\" && get.position(card2) === \"h\";\n            };\n          } else {\n            return;\n          }\n          const { bool } = await target.chooseToDiscard(\"he\", func, prompt).set(\"ai\", (card2) => {\n            const player2 = get.player();\n            const trigger2 = get.event().getTrigger();\n            if (get.effect(player2, trigger2.card, trigger2.player, player2) >= 0) {\n              return 0;\n            }\n            const num = player2.countCards(\"hs\", { name: \"shan\" });\n            if (num === 0) {\n              return 0;\n            }\n            if (card2.name === \"shan\" && num <= 1) {\n              return 0;\n            }\n            return 8 - get.value(card2);\n          }).forResult();\n          if (!bool) {\n            trigger.set(\"directHit\", true);\n            game.log(target, \"不可响应\", card);\n          }\n        }\n      }\n    }\n  };"
+    },
+    {
+      "id": "dragjunshen",
+      "name": "军神",
+      "text": "①你可以将一张红色牌当作【杀】使用或打出。②当你使用〖军神①〗转化的【杀】造成伤害时，你可以令受伤角色弃置装备区的所有牌，然后你选择X次（X为其因此弃置的装备牌数且至少为1）：1.弃置其一张手牌，2.令此伤害+1。③你使用方片【杀】无距离限制，使用红桃【杀】可以额外选择一个目标。",
+      "events": [
+        "player.useCard2",
+        "source.damageBegin1"
+      ],
+      "flags": [
+        "mod",
+        "enable",
+        "viewAs",
+        "subSkill",
+        "cost"
+      ],
+      "targets": [
+        "视为",
+        "颜色"
+      ],
+      "helpers": [],
+      "subs": [
+        "dragjunshen_add",
+        "dragjunshen_damage"
+      ],
+      "dependencies": [],
+      "file": "character/offline.js",
+      "line": 23452,
+      "code": "skill = {\n    mod: {\n      targetInRange(card, player) {\n        if (get.suit(card) === \"diamond\" && card.name === \"sha\") {\n          return true;\n        }\n      }\n    },\n    locked: false,\n    enable: [\"chooseToUse\", \"chooseToRespond\"],\n    filterCard(card, player) {\n      return get.color(card) === \"red\";\n    },\n    viewAsFilter(player) {\n      return player.countCards(\"hes\", { color: \"red\" });\n    },\n    position: \"hes\",\n    viewAs: { name: \"sha\" },\n    prompt: \"将一张红色牌当作【杀】使用或打出\",\n    check(card) {\n      const val = get.value(card);\n      if (_status.event.name === \"chooseToRespond\") {\n        return 1 / Math.max(0.1, val);\n      }\n      return 5 - val;\n    },\n    ai: {\n      order(item, player) {\n        if (!player || !_status.event.type || _status.event.type !== \"phase\") {\n          return 0.1;\n        }\n        return get.order({ name: \"sha\" }, player) + 0.3;\n      },\n      respondSha: true,\n      skillTagFilter(player) {\n        if (!player.countCards(\"hes\", { color: \"red\" })) {\n          return false;\n        }\n      }\n    },\n    group: [\"dragjunshen_add\", \"dragjunshen_damage\"],\n    subSkill: {\n      add: {\n        trigger: { player: \"useCard2\" },\n        filter(event, player) {\n          if (event.card.name !== \"sha\" || get.suit(event.card) !== \"heart\") {\n            return false;\n          }\n          return game.hasPlayer((target) => target !== player && !event.targets.includes(target) && lib.filter.targetEnabled2(event.card, player, target) && lib.filter.targetInRange(event.card, player, target));\n        },\n        async cost(event, trigger, player) {\n          event.result = await player.chooseTarget(get.prompt(event.skill), `为${get.translation(trigger.card)}额外指定一个目标`, (card, player2, target) => {\n            const evt = get.event().getTrigger();\n            return target !== player2 && !evt.targets.includes(target) && lib.filter.targetEnabled2(evt.card, player2, target) && lib.filter.targetInRange(evt.card, player2, target);\n          }).set(\"ai\", (target) => get.effect(target, _status.event.getTrigger().card, _status.event.player)).forResult();\n        },\n        async content(event, trigger, player) {\n          trigger.targets.addArray(event.targets);\n        }\n      },\n      damage: {\n        trigger: { source: \"damageBegin1\" },\n        filter(event, player) {\n          const evt = event.getParent(2);\n          return evt.name === \"useCard\" && evt.skill === \"dragjunshen\";\n        },\n        logTarget: \"player\",\n        prompt2(event, player) {\n          const prompt = \"弃置其一张手牌，或令此伤害+1\";\n          if (!event.player.countDiscardableCards(event.player, \"e\")) {\n            return prompt;\n          }\n          return `令${get.translation(event.player)}弃置装备区所有牌，然后你选择等量次：${prompt}`;\n        },\n        async content(event, trigger, player) {\n          const target = trigger.player;\n          await target.discard(target.getDiscardableCards(target, \"e\"));\n          const num = Math.max(\n            1,\n            target.getHistory(\"lose\", (evt) => evt.type === \"discard\" && evt.getParent(2) === event).reduce((sum, evt) => sum += evt.getl(target)?.cards2?.length, 0)\n          );\n          let count = 0;\n          while (count < num) {\n            count++;\n            let result;\n            if (!target.countDiscardableCards(player, \"h\")) {\n              result = { index: 1 };\n            } else {\n              result = await player.chooseControl().set(\"choiceList\", [`弃置${get.translation(target)}一张手牌`, \"令此伤害+1\"]).set(\"ai\", () => {\n                const player2 = get.event().player;\n                const trigger2 = get.event().getTrigger();\n                const eff1 = get.effect(trigger2.player, { name: \"guohe_copy2\" }, player2, player2);\n                const eff2 = get.damageEffect(trigger2.player, player2, player2);\n                if (eff1 > eff2) {\n                  return 0;\n                }\n                return 1;\n              }).forResult();\n            }\n            if (result.index === 0) {\n              await player.discardPlayerCard(target, \"h\", true);\n            } else {\n              trigger.num++;\n            }\n          }\n        }\n      }\n    }\n  };"
+    },
+    {
+      "id": "dragjuesui",
+      "name": "玦碎",
+      "text": "每名角色限一次，一名角色进入濒死状态时，你可以令其选择是否将体力值回复至1点并废除装备栏。若其选择是，则其本局游戏获得以下效果：你可以将一张黑色非基本牌当作无次数限制的【杀】使用或打出。",
+      "events": [
+        "global.dying"
+      ],
+      "flags": [
+        "subSkill",
+        "mark",
+        "mod",
+        "enable",
+        "viewAs"
+      ],
+      "targets": [
+        "视为",
+        "颜色"
+      ],
+      "helpers": [],
+      "subs": [
+        "dragjuesui_wusheng"
+      ],
+      "dependencies": [],
+      "file": "character/offline.js",
+      "line": 23717,
+      "code": "skill = {\n    trigger: { global: \"dying\" },\n    filter(event, player) {\n      return !player.getStorage(\"dragjuesui\").includes(event.player) && event.player.hasEnabledSlot();\n    },\n    check(event, player) {\n      const target = event.player;\n      if (get.attitude(player, target) <= 0) {\n        return false;\n      }\n      return player.countCards(\"hs\", (card) => player.canSaveCard(card, target)) + target.countCards(\"hs\", (card) => target.canSaveCard(card, target)) < 1 - target.hp;\n    },\n    logTarget: \"player\",\n    async content(event, trigger, player) {\n      const target = trigger.player;\n      player.markAuto(\"dragjuesui\", [target]);\n      const { bool } = await target.chooseBool(\"是否将体力值回复至1点并废除装备栏？\").forResult();\n      if (bool) {\n        await target.recoverTo(1);\n        const disables = [];\n        for (let i = 1; i <= 5; i++) {\n          for (let j = 0; j < target.countEnabledSlot(i); j++) {\n            disables.push(i);\n          }\n        }\n        if (disables.length) {\n          await target.disableEquip(disables);\n        }\n        target.addSkill(\"dragjuesui_wusheng\");\n      } else {\n        target.chat(\"拒绝！\");\n      }\n    },\n    init(player) {\n      if (player.getStorage(\"dragjuesui\").length) {\n        player.markSkill(\"dragjuesui\");\n      }\n    },\n    intro: { content: \"已对$发动过此技能\" },\n    subSkill: {\n      wusheng: {\n        charlotte: true,\n        mark: true,\n        marktext: \"碎\",\n        intro: { content: \"殊死一搏！可将黑色非基本牌当作无次数限制的【杀】使用\" },\n        mod: {\n          cardUsable(card, player, num) {\n            if (card.storage && card.storage.dragjuesui) {\n              return Infinity;\n            }\n          }\n        },\n        enable: [\"chooseToUse\", \"chooseToRespond\"],\n        filterCard(card, player) {\n          return get.color(card) === \"black\" && get.type(card) !== \"basic\";\n        },\n        position: \"hse\",\n        viewAs: { name: \"sha\", storage: { dragjuesui: true } },\n        viewAsFilter(player) {\n          if (!player.countCards(\"hes\", (card) => get.color(card) === \"black\" && get.type(card) !== \"basic\")) {\n            return false;\n          }\n        },\n        prompt: \"将一张黑色非基本牌当作无次数限制的【杀】使用或打出\",\n        check(card) {\n          return 7 - get.value(card);\n        },\n        ai: {\n          order(item, player) {\n            if (!player || !_status.event.type || _status.event.type !== \"phase\") {\n              return 0.1;\n            }\n            return get.order({ name: \"sha\" }, player) * 0.99;\n          },\n          respondSha: true,\n          skillTagFilter(player) {\n            if (!player.countCards(\"hes\", (card) => get.color(card) === \"black\" && get.type(card) !== \"basic\")) {\n              return false;\n            }\n          }\n        }\n      }\n    }\n  };"
+    },
+    {
+      "id": "oljieyong",
+      "name": "竭勇",
+      "text": "你可将手牌中最后一张红色牌当【杀】使用或打出。",
+      "events": [],
+      "flags": [
+        "enable",
+        "viewAs"
+      ],
+      "targets": [
+        "视为",
+        "颜色"
+      ],
+      "helpers": [],
+      "subs": [],
+      "dependencies": [],
+      "file": "character/onlyOL.js",
+      "line": 2030,
+      "code": "skill = {\n    audio: 2,\n    enable: [\"chooseToUse\", \"chooseToRespond\"],\n    viewAsFilter(player) {\n      return player.countCards(\"h\", { color: \"red\" }) == 1;\n    },\n    viewAs: {\n      name: \"sha\"\n    },\n    filterCard(card, player) {\n      return get.color(card) == \"red\";\n    },\n    selectCard: -1\n  };"
+    }
+  ],
+  "interfaces": [
+    {
+      "method": "player.countCards",
+      "signature": "countCards(position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5325
+    },
+    {
+      "method": "player.getStorage",
+      "signature": "getStorage(name2, defaultValue = [])",
+      "file": "noname/library/element/player.js",
+      "line": 10083
+    },
+    {
+      "method": "get.color",
+      "signature": "color(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3320
+    },
+    {
+      "method": "event.getParent",
+      "signature": "getParent(level = 1, forced, includeSelf)",
+      "file": "noname/library/element/gameEvent.js",
+      "line": 124
+    },
+    {
+      "method": "player.addTempSkill",
+      "signature": "addTempSkill(skill, expire, checkConflict)",
+      "file": "noname/library/element/player.js",
+      "line": 11583
+    },
+    {
+      "method": "get.order",
+      "signature": "order(item, player = get.player() || game.me)",
+      "file": "noname/get/index.js",
+      "line": 6491
+    },
+    {
+      "method": "get.type",
+      "signature": "type(obj, method, player)",
+      "file": "noname/get/index.js",
+      "line": 3218
+    },
+    {
+      "method": "get.position",
+      "signature": "position(card, ordering)",
+      "file": "noname/get/index.js",
+      "line": 3737
+    },
+    {
+      "method": "player.chooseToDiscard",
+      "signature": "chooseToDiscard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 5858
+    },
+    {
+      "method": "get.player",
+      "signature": "player()",
+      "file": "noname/get/index.js",
+      "line": 3696
+    },
+    {
+      "method": "get.event",
+      "signature": "event()",
+      "file": "noname/get/index.js",
+      "line": 3693
+    },
+    {
+      "method": "get.effect",
+      "signature": "effect(target, card, player, player2, linking)",
+      "file": "noname/get/index.js",
+      "line": 6825
+    },
+    {
+      "method": "get.value",
+      "signature": "value(card, player, method)",
+      "file": "noname/get/index.js",
+      "line": 6350
+    },
+    {
+      "method": "event.set",
+      "signature": "set(key, value)",
+      "file": "noname/library/element/gameEvent.js",
+      "line": 36
+    },
+    {
+      "method": "game.log",
+      "signature": "log()",
+      "file": "noname/game/index.js",
+      "line": 8605
+    },
+    {
+      "method": "get.suit",
+      "signature": "suit(card, player)",
+      "file": "noname/get/index.js",
+      "line": 3290
+    },
+    {
+      "method": "game.hasPlayer",
+      "signature": "hasPlayer(func, includeOut)",
+      "file": "noname/game/index.js",
+      "line": 9665
+    },
+    {
+      "method": "player.chooseTarget",
+      "signature": "chooseTarget(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6501
+    },
+    {
+      "method": "get.prompt",
+      "signature": "prompt(skill, target, player)",
+      "file": "noname/get/index.js",
+      "line": 1466
+    },
+    {
+      "method": "get.translation",
+      "signature": "translation(str, arg)",
+      "file": "noname/get/index.js",
+      "line": 3874
+    },
+    {
+      "method": "player.discard",
+      "signature": "discard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 7792
+    },
+    {
+      "method": "player.getDiscardableCards",
+      "signature": "getDiscardableCards(player, position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5279
+    },
+    {
+      "method": "player.getHistory",
+      "signature": "getHistory(key, filter, last)",
+      "file": "noname/library/element/player.js",
+      "line": 11885
+    },
+    {
+      "method": "player.countDiscardableCards",
+      "signature": "countDiscardableCards(player, position, filter)",
+      "file": "noname/library/element/player.js",
+      "line": 5355
+    },
+    {
+      "method": "player.chooseControl",
+      "signature": "chooseControl(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6676
+    },
+    {
+      "method": "get.damageEffect",
+      "signature": "damageEffect(target, player, viewer, nature)",
+      "file": "noname/get/index.js",
+      "line": 7047
+    },
+    {
+      "method": "player.discardPlayerCard",
+      "signature": "discardPlayerCard(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6934
+    },
+    {
+      "method": "get.attitude",
+      "signature": "attitude(from, to)",
+      "file": "noname/get/index.js",
+      "line": 6248
+    },
+    {
+      "method": "player.canSaveCard",
+      "signature": "canSaveCard(card, target)",
+      "file": "noname/library/element/player.js",
+      "line": 2517
+    },
+    {
+      "method": "player.markAuto",
+      "signature": "markAuto(name2, info)",
+      "file": "noname/library/element/player.js",
+      "line": 10003
+    },
+    {
+      "method": "player.chooseBool",
+      "signature": "chooseBool(params)",
+      "file": "noname/library/element/player.js",
+      "line": 6716
+    },
+    {
+      "method": "player.recoverTo",
+      "signature": "recoverTo(num, args)",
+      "file": "noname/library/element/player.js",
+      "line": 8796
+    },
+    {
+      "method": "player.countEnabledSlot",
+      "signature": "countEnabledSlot(type)",
+      "file": "noname/library/element/player.js",
+      "line": 1768
+    },
+    {
+      "method": "player.disableEquip",
+      "signature": "disableEquip(params)",
+      "file": "noname/library/element/player.js",
+      "line": 1854
+    },
+    {
+      "method": "player.addSkill",
+      "signature": "addSkill(skill, checkConflict, nobroadcast, addToSkills)",
+      "file": "noname/library/element/player.js",
+      "line": 10919
+    },
+    {
+      "method": "player.chat",
+      "signature": "chat(str)",
+      "file": "noname/library/element/player.js",
+      "line": 4164
+    },
+    {
+      "method": "player.markSkill",
+      "signature": "markSkill(name2, info, card, nobroadcast)",
+      "file": "noname/library/element/player.js",
+      "line": 10175
+    }
+  ],
+  "notes": [
+    {
+      "topic": "选牌结果传递",
+      "source": "noname/library/element/content.js · trigger",
+      "text": "在 cost 中 chooseButton 的返回值 result.links 不会自动传给 content 的 event.links。先判断 result.bool，成功时 event.result = {bool:true, cost_data:result.links}，再在 content 中读取 event.cost_data。取消时不执行效果。结算前重新核验实体牌所在区域和目标。"
+    },
+    {
+      "topic": "注册字段",
+      "source": "noname/game/index.js · finishSkill",
+      "text": "技能及 subSkill 的 available(mode) 在注册期调用，只传模式名，无 player。init、filter、cost、content、mod、onremove 等有引擎约定。辅助方法请用专用名称，通过 lib.skill[技能ID] 调用，勿占用保留字段或依赖闭包。"
+    },
+    {
+      "topic": "次数和阶段",
+      "source": "noname/library/element/content.js · useCard / useSkill",
+      "text": "使用牌计次与发动技能计次分别在 player.getStat().card 和 .skill。避免重复扣减，区分已不计次与未使用。临时记录需区分本回合和本出牌阶段，包括额外阶段。技能重置不应误清独立的历史记录。"
+    },
+    {
+      "topic": "注册与调用检查",
+      "source": "noname/library/index.js · cardEnabled 和 game.checkMod",
+      "text": "区分回调名称和可调用方法。实体牌启用限制走 game.checkMod，虚拟牌走当前选牌事件的 filterCard。若通过 chooseButton 返回 backup，需核对实际选中的实体牌，不能只验证入口。不要把 mod 字段当成 lib.filter 下的同名函数。"
+    },
+    {
+      "topic": "使用与打出",
+      "source": "noname/library/element/content.js · chooseToUse / chooseToRespond",
+      "text": "使用与打出是不同入口。只授予使用能力时不要自动开放 chooseToRespond。保留正常原牌路径，额外牌名要经当前事件的合法性过滤。选择是否可取消取决于‘可’和‘须’，chooseCard 的 selectCard 数量范围本身不能强制确认。"
+    }
+  ]
+}
